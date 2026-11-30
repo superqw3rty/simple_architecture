@@ -1,4 +1,4 @@
-import { getCacheEntry, setCacheEntry } from '#server/entities/cache.ts';
+import { getCacheEntry, setCacheEntry } from '#server/entities/cache/index.ts';
 
 export interface GetOrLoadOptions<T> {
   // Unique across sources: prefix it with the source name, e.g. "tvmaze:/shows/1".

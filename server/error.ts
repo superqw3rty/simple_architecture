@@ -10,3 +10,8 @@ export class NotFoundError extends Error {
 export class UpstreamError extends Error {
   override name = 'UpstreamError';
 }
+
+// A memory guard said no: e.g. the browser already keeps the most favorites allowed.
+export class LimitError extends Error {
+  override name = 'LimitError';
+}

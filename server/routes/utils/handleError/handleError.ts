@@ -1,4 +1,4 @@
-import { NotFoundError, UpstreamError } from '#server/error.ts';
+import { LimitError, NotFoundError, UpstreamError } from '#server/error.ts';
 import type { ApiErrorBody } from '#shared';
 import { HTTPException } from 'hono/http-exception';
 import type { Context } from 'hono';
@@ -11,6 +11,9 @@ export function handleError(error: Error, c: Context): Response {
   }
   if (error instanceof UpstreamError) {
     return c.json<ApiErrorBody>({ error: error.message }, 502);
+  }
+  if (error instanceof LimitError) {
+    return c.json<ApiErrorBody>({ error: error.message }, 409);
   }
   if (error instanceof HTTPException) {
     return c.json<ApiErrorBody>({ error: error.message }, error.status);

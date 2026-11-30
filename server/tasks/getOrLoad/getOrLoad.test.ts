@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetCache } from '#server/entities/cache.ts';
+import { resetCache } from '#server/entities/cache/index.ts';
 import { getOrLoad } from './getOrLoad.ts';
 
 const NOW = 1_000_000;
