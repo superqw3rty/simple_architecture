@@ -50,7 +50,7 @@ export async function addToFavorites(show: Show): Promise<void> {
 
 - Страница — самодостаточный компонент `src/<PageName>/` (`structure.md`): `src/ShowsExplorer/`, `src/FavoritesPage/`. `src/AppLayout/` — корень маршрутов: `<Outlet />` и toast-уведомления. Верхнюю панель `src/components/TopBar/` рендерит каждая страница сама: на поиске в её слот встаёт поле поиска (D-73).
 - **У каждой страницы свой `h1`** с `tabIndex={-1}`; на поиске он скрыт визуально (`visually-hidden`), Brand в панели — ссылка, а не заголовок. После перехода на другую страницу фокус встаёт на этот `h1`, при первой загрузке — нет: хук `@/hooks/usePageHeading` (`accessibility.md`, D-73).
-- **Ограничение hash history:** TanStack приклеивает настоящий `location.search` (часть до `#`) к последнему параметру после `#`. Ссылка `…/?utm=x#/?q=murder&page=2` откроет страницу 1: `page` станет `"2?utm=x"`.
+- **Часть адреса до `#` убирается при старте** (`src/router/utils/dropQueryBeforeHash.ts`, вызов в `router.ts` до создания истории). Hash history в TanStack приклеивает её к последнему параметру после `#`: ссылка `…/?utm=x#/?q=murder&page=2` открыла бы страницу 1, потому что `page` стал бы `"2?utm=x"`. Всё состояние приложения живёт после `#`, поэтому `?utm=…` и подобное теряется без вреда.
 
 ## Автопроверка
 
