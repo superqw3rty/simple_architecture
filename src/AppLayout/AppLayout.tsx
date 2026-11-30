@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { Outlet } from '@tanstack/react-router';
 
-// The frame of every page (route '__root__'). Step 8 adds the top bar here, step 9 the toasts.
+// The root route: pages render in its <Outlet />. Each page draws its own TopBar,
+// because the search page puts its field inside the bar.
 export const AppLayout: FC = () => <Outlet />;

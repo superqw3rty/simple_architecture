@@ -1,11 +1,14 @@
-.logo {
+.brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
   font-family: var(--font-display);
   font-weight: var(--weight-semibold);
   font-size: var(--text-5);
   line-height: var(--leading-6);
+  text-decoration: none;
   white-space: nowrap;
 
   &::before {

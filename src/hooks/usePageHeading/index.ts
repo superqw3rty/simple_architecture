@@ -1,0 +1,1 @@
+export { usePageHeading } from './usePageHeading';

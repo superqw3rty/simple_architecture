@@ -50,13 +50,40 @@ export function createTestRouter(Page: FC, url = '/'): AnyRouter {
   });
 }
 
-// renderHook for presenters that read or change the URL. Call cleanup() after each test.
-export async function renderHookWithRouter<T>(
-  hook: () => T,
+interface RenderWithRouterOptions extends Options {
+  // Mount the page as the app's first load does, before any location has resolved.
+  // By default the start url is loaded first, as if the page was reached by a navigation.
+  isFirstLoad?: boolean;
+}
+
+// Renders `Page` (a component that uses the router) on every route. Call cleanup() after each test.
+export async function renderWithRouter(
+  Page: FC,
   {
     url = '/',
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
-  }: Options = {},
+    isFirstLoad = false,
+  }: RenderWithRouterOptions = {},
+): Promise<{ router: AnyRouter; unmount: () => void }> {
+  const router = createTestRouter(Page, url);
+  if (!isFirstLoad) {
+    await router.load();
+  }
+
+  const { unmount } = render(
+    createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      createElement(RouterProvider, { router }),
+    ),
+  );
+  return { router, unmount };
+}
+
+// renderHook for presenters that read or change the URL. Call cleanup() after each test.
+export async function renderHookWithRouter<T>(
+  hook: () => T,
+  options: Options = {},
 ): Promise<RenderHookWithRouterResult<T>> {
   const result = {} as { current: T };
   let hasRendered = false;
@@ -66,16 +93,8 @@ export async function renderHookWithRouter<T>(
     return null;
   };
 
-  const router = createTestRouter(Page, url);
-  await router.load();
-
-  const { unmount } = render(
-    createElement(
-      QueryClientProvider,
-      { client: queryClient },
-      createElement(RouterProvider, { router }),
-    ),
-  );
+  const { router, unmount } = await renderWithRouter(Page, options);
+  const { url = '/' } = options;
   await waitFor(() => {
     if (!hasRendered) {
       throw new Error(`The route for ${url} has not rendered yet`);

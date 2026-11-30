@@ -1,0 +1,1 @@
+export { FavoritesLink } from './FavoritesLink';
