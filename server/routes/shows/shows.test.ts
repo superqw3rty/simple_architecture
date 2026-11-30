@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '#server/app.ts';
-import { resetCache } from '#server/entities/cache.ts';
+import { resetCache } from '#server/entities/cache/index.ts';
 import type { TvMazeSearchResult, TvMazeShow } from '#server/tvmaze/types.ts';
 import type { ApiErrorBody, ShowsPage } from '#shared';
 

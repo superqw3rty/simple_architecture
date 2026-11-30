@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetCache } from '#server/entities/cache.ts';
+import { resetCache } from '#server/entities/cache/index.ts';
 import { UpstreamError } from '#server/error.ts';
 import { requestTvMaze } from '#server/tvmaze/request.ts';
 import { fetchWithCache } from './fetchWithCache.ts';

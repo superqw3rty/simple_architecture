@@ -313,16 +313,18 @@ function checkSharedFolders() {
 }
 
 // server/tasks: a folder per task, a folder per util of a task; each holds its file, its test
-// and an index.ts that re-exports it (D-65, docs/ai/backend.md).
+// and an index.ts that re-exports it (D-65, docs/ai/backend.md). server/entities: the same, a folder per entity (D-70).
 const SERVER_TASKS = join('server', 'tasks');
+const SERVER_ENTITIES = join('server', 'entities');
 
-// The same folder shape serves server tasks (D-65) and src/api modules (D-68): `rule` names the decision.
+// The same folder shape serves server tasks (D-65), src/api modules (D-68) and server entities (D-70):
+// `rule` names the decision.
 function checkUnitFolder(dir, kind, rule) {
   const name = basename(dir);
   const entries = readdirSync(dir, { withFileTypes: true });
   const files = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
   const expected = [`${name}.ts`, `${name}.test.ts`, 'index.ts'];
-  const helperHint = kind === 'module' ? '' : '; a helper goes to utils/<name>/';
+  const helperHint = kind === 'task' || kind === 'util' ? '; a helper goes to utils/<name>/' : '';
 
   for (const file of expected.filter((item) => !files.includes(item))) {
     report(dir, `${kind} folder needs ${file} (${rule})`);
@@ -346,7 +348,7 @@ function checkUnitFolder(dir, kind, rule) {
         path,
         kind === 'task'
           ? `a task folder holds only utils/ (${rule})`
-          : `a ${kind} folder has no subfolders (${rule})`,
+          : `${kind} folder has no subfolders (${rule})`,
       );
     }
   }
@@ -394,6 +396,12 @@ checkUnitFolders(
   'task',
   'a task lives in its own folder: tasks/name/name.ts',
   'D-65',
+);
+checkUnitFolders(
+  SERVER_ENTITIES,
+  'entity',
+  'an entity lives in its own folder: entities/name/name.ts',
+  'D-70',
 );
 checkApiLayout();
 checkTokenGrid();
