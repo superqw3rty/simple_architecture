@@ -26,18 +26,19 @@ import { stripHtml } from './utils/stripHtml/index.ts'; // внутри свое
 ```
 server/
   main.ts                 # запуск: serve(app, PORT)
-  app.ts                  # Hono app: cors, clientId-middleware, подключение роутов, обработка ошибок
+  app.ts                  # Hono app: cors → readClientId, подключение роутов, обработка ошибок
   routes/                 # транспорт («презентер» сервера): разобрать запрос → вызвать таску → ответ и статус
     shows/  favorites/    # роут — папка: shows.ts, shows.test.ts, index.ts (D-67)
     utils/handleError/    # доменная ошибка → HTTP-статус, подключается в app.ts через app.onError
+    utils/clientId/       # readClientId (X-Client-Id → c.get('clientId')), requireClientId → 400
   tasks/                  # бизнес-логика: обычные функции, без Hono (tasks.md); раскладка — ниже (D-65)
     searchShows/          # searchShows.ts + utils/{filterByGenre,countGenres,paginate}/
     getOrLoad/            # механика кеша: свежая запись или load → запомнить (не знает про TVmaze)
     fetchWithCache/       # правило ДЗ: запрос к TVmaze не чаще раза в 5 минут (getOrLoad + requestTvMaze)
     addToFavorites/  removeFromFavorites/  getFavorites/
   entities/               # хранилища в памяти (Entity): данные + функции их изменения
-    cache.ts              # const cache = new Map<string, CacheEntry>() (D-64)
-    favorites.ts          # const favorite: Record<ClientId, Record<ShowId, Show>> = {}
+    cache/                # cache.ts: const cache = new Map<string, CacheEntry>() (D-64)
+    favorites/            # favorites.ts: const favorite = new Map<ClientId, Map<ShowId, Show>>() (D-69)
   tvmaze/                 # клиент внешнего API: request, types, mapShow (D-66)
     utils/stripHtml/      # внутренние чистые помощники клиента — по папкам, как шаги таски
 shared/                   # контракт API: только типы (Show, ShowsPage, FavoritesList…)
@@ -58,22 +59,15 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 
 В `server/tvmaze/` так же (D-66): в корне — то, что берут снаружи (`request`, `mapShow`, `types`, `constants`); внутренний чистый помощник — `tvmaze/utils/<name>/`. Маппер — не утилита: это вход слоя, которым таски переводят DTO в `Show`.
 
+В `server/entities/` тоже (D-70): сущность — папка `entities/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), таски импортируют её через `index.ts`: `'#server/entities/favorites/index.ts'`.
+
 В `server/routes/` тоже (D-67): роут — папка `routes/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), общий помощник транспорта — `routes/utils/<name>/`. `app.ts` импортирует их через `index.ts`.
 
-❌ `server/tasks/searchShows/paginate.ts` рядом с таской, ❌ `server/tasks/getOrLoad.ts` файлом в корне `tasks/`. Проверяет `pnpm check:arch`.
+❌ `server/tasks/searchShows/paginate.ts` рядом с таской, ❌ `server/tasks/getOrLoad.ts` файлом в корне `tasks/`, ❌ `server/entities/cache.ts` файлом. Таски и сущности проверяет `pnpm check:arch`.
 
 Зависимости только вниз: `routes → tasks → entities, tvmaze`. Роут не ходит в `entities` и `tvmaze` напрямую, таска не импортирует Hono и не знает про HTTP-статусы.
 
-```ts
-// ✅ server/routes/favorites/favorites.ts — транспорт тонкий
-favorites.put('/:id', async (c) => {
-  const id = parseShowId(c.req.param('id'));
-  if (id === null) {
-    return c.json({ error: 'Invalid show id' }, 400);
-  }
-  return c.json(await addToFavorites(c.get('clientId'), id));
-});
-```
+Пример тонкого роута — `server/routes/favorites/favorites.ts`, раздел «Избранное и клиент» ниже.
 
 ❌ Фильтрация, пагинация, проверка кеша или обращение к `favorite` прямо в обработчике роута.
 
@@ -81,8 +75,8 @@ favorites.put('/:id', async (c) => {
 
 - Все ответы JSON, префикс `/api`. Типы ответа описаны в `shared/` и импортируются и сервером, и фронтом (`#shared` и там, и там, D-63). Контракт меняется только вместе с типом в `shared/`.
 - Модель в ответе — доменная (`Show`), без UI-строк (D-53): сырые ответы TVmaze наружу не уходят, их переводит `server/tvmaze/mapShow.ts`.
-- Ошибки: `{ error: string }` со статусом. 400 — неверный запрос (пустой `q`, кривой id, нет `X-Client-Id`), 404 — шоу нет в TVmaze, 502 — TVmaze недоступен. Текст ошибки — для разработчика, пользователю его не показывают.
-- Ошибку в статус переводит только `handleError` (`server/routes/utils/handleError/`, подключён в `app.ts` через `app.onError`): `NotFoundError` → 404, `UpstreamError` → 502, `HTTPException` → его статус, остальное → 500 с общим текстом и `console.error`. Нижние слои бросают доменные ошибки из `server/error.ts` (без Hono), роуты и таски не ловят их ради статуса.
+- Ошибки: `{ error: string }` со статусом. 400 — неверный запрос (пустой `q`, кривой id, нет `X-Client-Id`), 404 — шоу нет в TVmaze, 409 — сработал лимит памяти (`LimitError`, D-69), 502 — TVmaze недоступен. Текст ошибки — для разработчика, пользователю его не показывают.
+- Ошибку в статус переводит только `handleError` (`server/routes/utils/handleError/`, подключён в `app.ts` через `app.onError`): `NotFoundError` → 404, `LimitError` → 409, `UpstreamError` → 502, `HTTPException` → его статус, остальное → 500 с общим текстом и `console.error`. Нижние слои бросают доменные ошибки из `server/error.ts` (без Hono), роуты и таски не ловят их ради статуса.
 - Пишущие методы идемпотентны: `PUT /api/favorites/:id` повторно не дублирует, `DELETE` отсутствующего не падает.
 
 ## Кеш (Entity `cache`)
@@ -96,8 +90,25 @@ favorites.put('/:id', async (c) => {
 ## Избранное и клиент (D-59)
 
 - Логина нет. Фронт один раз создаёт UUID, хранит в `localStorage` и шлёт в заголовке `X-Client-Id` с каждым запросом.
-- Middleware в `app.ts` проверяет формат UUID и кладёт его в контекст. Ручки избранного без валидного заголовка отвечают 400. Поиск без заголовка работает, просто все `isFavorite: false`.
-- Хранилище ограничено (лимит шоу на клиента), чтобы память не росла бесконечно. Это учебное решение без защиты: кто знает ID, видит список.
+- **Middleware** `readClientId` (`routes/utils/clientId/`) стоит в `app.ts` после CORS: preflight заголовка не несёт и не обязан. Он проверяет формат UUID, приводит к нижнему регистру и кладёт в контекст; нет заголовка или он кривой — `null`.
+- Ручки избранного берут id через `requireClientId(c)`: при `null` он бросает `HTTPException(400)`. Поиск без заголовка (или с кривым) работает, просто все `isFavorite: false`.
+- **Хранилище — `Map`**, как кеш (D-64, D-69): `Map<ClientId, Map<ShowId, Show>>` в `entities/favorites/`. Снаружи — только функции (`listFavorites`, `isFavorite`, `countFavorites`, `putFavorite`, `deleteFavorite`, `resetFavorites`). Браузер без единого шоу удаляется из `Map`.
+- **Список — в порядке добавления, старые сверху**: `Map` помнит этот порядок, `listFavorites` отдаёт его как есть. Повторный `PUT` шоу не переставляет.
+- **Шоу берётся из TVmaze по id** через `fetchWithCache('/shows/:id')` и `mapShow`, а не из тела запроса: клиент не может сохранить выдуманное шоу.
+- **Лимит — 200 шоу на браузер** (`MAX_FAVORITES_PER_CLIENT` в `addToFavorites`). Сверх лимита `addToFavorites` бросает `LimitError` → 409, а не вытесняет старое: избранное — данные пользователя, молча терять их нельзя. Шоу, которое уже в списке, при лимите добавляется (идемпотентно). Проверка — после `await`: два одновременных `PUT` не пройдут лимит вдвоём.
+- Это учебное решение без защиты: кто знает ID, видит список. Число браузеров не ограничено.
+
+```ts
+// ✅ server/routes/favorites/favorites.ts — транспорт тонкий
+favorites.put('/:id', async (c) => {
+  const clientId = requireClientId(c);
+  const id = parseShowId(c.req.param('id'));
+  if (id === null) {
+    return c.json(INVALID_ID, 400);
+  }
+  return c.json<FavoriteStatus>(await addToFavorites(clientId, id));
+});
+```
 
 ## CORS и окружение
 

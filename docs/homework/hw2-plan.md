@@ -1,6 +1,6 @@
 # Неделя 2: Tasks + ДЗ-2 (backend, кеш, избранное)
 
-**Статус (2026-11-25):** шаг 1 (правила) сделан. Шаг 2: макеты сделаны агентом в новом файле `fQvS5QfBtUC7AWGkEH9YC9` (Pro), долг D-35/D-43 закрыт; макет согласован 2026-11-25 (что где — `docs/design/figma.md`). Шаг 3: код переехал в `logic/`, проверки в `check:arch` и ESLint добавлены. Шаг 4: каркас сделан агентом по просьбе пользователя — `hono`, скрипты (`pnpm dev` = клиент + сервер), `shared/` с типами контракта, `tsconfig.server.json`, alias `#shared` (D-63), proxy, Vitest-проекты `client`/`server`, ESLint для `server/` и `shared/`, `server/main.ts` + `app.ts` с `GET /api/health`; `tvmaze/` переезжает в шаге 5. Шаг 6 (2026-11-28): фронт ходит в `/api/shows`, `src/api` разложен по папкам (D-68); 6.4–6.6 сделаны одним заходом, потому что удалить старое можно только после перевода экрана. Шаги 5–12 пользователь делает сам; правила для них — в `docs/ai/` (D-54…D-62).
+**Статус (2026-11-25):** шаг 1 (правила) сделан. Шаг 2: макеты сделаны агентом в новом файле `fQvS5QfBtUC7AWGkEH9YC9` (Pro), долг D-35/D-43 закрыт; макет согласован 2026-11-25 (что где — `docs/design/figma.md`). Шаг 3: код переехал в `logic/`, проверки в `check:arch` и ESLint добавлены. Шаг 4: каркас сделан агентом по просьбе пользователя — `hono`, скрипты (`pnpm dev` = клиент + сервер), `shared/` с типами контракта, `tsconfig.server.json`, alias `#shared` (D-63), proxy, Vitest-проекты `client`/`server`, ESLint для `server/` и `shared/`, `server/main.ts` + `app.ts` с `GET /api/health`; `tvmaze/` переезжает в шаге 5. Шаг 6 (2026-11-28): фронт ходит в `/api/shows`, `src/api` разложен по папкам (D-68); 6.4–6.6 сделаны одним заходом, потому что удалить старое можно только после перевода экрана. Шаг 7 (2026-11-28): избранное на сервере — `/api/favorites`, `readClientId`, `isFavorite` в поиске (D-69). Шаги 5–12 пользователь делает сам; правила для них — в `docs/ai/` (D-54…D-62).
 
 ## Context
 
@@ -173,7 +173,7 @@ src/tasks/toggleFavorite/                 # общие таски (как src/co
     tasks/addToFavorites/  removeFromFavorites/  getFavorites/
     tasks/getOrLoad/  tasks/fetchWithCache/  # кеш 5 мин
     entities/cache.ts       # Map с лимитом 500 (D-64)
-    entities/favorites.ts   # const favorite: Record<number, Show> = {}
+    entities/favorites.ts   # const favorite = new Map<ClientId, Map<ShowId, Show>>() (D-69)
     tvmaze/{request.ts, mapShow.ts, stripHtml.ts, types.ts}   # переезжают из src/
   ```
 
@@ -190,7 +190,7 @@ src/tasks/toggleFavorite/                 # общие таски (как src/co
 
 ### Шаг 7. Backend: избранное по ID браузера
 - Каждый запрос к `/api` несёт заголовок `X-Client-Id` (UUID). Middleware проверяет формат: без него или при кривом значении ручки избранного отвечают 400. В CORS добавляем `allowHeaders: ['X-Client-Id']`.
-- Entity: `const favorite: Record<ClientId, Record<ShowId, Show>> = {}`, лимит — например, 200 шоу на клиента, чтобы память не росла бесконечно.
+- Entity: `Map<ClientId, Map<ShowId, Show>>` (D-69), лимит 200 шоу на клиента; сверх лимита — 409, а не вытеснение.
 - `GET /api/favorites` → `{ items: Show[], count }`. `PUT /api/favorites/:id` идемпотентно: шоу берётся через `fetchWithCache` по `/shows/:id`. `DELETE /api/favorites/:id` тоже идемпотентно. Оба возвращают `{ isFavorite, count }`.
 - `searchShows` помечает `isFavorite` по избранному конкретного клиента. Тесты: у двух клиентов списки не пересекаются.
 
