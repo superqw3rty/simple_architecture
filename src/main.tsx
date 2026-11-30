@@ -1,8 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from '@tanstack/react-router';
 import './styles/global.scss';
-import { ShowsExplorer } from './ShowsExplorer';
 import { QueryProvider } from './QueryProvider';
+import { router } from './router';
 
 const root = document.getElementById('root');
 if (!root) {
@@ -12,7 +13,7 @@ if (!root) {
 createRoot(root).render(
   <StrictMode>
     <QueryProvider>
-      <ShowsExplorer />
+      <RouterProvider router={router} />
     </QueryProvider>
   </StrictMode>,
 );
