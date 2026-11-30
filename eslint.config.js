@@ -54,8 +54,82 @@ const API_INTERNALS = {
   message: "Import from '@/api', not from its folders (docs/ai/api-layer.md, D-68).",
 };
 
+// D-57: the router is built in src/router and mounted in main.tsx. A presenter navigates with the
+// hooks (useSearch, useNavigate, useCanGoBack), a view renders <Link> and <Outlet>, a task never navigates.
+const ROUTER_MESSAGE =
+  'Routes and the router are created in src/router; a presenter navigates with useNavigate/useSearch (docs/ai/routing.md, D-57).';
+
+const ROUTER_SETUP = {
+  name: '@tanstack/react-router',
+  importNames: [
+    'createRouter',
+    'createRootRoute',
+    'createRootRouteWithContext',
+    'createRoute',
+    'createLazyRoute',
+    'createRouteMask',
+    'createHashHistory',
+    'createBrowserHistory',
+    'createMemoryHistory',
+    'RouterProvider',
+  ],
+  message: ROUTER_MESSAGE,
+};
+
+// The router object would let code navigate around the presenter's hooks.
+const ROUTER_MODULE = { group: ['@/router', '@/router/*'], message: ROUTER_MESSAGE };
+
+// A test renders a presenter inside the test router, never the app's hash-history router.
+// A regex, not a group: in gitignore syntax '!@/router/testing' cannot re-include a path under '@/router'.
+const ROUTER_TESTING = {
+  regex: '^@/router(/(?!testing$).*)?$',
+  message: "Tests take the test router from '@/router/testing' (docs/ai/routing.md, D-57).",
+};
+
+// The router's lower layers come through @tanstack/react-router, so one package is the whole surface.
+const ROUTER_CORE = {
+  group: ['@tanstack/router-core', '@tanstack/router-core/*', '@tanstack/history'],
+  message: "Import router APIs from '@tanstack/react-router' (docs/ai/routing.md, D-57).",
+};
+
+const VIEW_ROUTER_MESSAGE =
+  'A view renders <Link> and <Outlet> only; useSearch/useNavigate live in the presenter (docs/ai/routing.md, D-57).';
+
+// Import bans shared by every view (block 6) and the entry point (block 6a).
+const VIEW_PATHS = [
+  { name: 'react', importNames: REACT_HOOKS, message: VIEW_MESSAGE },
+  // useQuery & co. are hooks: a view gets data from its presenter.
+  {
+    name: '@tanstack/react-query',
+    allowImportNames: ['QueryClientProvider'],
+    message: VIEW_MESSAGE,
+  },
+];
+
+const VIEW_PATTERNS = [
+  { group: ['@/api', '@/api/*', '@/hooks', '@/hooks/*'], message: VIEW_MESSAGE },
+  { group: ['@/tasks', '@/tasks/*'], message: VIEW_MESSAGE },
+  RAW_API_TYPES,
+  ROUTER_CORE,
+];
+
+// A JSX value that is worked out on the spot rather than passed through as is.
+const COMPUTED_VALUE = [
+  'ArrowFunctionExpression',
+  'FunctionExpression',
+  'ObjectExpression',
+  'TemplateLiteral',
+  'ConditionalExpression',
+  'LogicalExpression',
+  'BinaryExpression',
+  'CallExpression',
+].join(', ');
+
 const TASK_MESSAGE =
   'A task is a plain function without React: no hooks, no components (docs/ai/tasks.md, D-54).';
+
+const TASK_ROUTER_MESSAGE =
+  'A task does not navigate: the presenter does, after the task returns (docs/ai/tasks.md, D-57).';
 
 // D-63: Node resolves only the "imports" field of package.json, not tsconfig paths or Vite aliases.
 const NO_ALIAS = {
@@ -136,11 +210,19 @@ export default defineConfig([
               allowImportNames: ['QueryClient', 'queryOptions'],
               message: 'src/api uses only QueryClient and queryOptions (docs/ai/api-layer.md).',
             },
+            {
+              name: '@tanstack/react-router',
+              message: 'src/api does not navigate (docs/ai/api-layer.md, D-57).',
+            },
           ],
           patterns: [
             {
               group: ['@/hooks', '@/hooks/*', '@/components', '@/components/*'],
               message: 'src/api does not depend on UI (docs/ai/api-layer.md).',
+            },
+            {
+              group: ['@/router', '@/router/*', ...ROUTER_CORE.group],
+              message: 'src/api does not navigate (docs/ai/api-layer.md, D-57).',
             },
           ],
         },
@@ -151,13 +233,43 @@ export default defineConfig([
   // 5b. Raw server types stay inside src/api: hooks and presenters work with domain types (D-52).
   // No useMutation: writes are tasks (D-56). Views (.tsx) and tasks get the same bans
   // in blocks 5c and 6: each block replaces no-restricted-imports, it does not merge it.
+  // Router (D-57): presenters use its hooks, but neither build routes nor touch the router object.
   {
     files: ['src/**/*.ts'],
     ignores: ['src/api/**'],
     rules: {
       'no-restricted-imports': [
         'error',
-        { paths: [NO_MUTATION], patterns: [RAW_API_TYPES, API_INTERNALS] },
+        {
+          paths: [NO_MUTATION, ROUTER_SETUP],
+          patterns: [RAW_API_TYPES, API_INTERNALS, ROUTER_MODULE, ROUTER_CORE],
+        },
+      ],
+    },
+  },
+
+  // 5b'. Tests of presenters get a router only from '@/router/testing' (memory history).
+  {
+    files: ['src/**/*.test.ts'],
+    ignores: ['src/api/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [NO_MUTATION, ROUTER_SETUP],
+          patterns: [RAW_API_TYPES, API_INTERNALS, ROUTER_TESTING, ROUTER_CORE],
+        },
+      ],
+    },
+  },
+
+  // 5b''. src/router is where the routes, the history and the router itself are created.
+  {
+    files: ['src/router/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [NO_MUTATION], patterns: [RAW_API_TYPES, API_INTERNALS, ROUTER_CORE] },
       ],
     },
   },
@@ -171,7 +283,14 @@ export default defineConfig([
         {
           paths: [{ name: 'react', message: TASK_MESSAGE }],
           patterns: [
-            { group: ['react-dom', 'react-dom/*', '@tanstack/react-*'], message: TASK_MESSAGE },
+            {
+              group: ['@tanstack/react-router', '@/router', '@/router/*', ...ROUTER_CORE.group],
+              message: TASK_ROUTER_MESSAGE,
+            },
+            {
+              group: ['react-dom', 'react-dom/*', '@tanstack/react-*', '!@tanstack/react-router'],
+              message: TASK_MESSAGE,
+            },
             {
               group: ['@/hooks', '@/hooks/*', '@/components', '@/components/*'],
               message: TASK_MESSAGE,
@@ -198,19 +317,15 @@ export default defineConfig([
         'error',
         {
           paths: [
-            { name: 'react', importNames: REACT_HOOKS, message: VIEW_MESSAGE },
-            // useQuery & co. are hooks: a view gets data from its presenter.
+            ...VIEW_PATHS,
+            // D-57: a link is JSX; reading or changing the URL is the presenter's job.
             {
-              name: '@tanstack/react-query',
-              allowImportNames: ['QueryClientProvider'],
-              message: VIEW_MESSAGE,
+              name: '@tanstack/react-router',
+              allowImportNames: ['Link', 'Outlet'],
+              message: VIEW_ROUTER_MESSAGE,
             },
           ],
-          patterns: [
-            { group: ['@/api', '@/api/*', '@/hooks', '@/hooks/*'], message: VIEW_MESSAGE },
-            { group: ['@/tasks', '@/tasks/*'], message: VIEW_MESSAGE },
-            RAW_API_TYPES,
-          ],
+          patterns: [...VIEW_PATTERNS, ROUTER_MODULE],
         },
       ],
       // Closes the loophole React.useState(...) without a named import.
@@ -231,6 +346,33 @@ export default defineConfig([
           selector: 'ExportNamedDeclaration > FunctionDeclaration',
           message:
             'Declare a component as export const Name: FC<NameProps> = (props) => … (docs/ai/code-style.md, D-28).',
+        },
+        // D-57: <Link search={(prev) => …}> or to={`…${id}`} computes the target: the presenter returns it ready.
+        {
+          selector: `JSXOpeningElement[name.name='Link'] > JSXAttribute[name.name=/^(to|search|params|hash|state)$/] > JSXExpressionContainer > :matches(${COMPUTED_VALUE})`,
+          message:
+            'Compute where a <Link> goes in the presenter and pass a ready value (docs/ai/routing.md, D-57).',
+        },
+      ],
+    },
+  },
+
+  // 6a. The entry point mounts the router: the one view that may import it and RouterProvider.
+  {
+    files: ['src/main.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            ...VIEW_PATHS,
+            {
+              name: '@tanstack/react-router',
+              allowImportNames: ['RouterProvider'],
+              message: 'main.tsx only mounts the router (docs/ai/routing.md, D-57).',
+            },
+          ],
+          patterns: VIEW_PATTERNS,
         },
       ],
     },
