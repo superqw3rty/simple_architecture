@@ -1,9 +1,10 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor, type RenderHookResult } from '@testing-library/react';
-import { createElement, type ReactNode } from 'react';
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { act, cleanup, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { renderHookWithRouter } from '@/router/testing';
 import type { ShowsPage } from '@/types/show';
 import { useShowsSearch } from './useShowsSearch';
+
+afterEach(cleanup);
 
 // Our API answers with the page it was asked for; the term goes into the total to tell searches apart.
 const pageFor = (url: string): ShowsPage => {
@@ -41,44 +42,51 @@ function holdAnswers(mock: Mock<typeof fetch>): () => void {
   return () => act(() => answer());
 }
 
-type Rendered = RenderHookResult<ReturnType<typeof useShowsSearch>, { term: string }>;
+type Rendered = Awaited<ReturnType<typeof renderHookWithRouter<ReturnType<typeof useShowsSearch>>>>;
 
-function renderSearch(term: string): Rendered {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const wrapper = ({ children }: { children: ReactNode }): ReactNode =>
-    createElement(QueryClientProvider, { client }, children);
-  return renderHook((props) => useShowsSearch(props.term), { wrapper, initialProps: { term } });
-}
+const renderSearch = (url: string): Promise<Rendered> =>
+  renderHookWithRouter(useShowsSearch, { url });
 
 describe('useShowsSearch', () => {
-  it('stays idle and sends nothing for an empty term', () => {
+  it('stays idle and sends nothing without a term', async () => {
     const mock = stubFetch();
 
-    const { result } = renderSearch('');
+    const { result } = await renderSearch('/');
 
-    expect(result.current).toMatchObject({ results: null, isIdle: true, isLoading: false });
+    expect(result.current).toMatchObject({ term: '', results: null, isIdle: true });
     expect(mock).not.toHaveBeenCalled();
   });
 
-  it('loads the first page of all genres for the term', async () => {
+  it('loads the first page of all genres for the term in the URL', async () => {
     const mock = stubFetch();
 
-    const { result } = renderSearch('murder');
+    const { result } = await renderSearch('/?q=murder');
 
-    expect(result.current.isLoading).toBe(true);
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current).toMatchObject({ term: 'murder', genre: null });
     expect(result.current.results).toMatchObject({ page: 1, totalAll: 10 });
     expect(lastUrl(mock)).toBe('/api/shows?q=murder&page=1');
   });
 
-  it('keeps the previous page on screen while the next one loads', async () => {
+  it('asks for the genre and page from a shared link', async () => {
     const mock = stubFetch();
-    const { result } = renderSearch('murder');
+
+    const { result } = await renderSearch('/?q=murder&genre=Crime&page=2');
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.genre).toBe('Crime');
+    expect(lastUrl(mock)).toBe('/api/shows?q=murder&genre=Crime&page=2');
+  });
+
+  it('writes the page to the URL and keeps the previous page on screen while it loads', async () => {
+    const mock = stubFetch();
+    const { result, router } = await renderSearch('/?q=murder');
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     const release = holdAnswers(mock);
-    act(() => result.current.changePage(2));
+    await act(async () => result.current.changePage(2));
 
+    expect(router.state.location.search).toEqual({ q: 'murder', page: 2 });
     await waitFor(() => expect(result.current.isFetching).toBe(true));
     expect(result.current).toMatchObject({ isLoading: false, results: { page: 1 } });
 
@@ -87,49 +95,23 @@ describe('useShowsSearch', () => {
     expect(lastUrl(mock)).toBe('/api/shows?q=murder&page=2');
   });
 
-  it('asks for the first page of a picked genre', async () => {
+  it('does not pass the old results off as a new term', async () => {
     const mock = stubFetch();
-    const { result } = renderSearch('murder');
+    const { result, router } = await renderSearch('/?q=murder');
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    act(() => result.current.changePage(3));
-    act(() => result.current.selectGenre('Crime'));
+    const release = holdAnswers(mock);
+    await act(() => router.navigate({ to: '/', search: { q: 'batman' } }));
 
-    await waitFor(() => expect(result.current.results?.total).toBe(1));
-    expect(result.current.genre).toBe('Crime');
-    expect(lastUrl(mock)).toBe('/api/shows?q=murder&genre=Crime&page=1');
-  });
-
-  it('starts a new term from all genres and page 1, without the old results', async () => {
-    const mock = stubFetch();
-    const { result, rerender } = renderSearch('murder');
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    act(() => result.current.selectGenre('Crime'));
-    await waitFor(() => expect(result.current.results?.total).toBe(1));
-
-    rerender({ term: 'batman' });
-
-    expect(result.current).toMatchObject({ genre: null, results: null, isLoading: true });
+    expect(result.current).toMatchObject({ term: 'batman', results: null, isLoading: true });
+    release();
     await waitFor(() => expect(result.current.results?.totalAll).toBe(7));
-    expect(lastUrl(mock)).toBe('/api/shows?q=batman&page=1');
-  });
-
-  it('keeps the handlers stable while the term stays the same', async () => {
-    stubFetch();
-    const { result, rerender } = renderSearch('murder');
-    const { selectGenre, changePage } = result.current;
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    rerender({ term: 'murder' });
-
-    expect(result.current.selectGenre).toBe(selectGenre);
-    expect(result.current.changePage).toBe(changePage);
   });
 
   it('reports a failed search, and goes back to loading, not error, while a retry runs', async () => {
     const mock = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 500 })));
     vi.stubGlobal('fetch', mock);
-    const { result } = renderSearch('murder');
+    const { result } = await renderSearch('/?q=murder');
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.results).toBeNull();
 

@@ -9,18 +9,15 @@
 3. **Фичевый хук** в `logic/hooks/` компонента вызывает `useQuery(showQueries.page(params))`. Презентер переводит результат в флаги для view; view про запросы не знает.
 
 ```ts
-// src/ShowsExplorer/useShowsExplorer.ts — debounce до ключа, рядом с решением о раскладке (D-36);
-// пустое поле сбрасывает term сразу, без ожидания
+// src/ShowsExplorer/Header/SearchInput/logic/useSearchInput.ts — debounce до ключа (D-36): текст поля после
+// паузы пишется в URL (?q=), пустое поле — сразу, без ожидания (routing.md)
 const trimmed = query.trim();
 const debounced = useDebouncedValue(trimmed, trimmed ? SEARCH_DEBOUNCE_MS : 0);
-const term = trimmed ? debounced : '';
 
-// src/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts
-export function useShowsSearch(term: string): UseShowsSearchResult {
-  const [state, setState] = useState<ShowsPageParams>({ term, ...FIRST_PAGE });
-  // Новый term начинает со всех жанров и первой страницы — при рендере, не в эффекте.
-  const params = state.term === term ? state : { term, ...FIRST_PAGE };
-  const search = useQuery(showQueries.page(params));
+// src/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts — параметры запроса = URL
+export function useShowsSearch(): UseShowsSearchResult {
+  const { q = '', genre, page = 1 } = useSearch({ from: '/' });
+  const search = useQuery(showQueries.page({ term: q, genre: genre ?? null, page }));
 
   return { results: search.data ?? null, isLoading: search.isLoading /* … */ };
 }

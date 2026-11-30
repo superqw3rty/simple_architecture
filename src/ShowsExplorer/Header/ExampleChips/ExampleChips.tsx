@@ -4,12 +4,11 @@ import styles from './ExampleChips.module.scss';
 import { useExampleChips } from './logic/useExampleChips';
 
 export interface ExampleChipsProps {
-  onSelect: (query: string) => void;
   inputRef: RefObject<HTMLInputElement | null>;
 }
 
-export const ExampleChips: FC<ExampleChipsProps> = ({ onSelect, inputRef }) => {
-  const { labelId, chips } = useExampleChips({ onSelect, inputRef });
+export const ExampleChips: FC<ExampleChipsProps> = ({ inputRef }) => {
+  const { labelId, chips } = useExampleChips({ inputRef });
 
   return (
     <div className={styles.container} role="group" aria-labelledby={labelId}>

@@ -1,23 +1,29 @@
-import { renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { renderHookWithRouter } from '@/router/testing';
 import { useExampleChips } from './useExampleChips';
 
+afterEach(cleanup);
+
 describe('useExampleChips', () => {
-  it('searches the example and keeps focus in the search field', () => {
-    const onSelect = vi.fn();
+  it('searches the example at once, as a new history entry, and keeps focus in the field', async () => {
     const focus = vi.fn();
     const inputRef = { current: { focus } as unknown as HTMLInputElement };
+    const { result, router } = await renderHookWithRouter(() => useExampleChips({ inputRef }));
+    const entries = router.history.length;
 
-    const { result } = renderHook(() => useExampleChips({ onSelect, inputRef }));
-    result.current.chips.find((chip) => chip.label === 'Batman')?.onClick?.();
+    await act(async () =>
+      result.current.chips.find((chip) => chip.label === 'Batman')?.onClick?.(),
+    );
 
-    expect(onSelect).toHaveBeenCalledWith('Batman');
+    expect(router.state.location.search).toEqual({ q: 'Batman' });
+    expect(router.history.length).toBe(entries + 1);
     expect(focus).toHaveBeenCalledOnce();
   });
 
-  it('gives the chips plain-button semantics and a group label id', () => {
-    const { result } = renderHook(() =>
-      useExampleChips({ onSelect: vi.fn(), inputRef: { current: null } }),
+  it('gives the chips plain-button semantics and a group label id', async () => {
+    const { result } = await renderHookWithRouter(() =>
+      useExampleChips({ inputRef: { current: null } }),
     );
 
     expect(result.current.labelId).not.toBe('');

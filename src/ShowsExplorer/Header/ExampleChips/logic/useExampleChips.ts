@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import type { ChipProps } from '@/components/ui/Chip';
 import type { ExampleChipsProps } from '../ExampleChips';
 
@@ -9,17 +10,18 @@ interface UseExampleChipsResult {
   chips: ChipProps[];
 }
 
-export function useExampleChips({ onSelect, inputRef }: ExampleChipsProps): UseExampleChipsResult {
+export function useExampleChips({ inputRef }: ExampleChipsProps): UseExampleChipsResult {
   const labelId = useId();
+  const navigate = useNavigate({ from: '/' });
 
   return {
     labelId,
     chips: EXAMPLES.map((label): ChipProps => ({
       label,
       onClick: (): void => {
-        onSelect(label);
-        // The chips are removed when the header collapses: keep focus in the search field.
         inputRef.current?.focus();
+
+        void navigate({ search: { q: label } });
       },
     })),
   };

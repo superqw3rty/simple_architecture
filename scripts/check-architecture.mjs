@@ -32,7 +32,9 @@ const ROOT_TS_ALLOWED = new Set(['index.ts', 'constants.ts', 'types.ts']);
 const ROOT_DIRS_ALLOWED = new Set(['logic', 'components']);
 const LOGIC_HINT =
   'presenter in logic/useName.ts, hooks in logic/hooks/, pure functions in logic/utils/ (D-55)';
-const HOOK_FILE = /^use[A-Z]\w*(\.test)?\.ts$/;
+// A test may be split by scenario: useName.url.test.ts (docs/ai/code-style.md).
+const TEST_SUFFIX = String.raw`(\.[a-z]\w*)?\.test`;
+const HOOK_FILE = new RegExp(String.raw`^use[A-Z]\w*(${TEST_SUFFIX})?\.ts$`);
 
 function checkComponentFolder(dir, files, dirs) {
   const name = basename(dir);
@@ -78,7 +80,7 @@ function checkComponentFolder(dir, files, dirs) {
 const LOGIC_KINDS = new Set(['hooks', 'utils', 'tasks']);
 
 function checkLogicFolder(dir, component) {
-  const presenter = new RegExp(`^use${component}(\\.test)?\\.ts$`);
+  const presenter = new RegExp(String.raw`^use${component}(${TEST_SUFFIX})?\.ts$`);
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory() && !LOGIC_KINDS.has(entry.name)) {

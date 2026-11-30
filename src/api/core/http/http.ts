@@ -15,6 +15,7 @@ export interface RequestConfig {
 function buildUrl(url: string, params: QueryParams = {}): string {
   const base = url.startsWith('/') ? `${API_URL}${url}` : url;
   const search = new URLSearchParams();
+
   for (const [name, value] of Object.entries(params)) {
     if (value !== undefined) {
       search.set(name, String(value));

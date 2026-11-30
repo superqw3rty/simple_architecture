@@ -1,13 +1,12 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
-import { showQueries, type ShowsPageParams } from '@/api';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useCallback } from 'react';
+import { showQueries } from '@/api';
 import type { ShowsPage } from '@/types/show';
 
-type Filters = Omit<ShowsPageParams, 'term'>;
-
-const FIRST_PAGE: Filters = { genre: null, page: 1 };
-
 interface UseShowsSearchResult {
+  // The search term from the URL; empty on the start screen.
+  term: string;
   // The page from the server; while another page of the same term loads — the previous one.
   results: ShowsPage | null;
   genre: string | null;
@@ -21,25 +20,31 @@ interface UseShowsSearchResult {
   changePage: (page: number) => void;
 }
 
-export function useShowsSearch(term: string): UseShowsSearchResult {
-  const [state, setState] = useState<ShowsPageParams>({ term, ...FIRST_PAGE });
-  // A new term starts from all genres and page 1. Derived while rendering, not synced in an effect.
-  const params: ShowsPageParams = state.term === term ? state : { term, ...FIRST_PAGE };
-  const search = useQuery(showQueries.page(params));
+// The search is the URL: ?q=&genre=&page= (D-57). Reading it is the query, changing it is
+// a navigation: each pick of a genre or a page is a history entry, so Back steps through them.
+export function useShowsSearch(): UseShowsSearchResult {
+  const { q = '', genre, page = 1 } = useSearch({ from: '/' });
+  const navigate = useNavigate({ from: '/' });
+  const search = useQuery(showQueries.page({ term: q, genre: genre ?? null, page }));
 
-  const update = useCallback(
-    (patch: Partial<Filters>): void =>
-      setState((prev) => ({ ...(prev.term === term ? prev : { term, ...FIRST_PAGE }), ...patch })),
-    [term],
-  );
   // Another genre changes the number of pages: start from the first one.
-  const selectGenre = useCallback((genre: string | null) => update({ genre, page: 1 }), [update]);
-  const changePage = useCallback((page: number) => update({ page }), [update]);
+  const selectGenre = useCallback(
+    (next: string | null): void =>
+      void navigate({ search: (prev) => ({ ...prev, genre: next ?? undefined, page: undefined }) }),
+    [navigate],
+  );
+  // Page 1 is the default: it stays out of the URL.
+  const changePage = useCallback(
+    (next: number): void =>
+      void navigate({ search: (prev) => ({ ...prev, page: next > 1 ? next : undefined }) }),
+    [navigate],
+  );
 
   return {
+    term: q,
     results: search.data ?? null,
-    genre: params.genre,
-    isIdle: term.length === 0,
+    genre: genre ?? null,
+    isIdle: q.length === 0,
     isLoading: search.isLoading,
     isFetching: search.isFetching,
     isSuccess: search.isSuccess,
