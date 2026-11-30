@@ -52,7 +52,8 @@ function buildMessage(files) {
     'By folder:',
     ...lines,
     'Finish the current logical step, make `pnpm check` green, then propose to the user',
-    'one or more commits split by these groups. Do not commit without the user asking.',
+    'one commit per logical step. Split by meaning, not by count: a single step may go over',
+    'the threshold, say why it cannot be split (D-71). Do not commit without the user asking.',
   ].join('\n');
 }
 
