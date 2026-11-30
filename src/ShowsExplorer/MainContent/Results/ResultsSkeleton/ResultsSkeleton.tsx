@@ -2,7 +2,7 @@ import type { FC } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import styles from './ResultsSkeleton.module.scss';
 import { GenreChipsSkeleton } from '../GenreChips';
-import { ShowListSkeleton } from '../ShowList';
+import { ShowListSkeleton } from '@/components/ShowList';
 
 const TITLE_WIDTH = 240;
 

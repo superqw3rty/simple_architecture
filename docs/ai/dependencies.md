@@ -31,6 +31,7 @@
 | `react`, `react-dom` | UI | — | — |
 | `@tanstack/react-query` | кэш, отмена, дедупликация и повторы запросов (D-22) | свой `useRequest` (был до D-22), SWR | импортируется только в `src/api/core/queryClient/`, фабриках `*Queries/`, `QueryProvider` и фичевых хуках |
 | `hono`, `@hono/node-server` | HTTP-сервер backend (D-58) | `node:http` (свой роутер, CORS, парсинг), Fastify (избыточен), Express (устарел) | только `server/main.ts`, `server/app.ts`, `server/routes/` (ESLint, блок 8) |
+| `@tanstack/react-router` | страницы `/` и `/favorites`, типизированные search-параметры (D-57) | React Router (без валидации search), свой роутер на hash | собирается в `src/router/`, во view только `Link`/`Outlet`, хуки — в `logic/` (ESLint, D-72) |
 
 ### Dev
 
@@ -46,14 +47,6 @@
 | `vitest`, `jsdom` | тесты | |
 | `@testing-library/react` | `renderHook` для тестов хуков | view не тестируем |
 | `@types/*` | типы | |
-
-### Согласованы, ставятся по ходу ДЗ-2 (2026-11-25)
-
-| Пакет | Зачем | Альтернативы | Когда ставить | Где живёт |
-|---|---|---|---|---|
-| `@tanstack/react-router` | страницы `/` и `/favorites`, типизированные search-параметры (D-57) | React Router (без валидации search), свой роутер на hash | шаг 8 | `src/router/`, `<Link>` во view, хуки — в `logic/` |
-
-После установки строка переносится в «Реестр».
 
 ### Кандидаты (не установлены)
 
