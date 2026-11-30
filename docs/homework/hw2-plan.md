@@ -1,6 +1,6 @@
 # Неделя 2: Tasks + ДЗ-2 (backend, кеш, избранное)
 
-**Статус (2026-11-25):** шаг 1 (правила) сделан. Шаг 2: макеты сделаны агентом в новом файле `fQvS5QfBtUC7AWGkEH9YC9` (Pro), долг D-35/D-43 закрыт; макет согласован 2026-11-25 (что где — `docs/design/figma.md`). Шаг 3: код переехал в `logic/`, проверки в `check:arch` и ESLint добавлены. Шаг 4: каркас сделан агентом по просьбе пользователя — `hono`, скрипты (`pnpm dev` = клиент + сервер), `shared/` с типами контракта, `tsconfig.server.json`, alias `#shared` (D-63), proxy, Vitest-проекты `client`/`server`, ESLint для `server/` и `shared/`, `server/main.ts` + `app.ts` с `GET /api/health`; `tvmaze/` переезжает в шаге 5. Шаг 6 (2026-11-28): фронт ходит в `/api/shows`, `src/api` разложен по папкам (D-68); 6.4–6.6 сделаны одним заходом, потому что удалить старое можно только после перевода экрана. Шаг 7 (2026-11-28): избранное на сервере — `/api/favorites`, `readClientId`, `isFavorite` в поиске (D-69). Шаги 5–12 пользователь делает сам; правила для них — в `docs/ai/` (D-54…D-62).
+**Статус (2026-11-25):** шаг 1 (правила) сделан. Шаг 2: макеты сделаны агентом в новом файле `fQvS5QfBtUC7AWGkEH9YC9` (Pro), долг D-35/D-43 закрыт; макет согласован 2026-11-25 (что где — `docs/design/figma.md`). Шаг 3: код переехал в `logic/`, проверки в `check:arch` и ESLint добавлены. Шаг 4: каркас сделан агентом по просьбе пользователя — `hono`, скрипты (`pnpm dev` = клиент + сервер), `shared/` с типами контракта, `tsconfig.server.json`, alias `#shared` (D-63), proxy, Vitest-проекты `client`/`server`, ESLint для `server/` и `shared/`, `server/main.ts` + `app.ts` с `GET /api/health`; `tvmaze/` переезжает в шаге 5. Шаг 6 (2026-11-28): фронт ходит в `/api/shows`, `src/api` разложен по папкам (D-68); 6.4–6.6 сделаны одним заходом, потому что удалить старое можно только после перевода экрана. Шаг 7 (2026-11-28): избранное на сервере — `/api/favorites`, `readClientId`, `isFavorite` в поиске (D-69). Шаг 8 (2026-11-30): роутер, поиск в URL, `TopBar`, каркас `/favorites` (D-72, D-73); счётчик в ссылке и Toaster — в шаге 9. Шаги 5–12 пользователь делает сам; правила для них — в `docs/ai/` (D-54…D-62).
 
 ## Context
 
@@ -196,9 +196,9 @@ src/tasks/toggleFavorite/                 # общие таски (как src/co
 
 ### Шаг 8. Роутер и каркас страниц (по макету)
 - `@tanstack/react-router` + запись в реестр `dependencies.md`. `src/router/`: корневой маршрут, `/` с валидацией search `{ q?, genre?, page? }`, `/favorites`, hash history.
-- `src/AppLayout/`: верхняя панель (Logo, ссылка «★ N» на `/favorites`), `<Outlet />`, Toaster.
+- ~~`src/AppLayout/`: верхняя панель~~ → по макету поле поиска стоит внутри панели, поэтому панель — общий `src/components/TopBar/` со слотом, её рендерит каждая страница; `AppLayout` — `<Outlet />` и Toaster (D-73).
 - Страницы: `src/ShowsExplorer/` (маршрут `/`; `term`/`genre`/`page` читаются из URL через `useSearch` в презентере, пишутся через `navigate`) и `src/FavoritesPage/` (маршрут `/favorites`).
-- `ShowCard` нужна обеим страницам, поэтому переезжает в `src/components/ShowCard/` (правило переиспользования, D-42).
+- `ShowCard` нужна обеим страницам → переехал весь `ShowList` (сетка, карточка, скелетон) в `src/components/ShowList/` (D-42, D-73).
 
 ### Шаг 9. Фронт: избранное (по макету)
 - `src/api/core/clientId/`: `getClientId()` создаёт `crypto.randomUUID()` один раз и хранит его в `localStorage`. `request()` добавляет заголовок ко всем запросам `/api`.
