@@ -5,13 +5,11 @@ import styles from './SearchInput.module.scss';
 import { useSearchInput } from './logic/useSearchInput';
 
 interface SearchInputProps {
-  value: string;
-  onChange: (query: string) => void;
   inputRef: RefObject<HTMLInputElement | null>;
 }
 
-export const SearchInput: FC<SearchInputProps> = ({ value, onChange, inputRef }) => {
-  const { onSearchInputChange } = useSearchInput(onChange);
+export const SearchInput: FC<SearchInputProps> = ({ inputRef }) => {
+  const { value, onSearchInputChange } = useSearchInput();
 
   return (
     <div className={styles.searchInput}>

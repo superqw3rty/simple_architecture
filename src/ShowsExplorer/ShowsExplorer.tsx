@@ -5,18 +5,13 @@ import { Header } from './Header';
 import { MainContent } from './MainContent';
 
 export const ShowsExplorer: FC = () => {
-  const { isCompact, query, term, onQueryChange, inputRef } = useShowsExplorer();
+  const { isCompact, inputRef } = useShowsExplorer();
 
   return (
     <div className={`container ${styles.explorer}`}>
-      <Header
-        query={query}
-        onQueryChange={onQueryChange}
-        isCompact={isCompact}
-        inputRef={inputRef}
-      />
+      <Header isCompact={isCompact} inputRef={inputRef} />
 
-      <MainContent term={term} />
+      <MainContent />
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { formatEmptyTitle } from './utils/formatEmptyTitle';
 import { useShowsSearch } from './hooks/useShowsSearch';
 
 interface UseMainContentResult {
+  term: string;
   mainRef: RefObject<HTMLElement | null>;
   // Set only when there is something to list: an empty search is isEmpty instead.
   results: ShowsPage | null;
@@ -21,14 +22,15 @@ interface UseMainContentResult {
   onPageChange: (page: number) => void;
 }
 
-export function useMainContent(term: string): UseMainContentResult {
-  const search = useShowsSearch(term);
-  const { results, isLoading, isSuccess, isError } = search;
+export function useMainContent(): UseMainContentResult {
+  const search = useShowsSearch();
+  const { term, results, isLoading, isSuccess, isError } = search;
   const mainRef = useRef<HTMLElement>(null);
   // The whole search, before the genre filter: picking a genre is not a new search to announce.
   const count = results?.totalAll ?? 0;
 
   return {
+    term,
     mainRef,
     results: isSuccess && count > 0 ? results : null,
     genre: search.genre,

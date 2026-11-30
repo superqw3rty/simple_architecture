@@ -5,12 +5,9 @@ import { useMainContent } from './logic/useMainContent';
 import { ErrorComponent } from './ErrorComponent';
 import { Results, ResultsSkeleton } from './Results';
 
-interface MainContentProps {
-  term: string;
-}
-
-export const MainContent: FC<MainContentProps> = ({ term }) => {
+export const MainContent: FC = () => {
   const {
+    term,
     mainRef,
     results,
     genre,
@@ -24,7 +21,7 @@ export const MainContent: FC<MainContentProps> = ({ term }) => {
     onRetry,
     onGenreChange,
     onPageChange,
-  } = useMainContent(term);
+  } = useMainContent();
 
   return (
     <>

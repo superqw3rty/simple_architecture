@@ -1,16 +1,46 @@
-import { useCallback, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
+import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { SEARCH_DEBOUNCE_MS } from '../constants';
 
 interface UseSearchInputResult {
+  value: string;
   onSearchInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }
 
-export function useSearchInput(onChange: (query: string) => void): UseSearchInputResult {
-  const onSearchInputChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      onChange(event.target.value);
-    },
-    [onChange],
-  );
+// The search is ?q= in the URL (D-57); the field keeps the text being typed until it settles.
+export function useSearchInput(): UseSearchInputResult {
+  const { q = '' } = useSearch({ from: '/' });
+  const navigate = useNavigate({ from: '/' });
+  const [query, setQuery] = useState(q);
+  const [shownQ, setShownQ] = useState(q);
+  const trimmed = query.trim();
+  // An empty field needs no pause: clearing goes back to the start screen at once.
+  const debounced = useDebouncedValue(trimmed, trimmed ? SEARCH_DEBOUNCE_MS : 0);
 
-  return { onSearchInputChange };
+  // ?q= changed: Back, an example chip, or our own write below. Only a change that is not
+  // ours goes into the field; ours equals `debounced`, and the user may already be typing
+  // past it. Adjusted while rendering, not in an effect, so the field never shows old text.
+  if (q !== shownQ) {
+    setShownQ(q);
+    if (q !== debounced) {
+      setQuery(q);
+    }
+  }
+
+  // Writes the term once typing settles (debounced has caught up with the field), dropping
+  // genre and page. Every settled search is a history entry: Back returns to the one before.
+  useEffect(() => {
+    if (debounced !== trimmed || debounced === q) {
+      return;
+    }
+
+    void navigate({ search: debounced ? { q: debounced } : {} });
+  }, [debounced, trimmed, q, navigate]);
+
+  const onSearchInputChange = useCallback((event: ChangeEvent<HTMLInputElement>): void => {
+    setQuery(event.target.value);
+  }, []);
+
+  return { value: query, onSearchInputChange };
 }

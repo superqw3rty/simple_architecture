@@ -26,12 +26,14 @@
 - Таски и `src/api` роутер не импортируют вовсе (`tasks.md`, D-57).
 
 ```ts
-// ✅ src/ShowsExplorer/logic/useShowsExplorer.ts
-const { q, genre, page } = useSearch({ from: '/' });
+// ✅ src/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts
+const { q = '', genre, page = 1 } = useSearch({ from: '/' });
 const navigate = useNavigate({ from: '/' });
-const onGenreChange = (next: string | null): void => {
-  void navigate({ search: (prev) => ({ ...prev, genre: next ?? undefined, page: undefined }) });
-};
+const selectGenre = useCallback(
+  (next: string | null): void =>
+    void navigate({ search: (prev) => ({ ...prev, genre: next ?? undefined, page: undefined }) }),
+  [navigate],
+);
 ```
 
 ```ts
