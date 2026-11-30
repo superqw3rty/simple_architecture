@@ -1,6 +1,10 @@
 import { createHashHistory, createRouter } from '@tanstack/react-router';
 import { routeTree } from './routeTree';
+import { dropQueryBeforeHash } from './utils/dropQueryBeforeHash';
 import { searchSerialization } from './utils/searchSerialization';
+
+// Before the history reads the address: a "?…" before "#" would break the search after it.
+dropQueryBeforeHash();
 
 // The app's router. Hash history (`/#/favorites`): GitHub Pages cannot serve index.html for
 // any path, and PR previews live in subfolders (D-57). Only main.tsx imports it (D-72);

@@ -1,0 +1,55 @@
+.topBar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'brand link';
+  align-items: center;
+  gap: var(--space-8);
+  padding-inline: var(--page-gutter);
+
+  @include screen-below(tablet) {
+    padding-top: var(--space-5);
+  }
+
+  @include screen-from(tablet) {
+    padding-top: var(--space-6);
+  }
+
+  // Start screen: the slot takes the rest of the screen, its content centred in it.
+  &[data-layout='expanded'] {
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'brand link'
+      'slot slot';
+    min-height: 100dvh;
+  }
+
+  &[data-layout='inline'] {
+    @include screen-below(tablet) {
+      grid-template-areas:
+        'brand link'
+        'slot slot';
+    }
+
+    @include screen-from(tablet) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'brand slot link';
+    }
+  }
+}
+
+.brand {
+  grid-area: brand;
+}
+
+.slot {
+  grid-area: slot;
+  min-width: 0;
+
+  [data-layout='expanded'] > & {
+    align-self: center;
+  }
+}
+
+.link {
+  grid-area: link;
+}

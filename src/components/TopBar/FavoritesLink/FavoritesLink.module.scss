@@ -1,0 +1,49 @@
+// No focus rule here: the global :focus-visible ring is the focus state.
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-4);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-6);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    border-color: var(--color-border-strong);
+    background-color: var(--color-surface);
+  }
+
+  &[aria-current='page'] {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent-glow);
+    color: var(--color-accent);
+  }
+}
+
+.icon {
+  display: flex;
+  color: var(--color-accent);
+}
+
+.label {
+  [data-label-from='tablet'] > & {
+    @include screen-below(tablet) {
+      @include visually-hidden;
+    }
+  }
+
+  [data-label-from='desktop'] > & {
+    @include screen-below(desktop) {
+      @include visually-hidden;
+    }
+  }
+}

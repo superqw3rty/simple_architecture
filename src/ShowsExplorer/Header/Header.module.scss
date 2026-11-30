@@ -1,31 +1,5 @@
-.header {
-  display: flex;
-  flex-direction: column;
-  padding-inline: var(--page-gutter);
-
-  @include screen-below(tablet) {
-    padding-top: var(--space-5);
-  }
-
-  @include screen-from(tablet) {
-    padding-top: var(--space-6);
-  }
-}
-
-.fullHeightHeader {
-  min-height: 100dvh;
-}
-
-.compactHeader {
-  gap: var(--space-8);
-
-  @include screen-from(tablet) {
-    flex-direction: row;
-  }
-}
-
+// Where the bar puts the slot is TopBar's job; here only how the search block is laid out.
 .fullHeightHero {
-  margin-block: auto;
   align-items: center;
 }
 
