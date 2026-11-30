@@ -4,7 +4,7 @@ import { Pagination } from '@/components/Pagination';
 import styles from './Results.module.scss';
 import { useResults } from './logic/useResults';
 import { GenreChips } from './GenreChips';
-import { ShowList } from './ShowList';
+import { ShowList } from '@/components/ShowList';
 
 export interface ResultsProps {
   term: string;
