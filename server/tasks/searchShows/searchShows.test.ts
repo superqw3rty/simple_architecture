@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { putFavorite, resetFavorites } from '#server/entities/favorites/index.ts';
 import { UpstreamError } from '#server/error.ts';
+import type { Show } from '#shared';
 import type { TvMazeSearchResult, TvMazeShow } from '#server/tvmaze/types.ts';
 import { fetchWithCache } from '../fetchWithCache/index.ts';
 import { searchShows } from './searchShows.ts';
@@ -61,6 +63,17 @@ describe('searchShows', () => {
       { name: 'Comedy', count: 1 },
       { name: 'Crime', count: 1 },
     ]);
+  });
+
+  it('marks the favorites of the browser that asks, and only of it', async () => {
+    resetFavorites();
+    putFavorite('alice', { id: 2, name: 'Show 2' } as Show);
+
+    const alice = await searchShows({ term: 'x', genre: null, page: 1, clientId: 'alice' });
+    const bob = await searchShows({ term: 'x', genre: null, page: 1, clientId: 'bob' });
+
+    expect(alice.items.map((item) => item.isFavorite)).toEqual([false, true, false]);
+    expect(bob.items.every((item) => !item.isFavorite)).toBe(true);
   });
 
   it('passes a TVmaze failure through', async () => {

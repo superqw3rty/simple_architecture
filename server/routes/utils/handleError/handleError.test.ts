@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { describe, expect, it, vi } from 'vitest';
-import { NotFoundError, UpstreamError } from '#server/error.ts';
+import { LimitError, NotFoundError, UpstreamError } from '#server/error.ts';
 import { handleError } from './handleError.ts';
 
 // A tiny app whose only route throws the given error.
@@ -27,6 +27,13 @@ describe('handleError', () => {
 
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: 'TVmaze is unreachable' });
+  });
+
+  it('turns LimitError into 409', async () => {
+    const response = await requestThrowing(new LimitError('Too many favorites'));
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'Too many favorites' });
   });
 
   it('keeps the status of an HTTPException', async () => {
