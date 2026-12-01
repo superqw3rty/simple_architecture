@@ -197,7 +197,7 @@ src/logic/tasks/toggleFavorite/           # общие таски (как src/co
 ### Шаг 8. Роутер и каркас страниц (по макету)
 - `@tanstack/react-router` + запись в реестр `dependencies.md`. `src/router/`: корневой маршрут, `/` с валидацией search `{ q?, genre?, page? }`, `/favorites`, hash history.
 - ~~`src/AppLayout/`: верхняя панель~~ → по макету поле поиска стоит внутри панели, поэтому панель — общий `src/components/TopBar/` со слотом, её рендерит каждая страница; `AppLayout` — `<Outlet />` и Toaster (D-73).
-- Страницы: `src/ShowsExplorer/` (маршрут `/`; `term`/`genre`/`page` читаются из URL через `useSearch` в презентере, пишутся через `navigate`) и `src/FavoritesPage/` (маршрут `/favorites`).
+- Страницы: `src/pages/ShowsExplorer/` (маршрут `/`; `term`/`genre`/`page` читаются из URL через `useSearch` в презентере, пишутся через `navigate`) и `src/pages/Favorites/` (маршрут `/favorites`).
 - `ShowCard` нужна обеим страницам → переехал весь `ShowList` (сетка, карточка, скелетон) в `src/components/ShowList/` (D-42, D-73).
 
 ### Шаг 9. Фронт: избранное (по макету)
@@ -206,7 +206,7 @@ src/logic/tasks/toggleFavorite/           # общие таски (как src/co
 - **Таска** `src/logic/tasks/toggleFavorite/toggleFavorite.ts` (общая: звезда в выдаче и на странице избранного). Вызывает API, затем `queryClient.invalidateQueries` для `showQueries.all()` и `favoriteQueries.all()`, возвращает `{ isFavorite }`. Тест с замоканным `@/api`.
 - `src/components/FavoriteToggle/`: звезда (`StarIcon`), `aria-pressed`, презентер `logic/useFavoriteToggle.ts` с локальным `isPending` и вызовом таски, по результату — `showToast(...)`.
 - Toast: свой стор `src/stores/toasts/` (модульный синглтон + `subscribe`, по лекции это Entity) и хук `@/logic/hooks/useToasts` (`useSyncExternalStore`). Компонент `src/components/Toaster/` с `role="status"` и автоскрытием.
-- `FavoritesPage`: список карточек со звездой «убрать», пустое состояние со ссылкой на поиск, скелетон и ошибка с повтором. Вёрстка по макету из шага 2.
+- `Favorites`: список карточек со звездой «убрать», пустое состояние со ссылкой на поиск, скелетон и ошибка с повтором. Вёрстка по макету из шага 2.
 
 ### Шаг 10. Проверка функционала (я, потом ты)
 - **Я:** `pnpm check`, затем в preview прохожу сценарии из раздела Verification на 1440, 768 и 375. Для каждого нового экрана сверяю вёрстку с макетом (`get_screenshot` по одному кадру на экран, чтобы беречь квоту) и прикладываю скриншоты.

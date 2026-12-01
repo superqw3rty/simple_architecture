@@ -1,10 +1,10 @@
 import type { RefObject } from 'react';
 import { usePageHeading } from '@/logic/hooks/usePageHeading';
 
-interface UseFavoritesPageResult {
+interface UseFavoritesResult {
   headingRef: RefObject<HTMLHeadingElement | null>;
 }
 
-export function useFavoritesPage(): UseFavoritesPageResult {
+export function useFavorites(): UseFavoritesResult {
   return { headingRef: usePageHeading() };
 }

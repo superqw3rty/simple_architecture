@@ -56,7 +56,7 @@ if (value !== undefined) {
 - Почему: выведенный тип виден только человеку при наведении. Явный тип — контракт: правка реализации, которая его ломает, даёт ошибку в самой функции, а не у потребителей.
 
 ```ts
-// ✅ src/ShowsExplorer/useShowsExplorer.ts
+// ✅ src/pages/ShowsExplorer/logic/useShowsExplorer.ts
 interface UseShowsExplorerResult {
   isCompact: boolean;
   query: string;
@@ -88,7 +88,7 @@ export function useShowsExplorer(): UseShowsExplorerResult { … }
 /** "2 shows for “murder”" (Figma: Results heading). */
 export function formatResultsTitle(count: number, term: string) { … }
 
-// ✅ src/ShowsExplorer/MainContent/Results/useResults.ts
+// ✅ src/pages/ShowsExplorer/MainContent/Results/logic/useResults.ts
 // Focus to the heading first: a ‹ › button that turns disabled would drop it to <body>.
 ```
 

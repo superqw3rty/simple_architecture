@@ -2,7 +2,7 @@ import { act, renderHook, type RenderHookResult } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ShowListItem, ShowsPage } from '@/types/show';
 import { formatPageRange } from './utils/formatPageRange';
-import { formatResultsTitle } from '@/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
+import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
 import type { ResultsProps } from '../Results';
 import { useResults } from './useResults';
 

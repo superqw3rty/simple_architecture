@@ -1,11 +1,11 @@
 import type { FC } from 'react';
 import { TopBar } from '@/components/TopBar';
-import styles from './FavoritesPage.module.scss';
-import { useFavoritesPage } from './logic/useFavoritesPage';
+import styles from './Favorites.module.scss';
+import { useFavorites } from './logic/useFavorites';
 import { BackLink } from './BackLink';
 
-export const FavoritesPage: FC = () => {
-  const { headingRef } = useFavoritesPage();
+export const Favorites: FC = () => {
+  const { headingRef } = useFavorites();
 
   return (
     <div className={`container ${styles.page}`}>

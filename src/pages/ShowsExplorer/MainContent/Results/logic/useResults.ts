@@ -3,7 +3,7 @@ import type { ChipProps } from '@/components/ui/Chip';
 import type { Show } from '@/types/show';
 import type { ResultsProps } from '../Results';
 import { formatPageRange } from './utils/formatPageRange';
-import { formatResultsTitle } from '@/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
+import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
 import { getGenreChips } from './utils/getGenreChips';
 
 interface UseResultsResult {

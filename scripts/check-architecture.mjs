@@ -133,6 +133,18 @@ function checkSharedLogic() {
   }
 }
 
+// src/pages: one component folder per route, nothing else (D-76).
+function checkPages(dir) {
+  if (!existsSync(dir)) {
+    return;
+  }
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^[A-Z]/.test(entry.name)) {
+      report(join(dir, entry.name), 'src/pages holds only page component folders (D-76)');
+    }
+  }
+}
+
 // src/logic/hooks: one folder per hook, with the hook file and an index.ts inside (D-13).
 function checkSharedHooks(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -436,6 +448,7 @@ checkUnitFolders(
 checkApiLayout();
 checkTokenGrid();
 checkSharedLogic();
+checkPages(join(SRC, 'pages'));
 
 if (errors.length > 0) {
   console.error(`Architecture check failed (${errors.length}):\n`);

@@ -11,7 +11,7 @@
 - **Состояние, которое должно пережить «Назад» или быть ссылкой, — в URL.** Поиск хранит в search-параметрах `q` (терм после debounce), `genre`, `page`. Набираемый текст поля — локальный `useState` презентера поля (`useSearchInput`): черновик и выполненный поиск — разные состояния, а `value` поля из асинхронного роутера сбивал бы курсор (D-73).
 - **История:** каждый выполненный поиск, выбор жанра и страницы — новая запись, «Назад» проходит по ним и возвращает выдачу вместе с текстом в поле. Значения по умолчанию (страница 1, все жанры) в URL не пишутся (D-73).
 - Search-параметры валидируются в `validateSearch` маршрута (`src/router/utils/parseSearch.ts`): неверное значение отбрасывается (страница 1, все жанры), пустая строка → параметра нет. `parseSearch` возвращает все ключи, даже `undefined`: роутер кладёт результат поверх сырого search, и пропущенный ключ пропустил бы `?page=abc`. Значения не проходят через JSON (`searchSerialization.ts`): `?q=1e3` остаётся текстом. Презентер получает уже типизированные значения.
-- **Возврат со страницы** — `<Link>` с настоящим `href` (открывается в новой вкладке) и `history.back()` по обычному клику, если есть куда (`useCanGoBack`): так возвращается та же выдача. Пример — `src/FavoritesPage/BackLink/logic/useBackLink.ts`.
+- **Возврат со страницы** — `<Link>` с настоящим `href` (открывается в новой вкладке) и `history.back()` по обычному клику, если есть куда (`useCanGoBack`): так возвращается та же выдача. Пример — `src/pages/Favorites/BackLink/logic/useBackLink.ts`.
 - **Роутер собирается только в `src/router/`:** `createRouter`, `createRoute`, `createRootRoute`, `create*History`. Объект `router` (`@/router`) импортирует только `main.tsx`, чтобы смонтировать `<RouterProvider>`. Презентер навигирует хуками (`useNavigate`, `useCanGoBack`, `useRouter`), а не импортом `router`. **Почему:** с объектом роутера навигация «утекает» из презентера в любой модуль, в том числе в таску (D-72).
 - **View берёт из `@tanstack/react-router` только `Link` и `Outlet`.** Куда ведёт ссылка (`to`, `search`, `params`, `hash`, `state`), считает презентер; во view попадает готовое значение или строковый литерал. **Почему:** функция или шаблонная строка в `search`/`to` — это логика, её не проверить тестом (D-72).
 
@@ -28,7 +28,7 @@
 - Таски и `src/api` роутер не импортируют вовсе (`tasks.md`, D-57).
 
 ```ts
-// ✅ src/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts
+// ✅ src/pages/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts
 const { q = '', genre, page = 1 } = useSearch({ from: '/' });
 const navigate = useNavigate({ from: '/' });
 const selectGenre = useCallback(
@@ -48,7 +48,7 @@ export async function addToFavorites(show: Show): Promise<void> {
 
 ## Связь с остальным
 
-- Страница — самодостаточный компонент `src/<PageName>/` (`structure.md`): `src/ShowsExplorer/`, `src/FavoritesPage/`. `src/AppLayout/` — корень маршрутов: `<Outlet />` и toast-уведомления. Верхнюю панель `src/components/TopBar/` рендерит каждая страница сама: на поиске в её слот встаёт поле поиска (D-73).
+- Страница — самодостаточный компонент `src/pages/<Name>/` (`structure.md`, D-76): `src/pages/ShowsExplorer/`, `src/pages/Favorites/`. `src/AppLayout/` — корень маршрутов: `<Outlet />` и toast-уведомления. Верхнюю панель `src/components/TopBar/` рендерит каждая страница сама: на поиске в её слот встаёт поле поиска (D-73).
 - **У каждой страницы свой `h1`** с `tabIndex={-1}`; на поиске он скрыт визуально (`visually-hidden`), Brand в панели — ссылка, а не заголовок. После перехода на другую страницу фокус встаёт на этот `h1`, при первой загрузке — нет: хук `@/logic/hooks/usePageHeading` (`accessibility.md`, D-73).
 - **Часть адреса до `#` убирается при старте** (`src/router/utils/dropQueryBeforeHash.ts`, вызов в `router.ts` до создания истории). Hash history в TanStack приклеивает её к последнему параметру после `#`: ссылка `…/?utm=x#/?q=murder&page=2` открыла бы страницу 1, потому что `page` стал бы `"2?utm=x"`. Всё состояние приложения живёт после `#`, поэтому `?utm=…` и подобное теряется без вреда.
 

@@ -38,7 +38,7 @@ View отвечает только за то, **что увидит пользо
 Проверка: если из `.tsx` убрать JSX и останется что-то кроме импортов и вызова презентера — это логика, её место в презентере.
 
 ```tsx
-// ✅ src/ShowsExplorer/MainContent/Results/Results.tsx (сокращено)
+// ✅ src/pages/ShowsExplorer/MainContent/Results/Results.tsx (сокращено)
 export const Results: FC<ResultsProps> = (props) => {
   const { title, headingRef, hasGenres, chips, visibleShows, page, totalPages, pageCaption, onPageChange } =
     useResults(props);
@@ -76,7 +76,7 @@ export const GenreChips: FC<Props> = ({ shows, selected, onChange }) => {
 - Бизнес-правила (что считается избранным, как фильтровать, как кешировать) в презентере не пишутся: им место в таске, а для серверных данных — на backend (D-54).
 
 ```ts
-// ✅ src/ShowsExplorer/MainContent/Results/logic/useResults.ts — читается как оглавление
+// ✅ src/pages/ShowsExplorer/MainContent/Results/logic/useResults.ts — читается как оглавление
 export function useResults({ term, results, genre, onGenreChange, onPageChange }: ResultsProps): UseResultsResult {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const chips = getGenreChips(results.genres, results.totalAll, genre, onGenreChange);

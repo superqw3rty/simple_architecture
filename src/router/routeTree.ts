@@ -1,7 +1,7 @@
 import { createRootRoute, createRoute, redirect } from '@tanstack/react-router';
 import { AppLayout } from '@/AppLayout';
-import { FavoritesPage } from '@/FavoritesPage';
-import { ShowsExplorer } from '@/ShowsExplorer';
+import { Favorites } from '@/pages/Favorites';
+import { ShowsExplorer } from '@/pages/ShowsExplorer';
 import { parseSearch } from './utils/parseSearch';
 
 // The frame shared by every page: AppLayout renders the current page in its <Outlet />.
@@ -18,7 +18,7 @@ const searchRoute = createRoute({
 const favoritesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/favorites',
-  component: FavoritesPage,
+  component: Favorites,
 });
 
 // Any other address (a typo, an old link) opens the search instead of an empty frame.
