@@ -17,8 +17,7 @@ export const FavoriteButton: FC<FavoriteButtonProps> = ({ show }) => {
       className={styles.button}
       aria-label={label}
       aria-pressed={isPressed}
-      aria-disabled={isPending}
-      data-pending={isPending}
+      aria-busy={isPending}
       onClick={onClick}
     >
       <StarIcon size={24} variant={isPressed ? 'filled' : 'outline'} />

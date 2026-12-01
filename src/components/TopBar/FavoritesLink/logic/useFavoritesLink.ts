@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { favoriteQueries } from '@/api';
 
 interface UseFavoritesLinkResult {
-  // Known only after the first answer: until then (and when it fails) the link has no number.
+  // The badge shows only a known, non-zero number: not while loading, not after a failure, not for 0 (Figma).
   hasCount: boolean;
   count: number;
 }
@@ -11,5 +11,5 @@ interface UseFavoritesLinkResult {
 export function useFavoritesLink(): UseFavoritesLinkResult {
   const { data } = useQuery({ ...favoriteQueries.list(), select: (list) => list.count });
 
-  return { hasCount: data !== undefined, count: data ?? 0 };
+  return { hasCount: data !== undefined && data > 0, count: data ?? 0 };
 }

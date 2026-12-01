@@ -55,7 +55,7 @@ describe('useFavorites', () => {
 
     await waitFor(() => expect(result.current.state).toBe('list'));
     expect(result.current.shows.map((item) => item.isFavorite)).toEqual([true, true]);
-    expect(result.current.countLabel).toBe('2 shows');
+    expect(result.current.countLabel).toBe('2 saved shows');
   });
 
   it('shows the empty state for a list without shows', async () => {

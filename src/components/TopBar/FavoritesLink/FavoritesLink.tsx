@@ -17,7 +17,12 @@ export const FavoritesLink: FC<FavoritesLinkProps> = ({ labelFrom }) => {
         <StarIcon size={16} />
       </span>
       <span className={styles.label}>Favorites</span>
-      {hasCount && <span className={styles.count}>{count}</span>}
+      {hasCount && (
+        <span className={styles.badge}>
+          {count}
+          <span className={styles.saved}> saved</span>
+        </span>
+      )}
     </Link>
   );
 };

@@ -1,4 +1,4 @@
-// The focus ring is the global :focus-visible one.
+// Figma FavoriteToggle. The focus ring is the global :focus-visible one.
 .button {
   position: absolute;
   right: var(--space-2);
@@ -8,25 +8,33 @@
   justify-content: center;
   width: var(--control-height-sm);
   height: var(--control-height-sm);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
   background-color: var(--color-bg);
   color: var(--color-text);
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
     color var(--duration-fast) var(--ease-out);
-
-  &:hover {
-    background-color: var(--color-surface-raised);
-  }
 
   &[aria-pressed='true'] {
     color: var(--color-accent);
   }
 
-  // aria-disabled, not disabled: a disabled button would drop the focus mid-request.
-  &[data-pending='true'] {
+  &:hover {
+    border-color: var(--color-text-muted);
+    background-color: var(--color-surface-raised);
+    color: var(--color-accent);
+
+    &[aria-pressed='true'] {
+      color: var(--color-accent-hover);
+    }
+  }
+
+  // The request is in flight: the press is ignored (the presenter), the star is half faded.
+  &[aria-busy='true'] {
     cursor: progress;
-    opacity: 0.6;
+    opacity: 0.5;
   }
 }
