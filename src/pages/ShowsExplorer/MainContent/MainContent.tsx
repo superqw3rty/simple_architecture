@@ -2,8 +2,7 @@ import type { FC } from 'react';
 import styles from './MainContent.module.scss';
 import { useMainContent } from './logic/useMainContent';
 import { SearchAnnouncer } from './SearchAnnouncer';
-import { ErrorComponent } from './ErrorComponent';
-import { EmptyResults } from './EmptyResults';
+import { SearchStatus } from './SearchStatus';
 import { Results, ResultsSkeleton } from './Results';
 
 export const MainContent: FC = () => {
@@ -21,19 +20,9 @@ export const MainContent: FC = () => {
           className={`container ${styles.mainContent}`}
           aria-busy={isBusy}
         >
-          {hasError && (
-            <div className={styles.status}>
-              <ErrorComponent onRetry={onRetry} />
-            </div>
-          )}
+          <SearchStatus hasError={hasError} isEmpty={isEmpty} onRetry={onRetry} />
 
           {isLoading && <ResultsSkeleton />}
-
-          {isEmpty && (
-            <div className={styles.status}>
-              <EmptyResults />
-            </div>
-          )}
 
           {results && <Results results={results} />}
         </main>
