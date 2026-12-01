@@ -610,7 +610,7 @@
 **Автоматизация:** чек-лист `arch-review`.
 
 ### D-78. Стор toast-уведомлений: лимит 3, `id` — счётчик, папка на стор — 2026-12-01 (уточняет D-61)
-**Решение:** `src/stores/toasts/` — модуль из `toasts.ts`, `toasts.test.ts`, `index.ts` (как `src/api`, D-68). Стор хранит `{ id, kind: 'added' | 'removed' | 'error', text }`, не больше 3 одновременно: новый вытесняет самый старый. `id` — растущий счётчик. `getSnapshot` отдаёт один и тот же массив, пока ничего не менялось. Подписка — `useToasts` в `src/logic/hooks/useToasts/` на `useSyncExternalStore`. Наружу из `index.ts` — `showToast`, `dismissToast`, `subscribe`, `getSnapshot`, `Toast`; `resetToasts` и `MAX_TOASTS` нужны только тесту.
+**Решение:** `src/stores/toasts/` — модуль из `toasts.ts`, `toasts.test.ts`, `index.ts` (как `src/api`, D-68). Стор хранит `{ id, kind: 'added' | 'removed' | 'error', text }`, не больше 3 одновременно: новый вытесняет самый старый. `id` — растущий счётчик. `getSnapshot` отдаёт один и тот же массив, пока ничего не менялось. Подписка — `useToasts` в `src/logic/hooks/useToasts/` на `useSyncExternalStore`. Наружу из `index.ts` — `showToast`, `dismissToast`, `subscribe`, `getSnapshot`, `Toast`, `ToastKind`; `resetToasts` и `MAX_TOASTS` нужны только тесту.
 **Почему:** стор вызывается из презентеров и тасок вне React, поэтому он обычный модуль; снимок со стабильной ссылкой обязателен для `useSyncExternalStore`. Больше трёх toast-уведомлений загораживают страницу.
 **Рассмотрено и отклонено:** показывать только последний (теряется «добавлено» при быстрых кликах); `crypto.randomUUID()` для `id` (счётчика хватает, тесты проще).
 **Отличие от лекции:** нет.

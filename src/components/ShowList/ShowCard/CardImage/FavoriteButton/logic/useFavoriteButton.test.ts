@@ -1,6 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '@/api';
 import { toggleFavorite } from '@/logic/tasks/toggleFavorite';
+import { getSnapshot } from '@/stores/toasts';
+import { resetToasts } from '@/stores/toasts/toasts';
 import type { ShowListItem } from '@/types/show';
 import { useFavoriteButton } from './useFavoriteButton';
 
@@ -33,7 +36,10 @@ function holdTask(): { finish: () => void; fail: () => void } {
 }
 
 describe('useFavoriteButton', () => {
-  beforeEach(() => vi.resetAllMocks());
+  beforeEach(() => {
+    vi.resetAllMocks();
+    resetToasts();
+  });
 
   it('names the button after the show and reports the star state', () => {
     const { result } = renderHook(() => useFavoriteButton({ show: { ...show, isFavorite: true } }));
@@ -73,5 +79,35 @@ describe('useFavoriteButton', () => {
     task.fail();
 
     await vi.waitFor(() => expect(result.current.isPending).toBe(false));
+  });
+
+  it('confirms with a toast once the task is done', async () => {
+    vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: true, count: 1 });
+    const { result } = renderHook(() => useFavoriteButton({ show }));
+
+    act(() => result.current.onClick());
+
+    await vi.waitFor(() =>
+      expect(getSnapshot()).toMatchObject([{ kind: 'added', text: 'Added “Murder” to favorites' }]),
+    );
+  });
+
+  it('says a show was removed when the server says it is no longer a favorite', async () => {
+    vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: false, count: 0 });
+    const { result } = renderHook(() => useFavoriteButton({ show: { ...show, isFavorite: true } }));
+
+    act(() => result.current.onClick());
+
+    await vi.waitFor(() => expect(getSnapshot()).toMatchObject([{ kind: 'removed' }]));
+  });
+
+  it('shows an error toast when the task fails', async () => {
+    vi.mocked(toggleFavorite).mockRejectedValue(new ApiError('down', 502));
+    const { result } = renderHook(() => useFavoriteButton({ show }));
+
+    act(() => result.current.onClick());
+
+    await vi.waitFor(() => expect(getSnapshot()).toMatchObject([{ kind: 'error' }]));
+    expect(result.current.isPending).toBe(false);
   });
 });

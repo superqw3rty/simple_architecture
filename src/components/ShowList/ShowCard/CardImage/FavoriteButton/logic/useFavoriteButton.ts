@@ -1,6 +1,10 @@
 import { useCallback, useState } from 'react';
 import { toggleFavorite } from '@/logic/tasks/toggleFavorite';
+import { showToast } from '@/stores/toasts';
 import type { ShowListItem } from '@/types/show';
+import { UNTITLED } from '../constants';
+import { getFailureToast } from './utils/getFailureToast';
+import { getResultToast } from './utils/getResultToast';
 
 interface UseFavoriteButtonProps {
   show: ShowListItem;
@@ -25,11 +29,11 @@ export function useFavoriteButton({ show }: UseFavoriteButtonProps): UseFavorite
     }
     setIsPending(true);
     toggleFavorite(id, isFavorite)
-      .catch(() => {
-        // The star stays as it was. The error toast comes with the Toaster.
-      })
+      .then((status) => getResultToast(status.isFavorite, name))
+      .catch(getFailureToast)
+      .then(({ kind, text }) => showToast(kind, text))
       .finally(() => setIsPending(false));
-  }, [id, isFavorite, isPending]);
+  }, [id, name, isFavorite, isPending]);
 
-  return { label: `Favorite ${name || 'show'}`, isPressed: isFavorite, isPending, onClick };
+  return { label: `Favorite ${name || UNTITLED}`, isPressed: isFavorite, isPending, onClick };
 }
