@@ -46,6 +46,15 @@ input {
   color: inherit;
 }
 
+// Element selector, so any component class overrides it regardless of load order.
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 img {
   display: block;
   max-width: 100%;
