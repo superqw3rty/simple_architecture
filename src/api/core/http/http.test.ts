@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { ApiError } from '../ApiError';
 import { request } from './http';
 
+vi.mock('../clientId', () => ({ getClientId: (): string => 'test-client-id' }));
+
 // API_URL is read on import: a getter lets every case pick its own value.
 const config = vi.hoisted(() => ({ apiUrl: '' }));
 vi.mock('../config', () => ({
@@ -65,6 +67,18 @@ describe('request', () => {
     expect(mock.mock.calls[0]?.[0]).toBe('https://x.test/items');
   });
 
+  it('sends X-Client-Id to our API only', async () => {
+    const mock = stubFetch(okJson);
+
+    await request('/api/favorites');
+    await request('https://x.test/items');
+
+    const [, ours] = mock.mock.calls[0] as [string, { headers: Record<string, string> }];
+    const [, foreign] = mock.mock.calls[1] as [string, { headers: Record<string, string> }];
+    expect(ours.headers['X-Client-Id']).toBe('test-client-id');
+    expect(foreign.headers).not.toHaveProperty('X-Client-Id');
+  });
+
   it('sends the body as JSON', async () => {
     const mock = stubFetch(okJson);
 
@@ -74,7 +88,7 @@ describe('request', () => {
       '/api/items/1',
       expect.objectContaining({
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Client-Id': 'test-client-id' },
         body: '{"id":1}',
       }),
     );

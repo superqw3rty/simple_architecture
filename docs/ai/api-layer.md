@@ -14,7 +14,7 @@ src/api/
     ApiError/               # ApiError, isAbortError()
     config/                 # API_URL из VITE_API_URL
     queryClient/            # createQueryClient() + синглтон queryClient (D-56)
-    clientId/               # getClientId(): UUID браузера (D-59) — шаг 9
+    clientId/               # getClientId(): UUID браузера (D-59)
   shows/                    # один ресурс нашего API = одна папка
     fetchShowsPage/         # fetchShowsPage.ts, fetchShowsPage.test.ts, index.ts
     showQueries/            # фабрика запросов ресурса
