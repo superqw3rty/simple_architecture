@@ -7,22 +7,13 @@ import { GenreChips } from './GenreChips';
 import { ShowList } from '@/components/ShowList';
 
 export interface ResultsProps {
-  term: string;
+  // The parent renders Results only when the search found shows: the page is never empty here.
   results: ShowsPage;
-  genre: string | null;
-  onGenreChange: (genre: string | null) => void;
-  onPageChange: (page: number) => void;
 }
 
-export const Results: FC<ResultsProps> = ({
-  term,
-  results,
-  genre,
-  onGenreChange,
-  onPageChange,
-}) => {
+export const Results: FC<ResultsProps> = ({ results }) => {
   const { title, headingRef, hasGenres, chips, shows, page, totalPages, pageCaption, changePage } =
-    useResults({ term, results, genre, onGenreChange, onPageChange });
+    useResults({ results });
 
   return (
     <>

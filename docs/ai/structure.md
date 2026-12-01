@@ -87,9 +87,9 @@ ShowList/
 ### Перемещение
 
 - Компонент понадобился второму потребителю → **перенеси** его на уровень общего предка (или в `src/components/`), не импортируй из чужой ветки через `../../`.
-- Импорт вверх по дереву допустим только в папки `components`, `logic/utils/`, `logic/tasks/` и `constants.ts` предков и в общие `@/components`, `@/logic/{hooks,utils,tasks}`, `@/stores`, `@/api`, `@/types` (D-45, D-55, D-75).
+- Импорт вверх по дереву допустим только в папки `components`, `logic/utils/`, `logic/hooks/`, `logic/tasks/` и `constants.ts` предков и в общие `@/components`, `@/logic/{hooks,utils,tasks}`, `@/stores`, `@/api`, `@/types` (D-45, D-55, D-75, D-77).
 - Чистая функция, таска или константа нужна компоненту и его потомку (или нескольким потомкам) — она лежит в `logic/utils/`, `logic/tasks/` / `constants.ts` их ближайшего общего предка, а не реэкспортируется через `index.ts` одного из них (D-45).
-  - ✅ `MainContent/logic/utils/formatResultsTitle.ts` — нужна `MainContent/logic/utils/getAnnouncement` и `Results/logic/useResults`
+  - ✅ `MainContent/logic/utils/formatResultsTitle.ts` — нужна `SearchAnnouncer/logic/utils/getAnnouncement` и `Results/logic/useResults`
   - ❌ `Results/index.ts`: `export { formatResultsTitle } from './utils/formatResultsTitle'`
   - Почему: `index.ts` — витрина компонента; хелпер в ней привязывает соседей к внутренностям чужой ветки. У общего предка сразу видно, что значение общее и правка заденет несколько мест.
 - Для всего, что дальше одного уровня вверх, используй алиас `@/`, а не цепочки `../../..`.
