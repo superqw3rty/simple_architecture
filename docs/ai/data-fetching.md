@@ -9,12 +9,12 @@
 3. **Фичевый хук** в `logic/hooks/` компонента вызывает `useQuery(showQueries.page(params))`. Презентер переводит результат в флаги для view; view про запросы не знает.
 
 ```ts
-// src/ShowsExplorer/Header/SearchInput/logic/useSearchInput.ts — debounce до ключа (D-36): текст поля после
+// src/pages/ShowsExplorer/Header/SearchInput/logic/useSearchInput.ts — debounce до ключа (D-36): текст поля после
 // паузы пишется в URL (?q=), пустое поле — сразу, без ожидания (routing.md)
 const trimmed = query.trim();
 const debounced = useDebouncedValue(trimmed, trimmed ? SEARCH_DEBOUNCE_MS : 0);
 
-// src/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts — параметры запроса = URL
+// src/pages/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts — параметры запроса = URL
 export function useShowsSearch(): UseShowsSearchResult {
   const { q = '', genre, page = 1 } = useSearch({ from: '/' });
   const search = useQuery(showQueries.page({ term: q, genre: genre ?? null, page }));

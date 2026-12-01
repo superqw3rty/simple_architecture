@@ -1,0 +1,1 @@
+export { fetchFavorites } from './fetchFavorites';

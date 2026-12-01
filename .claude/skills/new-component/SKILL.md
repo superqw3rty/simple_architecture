@@ -66,7 +66,7 @@ export function useName({ ... }: NameProps): UseNameResult {
 Остальная логика — тоже в `logic/` (`docs/ai/structure.md`, шаблон папки):
 - доп. хуки презентера — `logic/hooks/useThing.ts`;
 - чистые функции для view — `logic/utils/formatThing.ts`;
-- действия пользователя (запись данных, сценарий из шагов) — таска `logic/tasks/doThing.ts` по `docs/ai/tasks.md`; если таска уже нужна другой ветке — `src/tasks/`.
+- действия пользователя (запись данных, сценарий из шагов) — таска `logic/tasks/doThing.ts` по `docs/ai/tasks.md`; если таска уже нужна другой ветке — `src/logic/tasks/`.
 
 Исключения:
 - `components/ui/*` — без `logic/` вообще.
@@ -76,7 +76,7 @@ export function useName({ ... }: NameProps): UseNameResult {
 
 - [ ] Имя папки = имя компонента = имя `.tsx`, PascalCase.
 - [ ] Компонент объявлен как `export const Name: FC<NameProps>` (D-28).
-- [ ] В `.tsx` нет хуков React, вычислений, обработчиков с телом (в том числе `onClick={() => …}`), импортов из `@/api` и `@/hooks`.
+- [ ] В `.tsx` нет хуков React, вычислений, обработчиков с телом (в том числе `onClick={() => …}`), импортов из `@/api` и `@/logic`.
 - [ ] Презентер возвращает данные в готовом для JSX виде (флаги `is*`, обработчики `on*`).
 - [ ] Бизнес-логика — в таске без React; презентер только вызывает её, держит `isPending`/ошибку и решает про toast и навигацию.
 - [ ] Действие, которое убирает элемент в фокусе или делает его `disabled`, заранее переводит фокус через `ref` (`accessibility.md`).

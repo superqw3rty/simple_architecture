@@ -103,20 +103,57 @@ function checkLogicFolder(dir, component) {
   }
 }
 
-// A hook lives in a component's logic/ or in src/hooks, nowhere else (D-55).
+// A hook lives in a component's logic/ or in src/logic/hooks, nowhere else (D-55, D-75).
 function checkHookPlacement(path) {
   const parts = relative(SRC, path).split(sep);
-  if (/^use[A-Z]/.test(basename(path)) && !parts.includes('logic') && parts[0] !== 'hooks') {
-    report(path, `a hook outside logic/: ${LOGIC_HINT}; shared hooks go to src/hooks/`);
+  if (/^use[A-Z]/.test(basename(path)) && !parts.includes('logic')) {
+    report(path, `a hook outside logic/: ${LOGIC_HINT}; shared hooks go to src/logic/hooks/`);
   }
 }
 
-// src/hooks: one folder per hook, with the hook file and an index.ts inside.
+// src is the root component: its logic is shared by the whole app and sorted by kind (D-75).
+const SHARED_LOGIC = join(SRC, 'logic');
+const LEGACY_SHARED = ['hooks', 'tasks', 'utils'];
+
+function checkSharedLogic() {
+  for (const kind of LEGACY_SHARED.filter((item) => existsSync(join(SRC, item)))) {
+    report(join(SRC, kind), `shared ${kind} live in src/logic/${kind}/ (D-75)`);
+  }
+  if (!existsSync(SHARED_LOGIC)) {
+    return;
+  }
+  for (const entry of readdirSync(SHARED_LOGIC, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !LOGIC_KINDS.has(entry.name)) {
+      report(join(SHARED_LOGIC, entry.name), 'src/logic holds only hooks/, utils/, tasks/ (D-75)');
+    }
+  }
+  const hooks = join(SHARED_LOGIC, 'hooks');
+  if (existsSync(hooks)) {
+    checkSharedHooks(hooks);
+  }
+}
+
+// src/pages: one component folder per route, nothing else (D-76).
+function checkPages(dir) {
+  if (!existsSync(dir)) {
+    return;
+  }
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory() || !/^[A-Z]/.test(entry.name)) {
+      report(join(dir, entry.name), 'src/pages holds only page component folders (D-76)');
+    }
+  }
+}
+
+// src/logic/hooks: one folder per hook, with the hook file and an index.ts inside (D-13).
 function checkSharedHooks(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isFile()) {
-      report(path, 'shared hook must live in its own folder: hooks/useName/useName.ts');
+      report(
+        path,
+        'shared hook must live in its own folder: src/logic/hooks/useName/useName.ts (D-13)',
+      );
       continue;
     }
     const files = readdirSync(path);
@@ -133,11 +170,14 @@ function checkSharedHooks(dir) {
 const RE_EXPORT = /^export (type )?(\{[^}]*\}|\*) from '[^']+';$/;
 
 function checkIndexFile(path) {
-  const lines = readFileSync(path, 'utf8')
+  // Prettier wraps a long export over several lines, so check statement by statement.
+  const statements = readFileSync(path, 'utf8')
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line !== '' && !line.startsWith('//'));
-  if (lines.some((line) => !RE_EXPORT.test(line))) {
+    .filter((line) => line !== '' && !line.startsWith('//'))
+    .join(' ')
+    .split(/(?<=;)\s+/);
+  if (statements.some((statement) => !RE_EXPORT.test(statement))) {
     report(path, "index.ts holds re-exports only: export { Name } from './Name'");
   }
 }
@@ -407,7 +447,8 @@ checkUnitFolders(
 );
 checkApiLayout();
 checkTokenGrid();
-checkSharedHooks(join(SRC, 'hooks'));
+checkSharedLogic();
+checkPages(join(SRC, 'pages'));
 
 if (errors.length > 0) {
   console.error(`Architecture check failed (${errors.length}):\n`);

@@ -1,4 +1,5 @@
 import { ApiError, isAbortError } from '../ApiError';
+import { getClientId } from '../clientId';
 import { API_URL } from '../config';
 
 type QueryParams = Record<string, string | number | boolean | undefined>;
@@ -36,11 +37,17 @@ export async function request<T>(
   let response: Response;
 
   try {
-    // `=== undefined`, not `!body`: 0, false, '' and null are valid JSON bodies.
     const hasBody = body !== undefined;
+    const isApiUrl = url.startsWith('/api/');
+
+    const headers = {
+      ...(isApiUrl && { 'X-Client-Id': getClientId() }),
+      ...(hasBody && { 'Content-Type': 'application/json' }),
+    };
+
     response = await fetch(buildUrl(url, params), {
       method,
-      headers: hasBody ? { 'Content-Type': 'application/json' } : undefined,
+      headers,
       body: hasBody ? JSON.stringify(body) : undefined,
       signal,
     });

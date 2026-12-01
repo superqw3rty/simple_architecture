@@ -1,1 +1,1 @@
-export * from './cache.ts';
+export { getCacheEntry, resetCache, setCacheEntry } from './cache.ts';

@@ -1,0 +1,12 @@
+import type { FavoriteStatus } from '#shared';
+import { request } from '../../core/http';
+
+/**
+ * Removes a show from the favorites of this browser. Idempotent: removing a show
+ * that is not there is not an error.
+ *
+ * @throws ApiError on a network or server failure.
+ */
+export function removeFavorite(id: number, signal?: AbortSignal): Promise<FavoriteStatus> {
+  return request<FavoriteStatus>(`/api/favorites/${id}`, { method: 'DELETE', signal });
+}
