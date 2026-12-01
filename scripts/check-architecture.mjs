@@ -133,11 +133,14 @@ function checkSharedHooks(dir) {
 const RE_EXPORT = /^export (type )?(\{[^}]*\}|\*) from '[^']+';$/;
 
 function checkIndexFile(path) {
-  const lines = readFileSync(path, 'utf8')
+  // Prettier wraps a long export over several lines, so check statement by statement.
+  const statements = readFileSync(path, 'utf8')
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line !== '' && !line.startsWith('//'));
-  if (lines.some((line) => !RE_EXPORT.test(line))) {
+    .filter((line) => line !== '' && !line.startsWith('//'))
+    .join(' ')
+    .split(/(?<=;)\s+/);
+  if (statements.some((statement) => !RE_EXPORT.test(statement))) {
     report(path, "index.ts holds re-exports only: export { Name } from './Name'");
   }
 }
