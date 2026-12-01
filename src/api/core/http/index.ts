@@ -1,1 +1,1 @@
-export { request, type RequestConfig } from './http';
+export { request } from './http';

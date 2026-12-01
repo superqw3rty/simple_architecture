@@ -18,7 +18,7 @@ src/api/
   shows/                    # один ресурс нашего API = одна папка
     fetchShowsPage/         # fetchShowsPage.ts, fetchShowsPage.test.ts, index.ts
     showQueries/            # фабрика запросов ресурса
-    index.ts                # наружу: эндпоинты и фабрика ресурса
+    index.ts                # наружу: фабрика ресурса и пишущие эндпоинты (D-74)
   favorites/                # шаг 9: addFavorite/, removeFavorite/, fetchFavorites/, favoriteQueries/, index.ts
 shared/                     # контракт API: типы ответов, общие с сервером (#shared)
 ```
@@ -27,6 +27,9 @@ shared/                     # контракт API: типы ответов, о�
 - В корне `src/api/` — только `index.ts`, `core/` и папки ресурсов. В `core/` — только папки модулей, в ресурсе — папки модулей и `index.ts`.
 - Внутри `src/api` модули импортируют друг друга через папку (`'../../core/http'`), а не через файл.
 - **Снаружи — только `@/api`.** Пути вида `@/api/core/...` и `@/api/shows` вне слоя запрещены: что торчит наружу, решает `src/api/index.ts`.
+- **`@/api` отдаёт фабрики запросов, `queryClient` и пишущие эндпоинты** (их вызывают таски). Читающий эндпоинт и тип его параметров остаются внутри слоя. Почему: читать из React можно только через фабрику (правило 6), а открытый `fetchShowsPage` подталкивает к `useQuery` с ключом, собранным руками. `ApiError` и прочее из `core/` выходят наружу, только когда их кто-то импортирует (D-74).
+  - ✅ `src/api/index.ts`: `export { showQueries } from './shows';`
+  - ❌ `export { fetchShowsPage, showQueries, type ShowsPageParams } from './shows';`
 
 **Почему:** решение пользователя — плоский `src/api/` с тестами рядом стал нечитаемым. Папка — граница модуля: файл, тест и вход вместе, в свёрнутом дереве видны только имена.
 

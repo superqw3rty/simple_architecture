@@ -44,7 +44,7 @@
 
 ### Слои на фронте
 ```
-Presenter ──▶ Task ──▶ @/api (функции addFavorite, fetchShowsPage) ──▶ http.ts ──▶ fetch
+Presenter ──▶ Task ──▶ @/api (функции addFavorite, removeFavorite) ──▶ http.ts ──▶ fetch
     │           └────▶ queryClient (Entity: кеш)        ▲
     └─ useQuery(фабрика) ─▶ queryFn ────────────────────┘
 ```
