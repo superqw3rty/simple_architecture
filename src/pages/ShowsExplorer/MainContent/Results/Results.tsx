@@ -14,18 +14,15 @@ export interface ResultsProps {
   onPageChange: (page: number) => void;
 }
 
-export const Results: FC<ResultsProps> = (props) => {
-  const {
-    title,
-    headingRef,
-    hasGenres,
-    chips,
-    shows,
-    page,
-    totalPages,
-    pageCaption,
-    onPageChange,
-  } = useResults(props);
+export const Results: FC<ResultsProps> = ({
+  term,
+  results,
+  genre,
+  onGenreChange,
+  onPageChange,
+}) => {
+  const { title, headingRef, hasGenres, chips, shows, page, totalPages, pageCaption, changePage } =
+    useResults({ term, results, genre, onGenreChange, onPageChange });
 
   return (
     <>
@@ -37,12 +34,7 @@ export const Results: FC<ResultsProps> = (props) => {
       </div>
       {hasGenres && <GenreChips chips={chips} />}
       <ShowList shows={shows} />
-      <Pagination
-        page={page}
-        totalPages={totalPages}
-        caption={pageCaption}
-        onChange={onPageChange}
-      />
+      <Pagination page={page} totalPages={totalPages} caption={pageCaption} onChange={changePage} />
     </>
   );
 };

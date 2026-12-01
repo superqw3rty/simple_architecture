@@ -10,9 +10,13 @@ export interface PaginationProps {
   onChange: (page: number) => void;
 }
 
-export const Pagination: FC<PaginationProps> = (props) => {
-  const { caption } = props;
-  const { isHidden, hasCaption, items, previous, next } = usePagination(props);
+export const Pagination: FC<PaginationProps> = ({ page, totalPages, caption, onChange }) => {
+  const { isHidden, hasCaption, items, previous, next } = usePagination({
+    page,
+    totalPages,
+    caption,
+    onChange,
+  });
 
   if (isHidden) {
     return null;

@@ -15,7 +15,7 @@ interface UseResultsResult {
   page: number;
   totalPages: number;
   pageCaption: string;
-  onPageChange: (page: number) => void;
+  changePage: (page: number) => void;
 }
 
 // The server already filtered and paged the results: this presenter only words them for the view.
@@ -48,6 +48,6 @@ export function useResults({
     page: results.page,
     totalPages: results.totalPages,
     pageCaption: formatPageRange(results.page, results.pageSize, results.total),
-    onPageChange: changePage,
+    changePage,
   };
 }

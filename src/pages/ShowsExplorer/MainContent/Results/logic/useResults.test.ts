@@ -94,7 +94,7 @@ describe('useResults', () => {
     const { result, rerender } = renderResults(props);
     const focus = vi.fn();
     result.current.headingRef.current = { focus } as unknown as HTMLHeadingElement;
-    const handler = result.current.onPageChange;
+    const handler = result.current.changePage;
 
     act(() => handler(1));
     rerender({ ...props, results: { ...RESULTS, page: 1 } });
@@ -103,7 +103,7 @@ describe('useResults', () => {
 
     expect(onPageChange).toHaveBeenCalledWith(1);
     expect(focus).toHaveBeenCalledOnce();
-    expect(result.current.onPageChange).toBe(handler);
+    expect(result.current.changePage).toBe(handler);
   });
 });
 
