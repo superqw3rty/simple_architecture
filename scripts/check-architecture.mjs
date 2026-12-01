@@ -358,6 +358,8 @@ function checkSharedFolders() {
 // and an index.ts that re-exports it (D-65, docs/ai/backend.md). server/entities: the same, a folder per entity (D-70).
 const SERVER_TASKS = join('server', 'tasks');
 const SERVER_ENTITIES = join('server', 'entities');
+// src/stores: client stores (Entity), a folder per store (D-61).
+const STORES = join('src', 'stores');
 
 // The same folder shape serves server tasks (D-65), src/api modules (D-68) and server entities (D-70):
 // `rule` names the decision.
@@ -446,6 +448,9 @@ checkUnitFolders(
   'D-70',
 );
 checkApiLayout();
+if (existsSync(STORES)) {
+  checkUnitFolders(STORES, 'store', 'a store lives in its own folder: stores/name/name.ts', 'D-61');
+}
 checkTokenGrid();
 checkSharedLogic();
 checkPages(join(SRC, 'pages'));

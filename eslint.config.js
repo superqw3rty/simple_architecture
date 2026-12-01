@@ -107,8 +107,11 @@ const VIEW_PATHS = [
 ];
 
 const VIEW_PATTERNS = [
-  // Shared hooks, tasks and utils live in src/logic (D-75): a view reaches them only via its presenter.
-  { group: ['@/api', '@/api/*', '@/logic', '@/logic/*'], message: VIEW_MESSAGE },
+  // Shared hooks, tasks and utils live in src/logic (D-75), stores in src/stores (D-61): a view reaches them only via its presenter.
+  {
+    group: ['@/api', '@/api/*', '@/logic', '@/logic/*', '@/stores', '@/stores/*'],
+    message: VIEW_MESSAGE,
+  },
   RAW_API_TYPES,
   ROUTER_CORE,
 ];
