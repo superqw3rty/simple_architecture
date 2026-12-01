@@ -7,7 +7,7 @@
 - **Обычная JS/TS-функция.** Вход — параметры, внутри — порядок действий, выход — `return`. Может быть `async`.
 - **Имя — глагол** с точки зрения пользователя: `toggleFavorite`, `addToFavorites`, `searchShows`, `logout`. Не `favoriteHandler`, не `useFavorite`.
 - **Снаружи — одна функция.** Внутри её можно дробить на функции и на другие таски (`logout` вызывает `unsubscribeFromPush`).
-- **Без React.** Никаких хуков, JSX, `@tanstack/react-query` хуков, `@/hooks`, `@/components`. Таска работает и в тесте, и в Node, и переживёт переезд на другой view-фреймворк.
+- **Без React.** Никаких хуков, JSX, `@tanstack/react-query` хуков, `@/logic/hooks`, `@/components`. Таска работает и в тесте, и в Node, и переживёт переезд на другой view-фреймворк.
 - **Без навигации и текстов UI.** Куда перейти после успеха и какой toast показать, решает презентер: это зависит от среды и экрана, а не от бизнеса (D-57, D-53).
 
 **Почему:** use case не зависит от инструментов. Если отделить его от React и сети, при смене стека переписываются только View и Presenter.
@@ -23,7 +23,7 @@
 Стор вызывается **напрямую**, как в лекции `store.dispatch`/`getState`: это штатный API любого стора, React-обёртка над ним не нужна.
 
 ```ts
-// ✅ src/tasks/toggleFavorite/toggleFavorite.ts
+// ✅ src/logic/tasks/toggleFavorite/toggleFavorite.ts
 export async function toggleFavorite(show: Show): Promise<ToggleFavoriteResult> {
   const result = show.isFavorite ? await removeFavorite(show.id) : await addFavorite(show.id);
   await Promise.all([
@@ -67,7 +67,7 @@ const onToggle = async (): Promise<void> => {
 
 ## Таска или утилита
 
-| | Таска | Утилита (`logic/utils/`, `src/utils/`) |
+| | Таска | Утилита (`logic/utils/`, `src/logic/utils/`) |
 |---|---|---|
 | смысл | действие пользователя | преобразование данных |
 | побочные эффекты | да: API, стор | нет, чистая функция |
@@ -78,7 +78,7 @@ const onToggle = async (): Promise<void> => {
 ## Где лежит
 
 - Таска одного компонента — `Component/logic/tasks/`: файлом `doThing.ts` или папкой `doThing/` (если не влезает в 120 строк), тест рядом.
-- Таска нужна нескольким компонентам — `src/tasks/<taskName>/` (`index.ts` + файлы + тесты), по тому же правилу, что `src/components/` (D-55). Понадобилась второму потребителю — переносится вверх.
+- Таска нужна нескольким компонентам — `src/logic/tasks/<taskName>/` (`index.ts` + файлы + тесты), по тому же правилу, что `src/components/` (D-55). Понадобилась второму потребителю — переносится вверх.
 - На сервере таски лежат в `server/tasks/` (`backend.md`).
 
 ## Тесты

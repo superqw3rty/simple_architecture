@@ -5,7 +5,7 @@ Simple Architecture = Clean Architecture + VIPER. Слои и где они жи
 | Буква | Слой | Где | Подробно |
 |---|---|---|---|
 | **V** | View — JSX компонента | `Component/Component.tsx` | ниже |
-| **I** | Interactor = **Tasks** — бизнес-логика, варианты использования | `Component/logic/tasks/`, `src/tasks/`, `server/tasks/` | `tasks.md` |
+| **I** | Interactor = **Tasks** — бизнес-логика, варианты использования | `Component/logic/tasks/`, `src/logic/tasks/`, `server/tasks/` | `tasks.md` |
 | **P** | Presenter — мост между UI и тасками | `Component/logic/useComponent.ts` | ниже |
 | **E** | Entity — стор: данные + методы их изменения | кеш TanStack Query (`queryClient`), `src/stores/`, `server/entities/` | `data-fetching.md`, `backend.md` |
 | **R** | Router — навигация | `src/router/`, вызовы — в презентере | `routing.md` |
@@ -28,9 +28,9 @@ View отвечает только за то, **что увидит пользо
 - статичный текст интерфейса прямо в JSX.
 
 Запрещено:
-- любые хуки React (`useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`…) и хуки из `@/hooks`;
+- любые хуки React (`useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`…) и хуки из `@/logic/hooks`;
 - вызов чужого презентера или второго хука;
-- импорт из `@/api`, `@/tasks`, `@/stores` и папки `logic/` кроме своего презентера;
+- импорт из `@/api`, `@/logic`, `@/stores` и папки `logic/` кроме своего презентера;
 - вычисления и преобразования данных: `filter`, `sort`, `reduce`, форматирование дат/чисел, сборка строк для отображения (кроме `className`), арифметика;
 - обработчики с телом: `onClick={() => { setA(1); track(); }}`;
 - условия сложнее одного готового булева флага: `a && b.length > 0 && !c` — это логика, презентер должен отдать `isListVisible`.
@@ -71,7 +71,7 @@ export const GenreChips: FC<Props> = ({ shows, selected, onChange }) => {
 - Принимает пропсы компонента, возвращает плоский объект «всё, что нужно JSX»: готовые значения, флаги `is*`/`has*`, обработчики `on*`, `ref` для управления фокусом.
 - Отдаёт данные **в форме, удобной view**: не `shows` + `page`, а `visibleShows`; не `status`, а `isLoading`, `isEmpty`, `hasError`.
 - Не возвращает JSX и не импортирует компоненты и стили. Типы пропсов своего и дочерних компонентов импортирует через `import type` (D-50).
-- Не делает всё сам: презентер — это «оглавление». Куски логики выносятся в хуки (`logic/hooks/useShowsSearch.ts`), чистые функции (`logic/utils/formatPageRange.ts`) и таски (`logic/tasks/`, `@/tasks`). Презентер их только соединяет.
+- Не делает всё сам: презентер — это «оглавление». Куски логики выносятся в хуки (`logic/hooks/useShowsSearch.ts`), чистые функции (`logic/utils/formatPageRange.ts`) и таски (`logic/tasks/`, `@/logic/tasks`). Презентер их только соединяет.
 - Знает, **на какое событие какую таску вызвать**, держит состояние вызова (`isPending`, ошибка) в своём `useState` и решает, что показать после: toast, переход на другую страницу (`tasks.md`, `routing.md`).
 - Бизнес-правила (что считается избранным, как фильтровать, как кешировать) в презентере не пишутся: им место в таске, а для серверных данных — на backend (D-54).
 

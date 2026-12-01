@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useDebouncedValue } from '@/logic/hooks/useDebouncedValue';
 import { SEARCH_DEBOUNCE_MS } from '../constants';
 
 interface UseSearchInputResult {

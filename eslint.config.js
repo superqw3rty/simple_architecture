@@ -107,8 +107,8 @@ const VIEW_PATHS = [
 ];
 
 const VIEW_PATTERNS = [
-  { group: ['@/api', '@/api/*', '@/hooks', '@/hooks/*'], message: VIEW_MESSAGE },
-  { group: ['@/tasks', '@/tasks/*'], message: VIEW_MESSAGE },
+  // Shared hooks, tasks and utils live in src/logic (D-75): a view reaches them only via its presenter.
+  { group: ['@/api', '@/api/*', '@/logic', '@/logic/*'], message: VIEW_MESSAGE },
   RAW_API_TYPES,
   ROUTER_CORE,
 ];
@@ -217,7 +217,7 @@ export default defineConfig([
           ],
           patterns: [
             {
-              group: ['@/hooks', '@/hooks/*', '@/components', '@/components/*'],
+              group: ['@/logic/hooks', '@/logic/hooks/*', '@/components', '@/components/*'],
               message: 'src/api does not depend on UI (docs/ai/api-layer.md).',
             },
             {
@@ -292,7 +292,7 @@ export default defineConfig([
               message: TASK_MESSAGE,
             },
             {
-              group: ['@/hooks', '@/hooks/*', '@/components', '@/components/*'],
+              group: ['@/logic/hooks', '@/logic/hooks/*', '@/components', '@/components/*'],
               message: TASK_MESSAGE,
             },
             RAW_API_TYPES,

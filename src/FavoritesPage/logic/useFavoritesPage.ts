@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { usePageHeading } from '@/hooks/usePageHeading';
+import { usePageHeading } from '@/logic/hooks/usePageHeading';
 
 interface UseFavoritesPageResult {
   headingRef: RefObject<HTMLHeadingElement | null>;

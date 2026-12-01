@@ -12,11 +12,12 @@ src/
   router/                  # маршруты TanStack Router               → routing.md
   styles/                  # tokens, breakpoints, mixins, fonts, global (→ styles.md)
   api/                     # сеть: http-клиент, сервисы, фабрики запросов, queryClient → api-layer.md
-  tasks/                   # общие таски (нужны в нескольких ветках) → tasks.md
+  logic/                   # логика корневого компонента src — общая для всего приложения (D-75)
+    hooks/                 # общие хуки без привязки к фиче
+    tasks/                 # общие таски (нужны в нескольких ветках) → tasks.md
+    utils/                 # общие чистые функции
   stores/                  # клиентские сторы (Entity): toast-уведомления
   types/                   # общие типы: доменные (show.ts)
-  hooks/                   # общие хуки без привязки к фиче
-  utils/                   # общие чистые функции
   components/              # переиспользуемые компоненты всего приложения
     ui/                    # «глупые» кирпичики: Button, Chip, TextInput…
   <ComponentName>/         # самодостаточные компоненты: страницы, AppLayout, провайдеры
@@ -84,7 +85,7 @@ ShowList/
 ### Перемещение
 
 - Компонент понадобился второму потребителю → **перенеси** его на уровень общего предка (или в `src/components/`), не импортируй из чужой ветки через `../../`.
-- Импорт вверх по дереву допустим только в папки `components`, `logic/utils/`, `logic/tasks/` и `constants.ts` предков и в общие `@/components`, `@/hooks`, `@/utils`, `@/tasks`, `@/stores`, `@/api`, `@/types` (D-45, D-55).
+- Импорт вверх по дереву допустим только в папки `components`, `logic/utils/`, `logic/tasks/` и `constants.ts` предков и в общие `@/components`, `@/logic/{hooks,utils,tasks}`, `@/stores`, `@/api`, `@/types` (D-45, D-55, D-75).
 - Чистая функция, таска или константа нужна компоненту и его потомку (или нескольким потомкам) — она лежит в `logic/utils/`, `logic/tasks/` / `constants.ts` их ближайшего общего предка, а не реэкспортируется через `index.ts` одного из них (D-45).
   - ✅ `MainContent/logic/utils/formatResultsTitle.ts` — нужна `MainContent/logic/utils/getAnnouncement` и `Results/logic/useResults`
   - ❌ `Results/index.ts`: `export { formatResultsTitle } from './utils/formatResultsTitle'`
@@ -99,23 +100,27 @@ ShowList/
 | Чистая функция нужна одному компоненту | `logic/utils/` этого компонента |
 | Таска нужна одному компоненту | `logic/tasks/` этого компонента |
 | Чистая функция, таска или константа нужна нескольким компонентам одной ветки | `logic/utils/`, `logic/tasks/` / `constants.ts` их ближайшего общего предка (D-45) |
-| Таска нужна в разных ветках приложения | `src/tasks/<taskName>/` (D-55) |
-| Глобальное клиентское состояние (toast-уведомления) | `src/stores/<name>/` + хук подписки в `src/hooks/` (D-61) |
+| Таска нужна в разных ветках приложения | `src/logic/tasks/<taskName>/` (D-55, D-75) |
+| Глобальное клиентское состояние (toast-уведомления) | `src/stores/<name>/` + хук подписки в `src/logic/hooks/` (D-61) |
 | Тип ответа нашего API, общий с сервером | `shared/` (D-58) |
-| Хук нужен нескольким фичам, не знает о домене | `src/hooks/` |
-| Чистая функция общего назначения | `src/utils/` |
+| Хук нужен нескольким фичам, не знает о домене | `src/logic/hooks/` |
+| Чистая функция общего назначения | `src/logic/utils/` |
 | Доменный тип (`Show`) | `src/types/` |
 | Тип ответа внешнего сервиса (TVmaze) | `server/tvmaze/types.ts` — на фронт не попадает (D-58) |
 | Запрос к серверу, маппер, фабрика запросов (`queryKey`/`queryFn`) | `src/api/<resource>/<name>/`, инфраструктура — `src/api/core/` (`api-layer.md`, D-68) |
 | Тип, нужный одному компоненту или хуку | `types.ts` в его папке, не в `src/types` |
 | Константа одного компонента | в файле, где используется, или `constants.ts` в его папке |
 
-### Общие хуки — `src/hooks/`
+### Общая логика — `src/logic/`
 
-**Каждый хук — в своей папке**, даже если это один файл. Файлов прямо в `src/hooks/` не бывает.
+`src` — корневой компонент приложения, и его логика лежит так же, как у любого компонента: в `logic/`, разложенная по видам — `hooks/`, `tasks/`, `utils/`. Других папок и файлов в `src/logic/` нет; `src/hooks`, `src/tasks`, `src/utils` не бывает. Почему: одно правило для всех уровней — логика всегда в `logic/` (D-75).
+- ✅ `src/logic/hooks/useDebouncedValue/`
+- ❌ `src/hooks/useDebouncedValue/`, `src/logic/useDebouncedValue.ts`
+
+В отличие от `logic/` компонента, общий хук и общая таска — **каждый в своей папке** с `index.ts`, даже если это один файл (D-13). Файлов прямо в `src/logic/hooks/` не бывает.
 
 ```
-src/hooks/
+src/logic/hooks/
   useDebouncedValue/
     index.ts                    # export { useDebouncedValue } from './useDebouncedValue';
     useDebouncedValue.ts
@@ -127,7 +132,7 @@ src/hooks/
     README.md                   # обязателен для хука из нескольких файлов
 ```
 
-- Импорт — через папку: `import { useDebouncedValue } from '@/hooks/useDebouncedValue'`.
+- Импорт — через папку: `import { useDebouncedValue } from '@/logic/hooks/useDebouncedValue'`.
 - Хук из нескольких файлов или с нетривиальным поведением получает `README.md`: параметры, результат, сценарии, ограничения.
 
 ### Общие типы — `src/types/`
@@ -152,4 +157,4 @@ src/types/
 
 `pnpm check:arch` (`scripts/check-architecture.mjs`) проверяет структуру из этого файла; каждое сообщение об ошибке ссылается на правило. Полный список проверок — в самом скрипте. Добавляешь структурное правило — добавь проверку туда.
 
-Раскладку `logic/` (D-55) проверяет `check:arch`, запрет React в `**/tasks/**` (D-54) — ESLint.
+Раскладку `logic/` (D-55) и `src/logic/` (D-75) проверяет `check:arch`, запрет React в `**/tasks/**` (D-54) — ESLint.

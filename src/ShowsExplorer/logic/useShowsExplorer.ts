@@ -1,6 +1,6 @@
 import { useRef, type RefObject } from 'react';
 import { useSearch } from '@tanstack/react-router';
-import { usePageHeading } from '@/hooks/usePageHeading';
+import { usePageHeading } from '@/logic/hooks/usePageHeading';
 
 interface UseShowsExplorerResult {
   isCompact: boolean;

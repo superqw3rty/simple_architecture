@@ -19,7 +19,7 @@
 7. **Сторы — напрямую, без посредников** (thunk, saga): `import { store }` → `store.dispatch` / `getState`. Так умеют Redux, MobX и Zustand, и это описано в их документации. Таска может быть `async` и возвращать результат, поэтому loading и error живут локально в презентере, а не в глобальном сторе.
 8. **В тасках нет React.** При переезде на Angular переписываются только View и Presenter.
 9. VIPER целиком: **V**iew; **I**nteractor = Tasks; **P**resenter — мост между UI и тасками («на какое событие какую таску вызвать»); **E**ntity = state-менеджер (данные + методы их обновления); **R**outer — навигация. Навигацию делаем **в презентере**: она зависит от среды (веб или мобилка), это не бизнес-логика.
-10. Раскладка: `Component/logic/` хранит презентер, хуки и `tasks/`. Таска — файлом или папкой (если не влезает в 120 строк). Переиспользуемые таски лежат в глобальном `src/tasks/`, правило то же, что для `components/`.
+10. Раскладка: `Component/logic/` хранит презентер, хуки и `tasks/`. Таска — файлом или папкой (если не влезает в 120 строк). Переиспользуемые таски лежат в глобальном `src/logic/tasks/` (D-75), правило то же, что для `components/`.
 
 ## 2. Утилиты сейчас — это таски? В основном нет
 
@@ -51,7 +51,7 @@ Presenter ──▶ Task ──▶ @/api (функции addFavorite, removeFavo
 «Абстракция сети» из лекции (`api.logout()`) — это уже существующий `@/api`: обычные async-функции поверх `request()`, без классов. TanStack Query эту абстракцию не заменяет и не оборачивает: он стоит рядом с ней как стор.
 
 ```ts
-// src/tasks/toggleFavorite/toggleFavorite.ts — без React
+// src/logic/tasks/toggleFavorite/toggleFavorite.ts — без React
 import { addFavorite, removeFavorite, favoriteQueries, showQueries, queryClient } from '@/api';
 
 export async function toggleFavorite(show: Show): Promise<ToggleFavoriteResult> {
@@ -124,7 +124,7 @@ ShowCard/
     hooks/useSomething.ts + .test.ts      # доп. хуки презентера
     utils/formatShowMeta.ts + .test.ts    # чистые функции для view
     tasks/doSomething.ts + .test.ts       # таски компонента (или папка таски)
-src/tasks/toggleFavorite/                 # общие таски (как src/components)
+src/logic/tasks/toggleFavorite/           # общие таски (как src/components)
 ```
 
 Решено (D-55): презентер лежит в корне `logic/`, вспомогательные хуки — в `hooks/`, форматтеры — в `utils/` (бывший D-38).
@@ -203,9 +203,9 @@ src/tasks/toggleFavorite/                 # общие таски (как src/co
 ### Шаг 9. Фронт: избранное (по макету)
 - `src/api/core/clientId/`: `getClientId()` создаёт `crypto.randomUUID()` один раз и хранит его в `localStorage`. `request()` добавляет заголовок ко всем запросам `/api`.
 - `src/api/favorites/` — папка на модуль (D-68): `addFavorite/`, `removeFavorite/`, `fetchFavorites/`, `favoriteQueries/` (`favoriteQueries.list()`).
-- **Таска** `src/tasks/toggleFavorite/toggleFavorite.ts` (общая: звезда в выдаче и на странице избранного). Вызывает API, затем `queryClient.invalidateQueries` для `showQueries.all()` и `favoriteQueries.all()`, возвращает `{ isFavorite }`. Тест с замоканным `@/api`.
+- **Таска** `src/logic/tasks/toggleFavorite/toggleFavorite.ts` (общая: звезда в выдаче и на странице избранного). Вызывает API, затем `queryClient.invalidateQueries` для `showQueries.all()` и `favoriteQueries.all()`, возвращает `{ isFavorite }`. Тест с замоканным `@/api`.
 - `src/components/FavoriteToggle/`: звезда (`StarIcon`), `aria-pressed`, презентер `logic/useFavoriteToggle.ts` с локальным `isPending` и вызовом таски, по результату — `showToast(...)`.
-- Toast: свой стор `src/stores/toasts/` (модульный синглтон + `subscribe`, по лекции это Entity) и хук `@/hooks/useToasts` (`useSyncExternalStore`). Компонент `src/components/Toaster/` с `role="status"` и автоскрытием.
+- Toast: свой стор `src/stores/toasts/` (модульный синглтон + `subscribe`, по лекции это Entity) и хук `@/logic/hooks/useToasts` (`useSyncExternalStore`). Компонент `src/components/Toaster/` с `role="status"` и автоскрытием.
 - `FavoritesPage`: список карточек со звездой «убрать», пустое состояние со ссылкой на поиск, скелетон и ошибка с повтором. Вёрстка по макету из шага 2.
 
 ### Шаг 10. Проверка функционала (я, потом ты)
