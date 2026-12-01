@@ -96,7 +96,7 @@ export function useResults({ term, results, genre, onGenreChange, onPageChange }
 | Компонент | Презентер |
 |---|---|
 | Самодостаточный (`src/ComponentName`) и его дочерние с любой логикой | обязателен |
-| Переиспользуемый со своей логикой (`components/Pagination`) | обязателен |
+| Переиспользуемый со своей логикой (`components/StatusMessage`) | обязателен |
 | «Глупый» (`components/ui/*`) | запрещён: только пропсы → JSX |
 | Компонент, у которого логики действительно нет (пропсы → JSX) | не нужен; пустой хук не создаём |
 

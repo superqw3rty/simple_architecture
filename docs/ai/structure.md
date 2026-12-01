@@ -56,7 +56,7 @@ ShowList/
 - Импорт компонента — всегда через папку: `import { ShowList } from './ShowList'`. В `index.ts` только реэкспорт, логики там нет.
 - Наружу папка отдаёт только компонент (и тип его пропсов, если его импортируют снаружи). Всё из `logic/` — приватное, соседи это не импортируют.
 - **`index.ts` любого модуля** (компонент, хук, `src/api`, `server/`) поимённо экспортирует только то, что импортируется **снаружи его папки**. Тест берёт внутренности из файла (`./cache.ts`), а не через `index.ts`. Перестало быть нужным снаружи — экспорт удаляется. Почему: `index.ts` — публичный API; лишний экспорт никому не нужен и открывает обход правил (D-74).
-  - ✅ `src/components/Pagination/index.ts`: `export { Pagination } from './Pagination';`
+  - ✅ `src/pages/ShowsExplorer/MainContent/Results/Pagination/index.ts`: `export { Pagination } from './Pagination';`
   - ❌ `export type { PaginationProps } from './Pagination';` — тип нужен только своему презентеру
 - Скелетон загрузки — дочерний компонент того, что он изображает: `ShowList/ShowListSkeleton/`. Это единственное, что `index.ts` отдаёт наружу помимо самого компонента: `export { ShowListSkeleton } from './ShowListSkeleton'` (D-31).
 - Папка компонента (PascalCase) отличается от служебной (`utils/`, `components/`) регистром имени. Общая раскладка компонента и его скелетона — SCSS-partial с миксинами в папке компонента (`ShowList/_grid.scss`), а не импорт чужого `.module.scss`.

@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import type { ShowsPage } from '@/types/show';
-import { Pagination } from '@/components/Pagination';
+import { Pagination } from './Pagination';
 import styles from './Results.module.scss';
 import { useResults } from './logic/useResults';
 import { GenreChips } from './GenreChips';
