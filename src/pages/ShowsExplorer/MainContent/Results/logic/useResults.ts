@@ -1,6 +1,6 @@
 import { useCallback, useRef, type RefObject } from 'react';
 import type { ChipProps } from '@/components/ui/Chip';
-import type { Show } from '@/types/show';
+import type { ShowListItem } from '@/types/show';
 import type { ResultsProps } from '../Results';
 import { formatPageRange } from './utils/formatPageRange';
 import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
@@ -12,7 +12,7 @@ interface UseResultsResult {
   headingRef: RefObject<HTMLHeadingElement | null>;
   hasGenres: boolean;
   chips: ChipProps[];
-  shows: Show[];
+  shows: ShowListItem[];
   page: number;
   totalPages: number;
   pageCaption: string;

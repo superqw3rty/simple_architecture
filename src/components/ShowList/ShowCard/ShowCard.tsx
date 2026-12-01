@@ -1,12 +1,12 @@
 import type { FC } from 'react';
-import type { Show } from '@/types/show';
+import type { ShowListItem } from '@/types/show';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import styles from './ShowCard.module.scss';
 import { useShowCard } from './logic/useShowCard';
 import { CardImage } from './CardImage';
 
 export interface ShowCardProps {
-  show: Show;
+  show: ShowListItem;
 }
 
 export const ShowCard: FC<ShowCardProps> = ({ show }) => {

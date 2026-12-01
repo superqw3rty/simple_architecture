@@ -1,9 +1,9 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { Show } from '@/types/show';
+import type { ShowListItem } from '@/types/show';
 import { useShowCard } from './useShowCard';
 
-const show: Show = {
+const show: ShowListItem = {
   id: 1,
   name: 'Murder',
   genres: ['Crime'],
@@ -13,6 +13,7 @@ const show: Show = {
   language: 'English',
   status: 'Ended',
   summary: 'A detective story.',
+  isFavorite: false,
 };
 
 describe('useShowCard', () => {
