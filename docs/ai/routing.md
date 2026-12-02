@@ -28,7 +28,7 @@
 - Таски и `src/api` роутер не импортируют вовсе (`tasks.md`, D-57).
 
 ```ts
-// ✅ src/pages/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts
+// ✅ src/pages/ShowsExplorer/MainContent/logic/hooks/useSearchUrl.ts
 const { q = '', genre, page = 1 } = useSearch({ from: '/' });
 const navigate = useNavigate({ from: '/' });
 const selectGenre = useCallback(

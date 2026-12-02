@@ -3,6 +3,7 @@ name: CI & GitHub Pages
 # PR        -> pnpm check + build -> preview at https://<user>.github.io/<repo>/pr-preview/pr-<N>/
 # PR closed -> preview removed
 # main      -> pnpm check + build -> site root https://<user>.github.io/<repo>/
+#           -> and the API on the VM: deploy/update.sh over SSH (deploy/README.md)
 #
 # Pages source must be "Deploy from a branch: gh-pages / (root)" (Settings -> Pages).
 
@@ -46,6 +47,8 @@ jobs:
       - name: Build
         run: pnpm build
         env:
+          # The API on the VM, https://<host> without /api. Empty: the page asks its own origin.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
           BASE_PATH: >-
             ${{ github.event_name == 'pull_request'
               && format('/{0}/pr-preview/pr-{1}/', github.event.repository.name, github.event.number)
@@ -100,3 +103,27 @@ jobs:
           branch: gh-pages
           clean-exclude: pr-preview/
           force: false # never wipe PR previews
+
+  deploy-api:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    concurrency:
+      group: api-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install the SSH key
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      - name: Update the API on the VM
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: ssh -i ~/.ssh/id_deploy -o BatchMode=yes "$SSH_USER@$SSH_HOST" 'bash -s' < deploy/update.sh

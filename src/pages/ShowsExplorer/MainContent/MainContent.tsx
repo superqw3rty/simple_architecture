@@ -1,34 +1,17 @@
 import type { FC } from 'react';
-import { StatusMessage } from '@/components/StatusMessage';
 import styles from './MainContent.module.scss';
 import { useMainContent } from './logic/useMainContent';
-import { ErrorComponent } from './ErrorComponent';
+import { SearchAnnouncer } from './SearchAnnouncer';
+import { SearchStatus } from './SearchStatus';
 import { Results, ResultsSkeleton } from './Results';
 
 export const MainContent: FC = () => {
-  const {
-    term,
-    mainRef,
-    results,
-    genre,
-    isIdle,
-    isLoading,
-    isBusy,
-    hasError,
-    isEmpty,
-    emptyTitle,
-    announcement,
-    onRetry,
-    onGenreChange,
-    onPageChange,
-  } = useMainContent();
+  const { mainRef, results, isIdle, isLoading, isBusy, hasError, isEmpty, onRetry } =
+    useMainContent();
 
   return (
     <>
-      {/* Always in the DOM: a live region announces changes, not its own appearance. */}
-      <p className={styles.announcer} aria-live="polite">
-        {announcement}
-      </p>
+      <SearchAnnouncer />
 
       {!isIdle && (
         <main
@@ -37,33 +20,11 @@ export const MainContent: FC = () => {
           className={`container ${styles.mainContent}`}
           aria-busy={isBusy}
         >
-          {hasError && (
-            <div className={styles.status}>
-              <ErrorComponent onRetry={onRetry} />
-            </div>
-          )}
+          <SearchStatus hasError={hasError} isEmpty={isEmpty} onRetry={onRetry} />
 
           {isLoading && <ResultsSkeleton />}
 
-          {isEmpty && (
-            <div className={styles.status}>
-              <StatusMessage
-                symbol="∅"
-                title={emptyTitle}
-                description="Check the spelling or try a shorter title."
-              />
-            </div>
-          )}
-
-          {results && (
-            <Results
-              term={term}
-              results={results}
-              genre={genre}
-              onGenreChange={onGenreChange}
-              onPageChange={onPageChange}
-            />
-          )}
+          {results && <Results results={results} />}
         </main>
       )}
     </>

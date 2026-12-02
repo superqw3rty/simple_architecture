@@ -99,6 +99,7 @@
   // Element sizes (not spacing)
   --page-max-width: 1440px; // content stops growing here, the Figma desktop frame width
   --status-message-max-width: 440px;
+  --toast-max-width: 360px; // Figma layout/toast-max-width
   --logo-dot-size: 12px;
   // ShowCard poster, Figma ShowCard Size=Compact | Default, aspect ≈ 42∶59 (D-24); element sizes need not follow the 4px grid (D-46)
   --poster-width-compact: 128px;
@@ -106,6 +107,9 @@
   --poster-width-default: 168px;
   --poster-height-default: 236px;
   --status-symbol-size: 72px;
+
+  // Layers
+  --z-toast: 100; // above the page and its sticky parts
 
   // Motion
   --duration-fast: 150ms;

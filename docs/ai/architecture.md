@@ -39,9 +39,9 @@ View отвечает только за то, **что увидит пользо
 
 ```tsx
 // ✅ src/pages/ShowsExplorer/MainContent/Results/Results.tsx (сокращено)
-export const Results: FC<ResultsProps> = (props) => {
+export const Results: FC<ResultsProps> = ({ results }) => {
   const { title, headingRef, hasGenres, chips, visibleShows, page, totalPages, pageCaption, onPageChange } =
-    useResults(props);
+    useResults({ results });
 
   return (
     <>
@@ -68,8 +68,9 @@ export const GenreChips: FC<Props> = ({ shows, selected, onChange }) => {
 
 Презентер забирает **100% логики** компонента: достаёт данные и готовит их для отображения.
 
-- Принимает пропсы компонента, возвращает плоский объект «всё, что нужно JSX»: готовые значения, флаги `is*`/`has*`, обработчики `on*`, `ref` для управления фокусом.
+- Принимает пропсы компонента, возвращает плоский объект «всё, что нужно JSX»: готовые значения, флаги `is*`/`has*` (для взаимоисключающих состояний экрана — один `state`, D-79), обработчики `on*`, `ref` для управления фокусом.
 - Отдаёт данные **в форме, удобной view**: не `shows` + `page`, а `visibleShows`; не `status`, а `isLoading`, `isEmpty`, `hasError`.
+- Не возвращает транзит: значение, которое view только передаёт ребёнку, ребёнок читает сам из источника — URL (`useSearchUrl`), кеш запроса (`useShowsSearch`), стор. Пропсом идёт только то, что родитель сузил или решил сам: `results` уже проверенной страницы, `onRetry` с фокусом на `<main>` родителя (D-77).
 - Не возвращает JSX и не импортирует компоненты и стили. Типы пропсов своего и дочерних компонентов импортирует через `import type` (D-50).
 - Не делает всё сам: презентер — это «оглавление». Куски логики выносятся в хуки (`logic/hooks/useShowsSearch.ts`), чистые функции (`logic/utils/formatPageRange.ts`) и таски (`logic/tasks/`, `@/logic/tasks`). Презентер их только соединяет.
 - Знает, **на какое событие какую таску вызвать**, держит состояние вызова (`isPending`, ошибка) в своём `useState` и решает, что показать после: toast, переход на другую страницу (`tasks.md`, `routing.md`).
@@ -77,10 +78,11 @@ export const GenreChips: FC<Props> = ({ shows, selected, onChange }) => {
 
 ```ts
 // ✅ src/pages/ShowsExplorer/MainContent/Results/logic/useResults.ts — читается как оглавление
-export function useResults({ term, results, genre, onGenreChange, onPageChange }: ResultsProps): UseResultsResult {
+export function useResults({ results }: ResultsProps): UseResultsResult {
+  const { term, genre, selectGenre } = useSearchUrl(); // поиск — из URL, не через пропсы (D-77)
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const chips = getGenreChips(results.genres, results.totalAll, genre, onGenreChange);
-  // …changePage: onPageChange + фокус на заголовок
+  const chips = getGenreChips(results.genres, results.totalAll, genre, selectGenre);
+  // …changePage: переход на страницу + фокус на заголовок
   return {
     title: formatResultsTitle(results.total, term),
     hasGenres: chips.length > 0,

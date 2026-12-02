@@ -1,0 +1,60 @@
+// Figma Toast: Added, Removed, Error. The toast has nothing to press, so it takes no clicks.
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--toast-max-width);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-4);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-6);
+  animation: toast-in var(--duration-fast) var(--ease-out);
+
+  &[data-kind='error'] {
+    border-color: var(--color-danger);
+  }
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  color: var(--color-accent);
+
+  [data-kind='removed'] > & {
+    color: var(--color-text-muted);
+  }
+
+  [data-kind='error'] > & {
+    border: 2px solid var(--color-danger);
+    border-radius: var(--radius-pill);
+    color: var(--color-danger);
+  }
+}
+
+.mark {
+  font-size: var(--text-3);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-4);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}

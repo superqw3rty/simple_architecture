@@ -1,0 +1,1 @@
+export { SearchAnnouncer } from './SearchAnnouncer';

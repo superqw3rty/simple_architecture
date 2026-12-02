@@ -115,7 +115,7 @@ favorites.put('/:id', async (c) => {
 - `PORT` (по умолчанию 3001), `CORS_ORIGIN` — origin фронта (`https://<user>.github.io`; по умолчанию `http://localhost:5173`). Без запасного значения Hono получает `origin: undefined` и падает на каждом запросе. В `allowHeaders` есть `X-Client-Id`.
 - Локально фронт ходит через Vite proxy `/api` → `http://localhost:3001`, CORS не нужен.
 - Скрипты: `pnpm dev` запускает параллельно `dev:client` (Vite) и `dev:server` (`node --watch`); `pnpm start` — сервер без watch (прод). Для preview в `.claude/launch.json` — отдельные конфиги `dev` и `server`.
-- Деплой — `docs/homework/hw2-plan.md`, раздел «Хостинг» (D-60).
+- Деплой — `deploy/README.md` (D-80), хостинг выбран в D-60.
 
 ## Тесты
 

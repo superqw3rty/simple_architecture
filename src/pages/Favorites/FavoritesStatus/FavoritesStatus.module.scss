@@ -1,0 +1,15 @@
+// The messages sit in the middle of what is left of the screen, as on the search page.
+.status {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+
+  @include screen-below(tablet) {
+    padding-bottom: var(--space-12);
+  }
+
+  @include screen-from(tablet) {
+    padding-bottom: var(--space-4);
+  }
+}

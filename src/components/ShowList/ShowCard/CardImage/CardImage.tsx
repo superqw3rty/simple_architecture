@@ -1,15 +1,16 @@
 import type { FC } from 'react';
-import type { Show } from '@/types/show';
+import type { ShowListItem } from '@/types/show';
 import { StarIcon } from '@/components/ui/StarIcon';
 import styles from './CardImage.module.scss';
 import { useCardImage } from './logic/useCardImage';
+import { FavoriteButton } from './FavoriteButton';
 
 export interface CardImageProps {
-  show: Show;
+  show: ShowListItem;
 }
 
-export const CardImage: FC<CardImageProps> = (props) => {
-  const { hasRating, rating, hasPoster, posterUrl } = useCardImage(props);
+export const CardImage: FC<CardImageProps> = ({ show }) => {
+  const { hasRating, rating, hasPoster, posterUrl } = useCardImage({ show });
 
   return (
     <div className={styles.imageBlock}>
@@ -22,6 +23,7 @@ export const CardImage: FC<CardImageProps> = (props) => {
           {rating}
         </span>
       )}
+      <FavoriteButton show={show} />
       {hasPoster ? (
         <img
           width={128}

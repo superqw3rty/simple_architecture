@@ -1,6 +1,6 @@
 import { ERROR_DESCRIPTION, ERROR_TITLE } from '@/pages/ShowsExplorer/MainContent/constants';
-import { formatResultsTitle } from './formatResultsTitle';
-import { formatEmptyTitle } from './formatEmptyTitle';
+import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
+import { formatEmptyTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatEmptyTitle';
 
 interface SearchState {
   term: string;

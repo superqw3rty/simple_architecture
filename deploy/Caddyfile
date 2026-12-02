@@ -1,0 +1,7 @@
+# Reverse proxy with automatic HTTPS (Let's Encrypt) in front of the API.
+# Replace API_HOST with the real host name before you copy this to /etc/caddy/Caddyfile,
+# e.g. api.203-0-113-10.sslip.io (see deploy/README.md).
+API_HOST {
+	encode zstd gzip
+	reverse_proxy localhost:3001
+}

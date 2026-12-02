@@ -1,0 +1,24 @@
+[Unit]
+Description=TV Shows Explorer API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tvshows
+WorkingDirectory=/opt/tv-shows
+# PORT and CORS_ORIGIN live here, outside the repository (see deploy/README.md).
+EnvironmentFile=/etc/tv-shows-api.env
+# Node 24 runs the TypeScript sources as they are (type stripping): no build step.
+ExecStart=/usr/bin/node server/main.ts
+Restart=always
+RestartSec=3
+
+# The service only reads its own folder and talks to the network.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

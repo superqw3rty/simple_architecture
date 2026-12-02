@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { StatusMessage } from '@/components/StatusMessage';
-import { ERROR_DESCRIPTION, ERROR_TITLE } from '../constants';
+import { ERROR_DESCRIPTION, ERROR_TITLE } from '@/pages/ShowsExplorer/MainContent/constants';
 
 interface ErrorComponentProps {
   onRetry: () => void;

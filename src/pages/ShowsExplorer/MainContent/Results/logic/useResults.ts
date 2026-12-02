@@ -1,9 +1,10 @@
 import { useCallback, useRef, type RefObject } from 'react';
 import type { ChipProps } from '@/components/ui/Chip';
-import type { Show } from '@/types/show';
+import type { ShowListItem } from '@/types/show';
 import type { ResultsProps } from '../Results';
 import { formatPageRange } from './utils/formatPageRange';
 import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
+import { useSearchUrl } from '@/pages/ShowsExplorer/MainContent/logic/hooks/useSearchUrl';
 import { getGenreChips } from './utils/getGenreChips';
 
 interface UseResultsResult {
@@ -11,31 +12,26 @@ interface UseResultsResult {
   headingRef: RefObject<HTMLHeadingElement | null>;
   hasGenres: boolean;
   chips: ChipProps[];
-  shows: Show[];
+  shows: ShowListItem[];
   page: number;
   totalPages: number;
   pageCaption: string;
-  onPageChange: (page: number) => void;
+  changePage: (page: number) => void;
 }
 
-// The server already filtered and paged the results: this presenter only words them for the view.
-export function useResults({
-  term,
-  results,
-  genre,
-  onGenreChange,
-  onPageChange,
-}: ResultsProps): UseResultsResult {
+// The page comes from the parent, the term, the genre and the way to change them — from the URL.
+export function useResults({ results }: ResultsProps): UseResultsResult {
+  const { term, genre, selectGenre, changePage: goToPage } = useSearchUrl();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const chips = getGenreChips(results.genres, results.totalAll, genre, onGenreChange);
+  const chips = getGenreChips(results.genres, results.totalAll, genre, selectGenre);
 
   // Focus to the heading first: a ‹ › button that turns disabled would drop it to <body>.
   const changePage = useCallback(
     (next: number): void => {
-      onPageChange(next);
+      goToPage(next);
       headingRef.current?.focus();
     },
-    [onPageChange],
+    [goToPage],
   );
 
   return {
@@ -48,6 +44,6 @@ export function useResults({
     page: results.page,
     totalPages: results.totalPages,
     pageCaption: formatPageRange(results.page, results.pageSize, results.total),
-    onPageChange: changePage,
+    changePage,
   };
 }

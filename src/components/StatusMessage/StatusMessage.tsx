@@ -13,17 +13,22 @@ export interface StatusMessageProps {
   onAction?: () => void;
 }
 
-export const StatusMessage: FC<StatusMessageProps> = (props) => {
-  const {
+export const StatusMessage: FC<StatusMessageProps> = ({
+  symbol,
+  title,
+  description,
+  tone = 'neutral',
+  actionLabel,
+  actionVariant = 'primary',
+  onAction,
+}) => {
+  const { hasSymbol, hasDescription, hasAction } = useStatusMessage({
     symbol,
     title,
     description,
-    tone = 'neutral',
     actionLabel,
-    actionVariant = 'primary',
     onAction,
-  } = props;
-  const { hasSymbol, hasDescription, hasAction } = useStatusMessage(props);
+  });
 
   return (
     <div className={styles.message} data-tone={tone}>

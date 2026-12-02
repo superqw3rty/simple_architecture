@@ -1,14 +1,13 @@
 import type { FC } from 'react';
-import type { Show } from '@/types/show';
+import type { ShowListItem } from '@/types/show';
 import styles from './ShowList.module.scss';
 import { ShowCard } from './ShowCard';
 
 interface ShowListProps {
-  shows: Show[];
+  shows: ShowListItem[];
 }
 
 export const ShowList: FC<ShowListProps> = ({ shows }) => (
-  // role="list": Safari drops list semantics from a <ul> with list-style: none.
   <ul className={styles.showList} role="list">
     {shows.map((show) => (
       <li key={show.id} className={styles.item}>

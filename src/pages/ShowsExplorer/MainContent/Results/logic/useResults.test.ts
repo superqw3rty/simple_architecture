@@ -1,9 +1,9 @@
-import { act, renderHook, type RenderHookResult } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, cleanup } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ShowListItem, ShowsPage } from '@/types/show';
 import { formatPageRange } from './utils/formatPageRange';
 import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
-import type { ResultsProps } from '../Results';
+import { renderHookWithRouter } from '@/router/testing';
 import { useResults } from './useResults';
 
 const show = (id: number): ShowListItem => ({
@@ -33,23 +33,17 @@ const RESULTS: ShowsPage = {
   totalAll: 7,
 };
 
-type Rendered = RenderHookResult<ReturnType<typeof useResults>, ResultsProps>;
+type Rendered = Awaited<ReturnType<typeof renderHookWithRouter<ReturnType<typeof useResults>>>>;
 
-const renderResults = (overrides: Partial<ResultsProps> = {}): Rendered =>
-  renderHook((props) => useResults(props), {
-    initialProps: {
-      term: 'murder',
-      results: RESULTS,
-      genre: 'Drama',
-      onGenreChange: vi.fn(),
-      onPageChange: vi.fn(),
-      ...overrides,
-    },
-  });
+// Term and genre come from the URL, the page — from the parent.
+const renderResults = (results: ShowsPage = RESULTS): Promise<Rendered> =>
+  renderHookWithRouter(() => useResults({ results }), { url: '/?q=murder&genre=Drama&page=2' });
+
+afterEach(cleanup);
 
 describe('useResults', () => {
-  it('words the page the server sent', () => {
-    const { result } = renderResults();
+  it('words the page the server sent', async () => {
+    const { result } = await renderResults();
 
     expect(result.current).toMatchObject({
       title: '5 shows for “murder”',
@@ -60,9 +54,8 @@ describe('useResults', () => {
     expect(result.current.shows.map((item) => item.id)).toEqual([6, 7]);
   });
 
-  it('builds chips from the server genres, "All" counts the whole search', () => {
-    const onGenreChange = vi.fn();
-    const { result } = renderResults({ onGenreChange });
+  it('builds chips from the server genres, "All" counts the whole search', async () => {
+    const { result, router } = await renderResults();
 
     expect(result.current.hasGenres).toBe(true);
     expect(
@@ -73,37 +66,29 @@ describe('useResults', () => {
       ['Comedy', 2, false],
     ]);
 
-    act(() => result.current.chips.find((chip) => chip.label === 'Comedy')?.onClick?.());
-    expect(onGenreChange).toHaveBeenCalledWith('Comedy');
+    await act(async () =>
+      result.current.chips.find((chip) => chip.label === 'Comedy')?.onClick?.(),
+    );
+    expect(router.state.location.search).toEqual({ q: 'murder', genre: 'Comedy' });
   });
 
-  it('has no chips when the search has no genres', () => {
-    const { result } = renderResults({ results: { ...RESULTS, genres: [] } });
+  it('has no chips when the search has no genres', async () => {
+    const { result } = await renderResults({ ...RESULTS, genres: [] });
 
     expect(result.current).toMatchObject({ hasGenres: false, chips: [] });
   });
 
-  it('asks for the page, moves focus to the heading and keeps the handler stable', () => {
-    const props: ResultsProps = {
-      term: 'murder',
-      results: RESULTS,
-      genre: 'Drama',
-      onGenreChange: vi.fn(),
-      onPageChange: vi.fn(),
-    };
-    const { result, rerender } = renderResults(props);
+  it('asks for the page, moves focus to the heading and keeps the handler stable', async () => {
+    const { result, router } = await renderResults();
     const focus = vi.fn();
     result.current.headingRef.current = { focus } as unknown as HTMLHeadingElement;
-    const handler = result.current.onPageChange;
+    const handler = result.current.changePage;
 
-    act(() => handler(1));
-    rerender({ ...props, results: { ...RESULTS, page: 1 } });
+    await act(async () => handler(1));
 
-    const { onPageChange } = props;
-
-    expect(onPageChange).toHaveBeenCalledWith(1);
+    expect(router.state.location.search).toEqual({ q: 'murder', genre: 'Drama' });
     expect(focus).toHaveBeenCalledOnce();
-    expect(result.current.onPageChange).toBe(handler);
+    expect(result.current.changePage).toBe(handler);
   });
 });
 
