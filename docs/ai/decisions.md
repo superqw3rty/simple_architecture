@@ -81,7 +81,7 @@
 | 57 | TanStack Router, hash, поиск в URL | уточнено D-72 | routing |
 | 58 | Backend: Hono, `server/`, `shared/` | уточнено D-63 | backend |
 | 59 | Избранное по `X-Client-Id` | уточнено D-69 | backend, api-layer |
-| 60 | Хостинг: Pages + Oracle Cloud | действует | hw2-plan |
+| 60 | Хостинг: Pages + Oracle Cloud | действует | deploy/README |
 | 61 | Toast — свой стор, без Zustand | действует | structure, dependencies |
 | 62 | Новое в UI — сначала макет | действует | figma |
 | 63 | Алиасы `#server/*`, `#shared` | действует | backend |
@@ -699,6 +699,6 @@
 
 ## Открытые вопросы
 
-- Figma отстаёт от кода (D-35, D-43) — список в `docs/design/figma.md`.
+Нет.
 
-Закрыты: «граница рендер-условия» — один готовый флаг (`architecture.md`); «презентер для компонента-проброса» — не нужен (D-5).
+Закрыты: «Figma отстаёт от кода» — сверено 2026-12-01 (`docs/design/figma.md`); «граница рендер-условия» — один готовый флаг (`architecture.md`); «презентер для компонента-проброса» — не нужен (D-5).

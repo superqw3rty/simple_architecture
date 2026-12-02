@@ -9,7 +9,6 @@
 - Экраны: Start / Results / Error / Empty на 1440, `Laptop / Results` на 1200 (три `Compact`), Tablet (768: Start / Results / Error / Empty), Start / Loading / Results / Error / Empty на 375 (D-27). В шапке всех экранов — `FavoritesLink`; на 375 только звезда и счётчик, без подписи.
 - ДЗ-2 (D-62), доска `Components / Favorites`: `Icon / Star` (Outline / Filled), `Icon / ChevronLeft`, `FavoriteToggle` (Off / On × Default / Hover / Focus + Pending, 44×44, на постере `ShowCard` справа внизу с отступом 8), `FavoritesLink` (Default / Hover / Focus / Active), `BackLink`, `Toast` (Added / Removed / Error, ширина 360).
 - ДЗ-2, секция `HW2 · Favorites`: Favorites / Empty / Loading / Error на 1440, 1200, 768, 375 и `Results / Toast` на 1440 и 375. Согласовано пользователем 2026-11-25 — вёрстка ДЗ-2 идёт по этим макетам.
-- Новая переменная `layout/toast-max-width` = 360 → `var(--toast-max-width)`: в `tokens.scss` её ещё нет, добавить при вёрстке toast.
 
 ## Переменные ↔ токены
 
@@ -31,11 +30,6 @@
 - Цвета, не проходящие WCAG AA, правятся в коде, затем в Figma (D-43).
 - **Новый функционал — сначала макет** (D-62): звезда избранного, toast-уведомления, верхняя панель, страница Favorites рисуются в Figma, пользователь согласует макет, потом вёрстка идёт по нему. После вёрстки — сверка, расхождения решаются по правилам выше.
 
-## Долг синхронизации
+## Figma MCP
 
-Закрыт 2026-11-25 в новом файле. У Figma MCP на Pro лимит 200 вызовов в день и 10 в минуту — всё равно собирать правки в несколько крупных скриптов.
-
-- [x] Шрифты и высоты строк по шкале `--text-N` / `--leading-N` (D-35).
-- [x] `radius/sm` 10 → 8, `radius/md` 14 → 12; высоты контролов 36 / 44 / 52 (D-35).
-- [x] Постер Compact 128×180, точка логотипа 12, иконки 24 и 12×12 — как в коде (D-35, D-46).
-- [x] `--color-text-subtle: #948878`, `--color-border-input: #75634f` (D-43); у всех цветовых переменных теперь есть code syntax `var(--color-*)`.
+Лимит на Pro — 200 вызовов в день и 10 в минуту: правки собирай в несколько крупных скриптов. Расхождений макета с кодом сейчас нет (сверено 2026-12-01).

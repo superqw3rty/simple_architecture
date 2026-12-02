@@ -6,7 +6,7 @@
 
 1. **Функция эндпоинта** в `src/api/<resource>/<name>/` принимает `signal` и возвращает доменную модель (`api-layer.md`).
 2. **Фабрика запросов** `src/api/<resource>/<entity>Queries/` — единственное место, где собираются `queryKey`, `queryFn` (с пробросом `signal`), `enabled` и `staleTime` через `queryOptions()`.
-3. **Фичевый хук** в `logic/hooks/` компонента вызывает `useQuery(showQueries.page(params))`. Презентер переводит результат в флаги для view; view про запросы не знает.
+3. **Фичевый хук** в `logic/hooks/` компонента вызывает `useQuery(showQueries.page(params))`. Презентер переводит результат в `state` экрана; view про запросы не знает.
 
 ```ts
 // src/pages/ShowsExplorer/Header/SearchInput/logic/useSearchInput.ts — debounce до ключа (D-36): текст поля после
@@ -16,12 +16,13 @@ const debounced = useDebouncedValue(trimmed, trimmed ? SEARCH_DEBOUNCE_MS : 0);
 
 // src/pages/ShowsExplorer/MainContent/logic/hooks/useShowsSearch.ts — параметры запроса = URL
 export function useShowsSearch(): UseShowsSearchResult {
-  const { q = '', genre, page = 1 } = useSearch({ from: '/' });
-  const search = useQuery(showQueries.page({ term: q, genre: genre ?? null, page }));
-
+  const url = useSearchUrl();
+  const { term, genre, page } = url;
+  const search = useQuery(showQueries.page({ term, genre, page }));
   const results = search.data ?? null;
 
   return {
+    ...url,
     state: getSearchState({ term, status: search.status, count: results?.totalAll ?? 0 }),
     results, // …
   };
@@ -59,7 +60,7 @@ export function useShowsSearch(): UseShowsSearchResult {
 
 **Поведение библиотеки, на которое опирается код, подтверждается тестом.** Утверждение из памяти о том, как ведёт себя TanStack Query, в комментарий не пишется. Сначала — тест или ссылка на документацию.
 
-Презентер переводит это в один `state` экрана (`ListState` из `@/types/listState`, D-79, D-81) и `onRetry`. View сравнивает `state` с литералом, но не видит `status` и флаги запроса.
+Презентер переводит это в один `state` экрана (`ListState` из `@/types/listState`, D-79, D-81) и `onRetry`. View сравнивает `state` с константой (`LIST_STATE.list`, D-84), но не видит `status` и флаги запроса.
 
 ## Клиент
 
@@ -80,7 +81,7 @@ export function useShowsSearch(): UseShowsSearchResult {
 | прочитать текущее значение (снимок, без подписки) | `getQueryData(key)` |
 | получить данные через кеш внутри сценария | `fetchQuery(options)` / `ensureQueryData(options)` |
 
-Презентер вызывает таску, держит `isPending` и ошибку в своём `useState` и показывает результат (toast, переход). Компоненты по-прежнему читают данные через `useQuery`: `getQueryData` в таске — разовый снимок, на изменения он не подписывает.
+Как презентер вызывает таску и что она возвращает — `tasks.md`. Компоненты по-прежнему читают данные через `useQuery`: `getQueryData` в таске — разовый снимок, на изменения он не подписывает.
 
 **Почему не `useMutation`:** это React-обёртка над действием того же рода, что thunk в лекции. Логика оказывается привязана к хуку и компоненту, её нельзя вызвать из другой таски или теста без React.
 
@@ -98,9 +99,4 @@ export function useShowsSearch(): UseShowsSearchResult {
 - Не собирать `queryKey` и `queryFn` вне фабрики в `src/api`.
 - Не копировать `data` в `useState` и не синхронизировать через `useEffect` — производные данные считаются при рендере.
 - Не вызывать `fetch` и функции эндпоинтов из `useEffect`.
-- Не глотать ошибки: `catch` без показа пользователю запрещён.
-
-## Когда что подключать
-
-- `placeholderData: keepPreviousData` — для серверной пагинации и смены жанра без мигания скелетоном (запрос выдачи).
-- `@tanstack/react-query-devtools` — по запросу, через `dependencies.md`.
+- Не глотать ошибки: `catch` без показа пользователю запрещён. Таска переводит ошибку в `error` результата, презентер её показывает (D-86).

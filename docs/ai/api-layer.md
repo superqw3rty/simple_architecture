@@ -19,7 +19,7 @@ src/api/
     fetchShowsPage/         # fetchShowsPage.ts, fetchShowsPage.test.ts, index.ts
     showQueries/            # фабрика запросов ресурса
     index.ts                # наружу: фабрика ресурса и пишущие эндпоинты (D-74)
-  favorites/                # шаг 9: addFavorite/, removeFavorite/, fetchFavorites/, favoriteQueries/, index.ts
+  favorites/                # addFavorite/, removeFavorite/, fetchFavorites/, favoriteQueries/, isFavoritesLimitError/, index.ts
 shared/                     # контракт API: типы ответов, общие с сервером (#shared)
 ```
 
