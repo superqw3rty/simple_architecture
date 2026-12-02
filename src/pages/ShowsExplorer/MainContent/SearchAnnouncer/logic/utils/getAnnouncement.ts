@@ -1,30 +1,26 @@
 import { ERROR_DESCRIPTION, ERROR_TITLE } from '@/pages/ShowsExplorer/MainContent/constants';
 import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
 import { formatEmptyTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatEmptyTitle';
+import type { SearchState } from '@/pages/ShowsExplorer/MainContent/types';
+import { SEARCH_STATE } from '@/pages/ShowsExplorer/MainContent/constants';
 
-interface SearchState {
+interface AnnouncedSearch {
   term: string;
+  state: SearchState;
   count: number;
-  isLoading: boolean;
-  isError: boolean;
-  isSuccess: boolean;
 }
 
-export function getAnnouncement({
-  term,
-  count,
-  isLoading,
-  isError,
-  isSuccess,
-}: SearchState): string {
-  if (isLoading) {
-    return `Searching for “${term}”…`;
+export function getAnnouncement({ term, state, count }: AnnouncedSearch): string {
+  switch (state) {
+    case SEARCH_STATE.idle:
+      return '';
+    case SEARCH_STATE.loading:
+      return `Searching for “${term}”…`;
+    case SEARCH_STATE.error:
+      return `${ERROR_TITLE}. ${ERROR_DESCRIPTION}`;
+    case SEARCH_STATE.empty:
+      return formatEmptyTitle(term);
+    case SEARCH_STATE.list:
+      return formatResultsTitle(count, term);
   }
-  if (isError) {
-    return `${ERROR_TITLE}. ${ERROR_DESCRIPTION}`;
-  }
-  if (!isSuccess) {
-    return '';
-  }
-  return count > 0 ? formatResultsTitle(count, term) : formatEmptyTitle(term);
 }

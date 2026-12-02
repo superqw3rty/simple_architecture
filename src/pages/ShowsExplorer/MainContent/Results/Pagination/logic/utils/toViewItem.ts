@@ -13,7 +13,7 @@ export function toViewItem(
   item: PageItem,
   index: number,
   page: number,
-  goTo: (page: number) => void,
+  onPageChange: (page: number) => void,
 ): PageViewItem {
   if (item === 'ellipsis') {
     return {
@@ -32,6 +32,6 @@ export function toViewItem(
     label: String(item),
     ariaLabel: `Page ${item}`,
     isCurrent: item === page,
-    onClick: () => goTo(item),
+    onClick: () => onPageChange(item),
   };
 }

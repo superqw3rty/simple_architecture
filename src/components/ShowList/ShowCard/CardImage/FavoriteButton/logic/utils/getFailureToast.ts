@@ -1,11 +1,6 @@
 import { ApiError } from '@/api';
-import type { ToastKind } from '@/stores/toasts';
 import { FAILURE_TEXT, LIMIT_TEXT } from '../../constants';
-
-interface ToastContent {
-  kind: ToastKind;
-  text: string;
-}
+import type { ToastContent } from '../../types';
 
 const LIMIT_STATUS = 409;
 

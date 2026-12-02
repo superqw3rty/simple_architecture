@@ -7,9 +7,9 @@ interface UseFavoritesLinkResult {
   count: number;
 }
 
-// The same query as the favorites page, so the bar and the page share one request and one cache.
+// The same cache entry as the favorites page, so the bar and the page share one request.
 export function useFavoritesLink(): UseFavoritesLinkResult {
-  const { data } = useQuery({ ...favoriteQueries.list(), select: (list) => list.count });
+  const { data } = useQuery(favoriteQueries.count());
 
   return { hasCount: data !== undefined && data > 0, count: data ?? 0 };
 }

@@ -23,4 +23,9 @@ describe('favoriteQueries', () => {
     expect(data).toEqual(LIST);
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/favorites');
   });
+
+  it('counts from the same cache entry as the list', () => {
+    expect(favoriteQueries.count().queryKey).toEqual(favoriteQueries.list().queryKey);
+    expect(favoriteQueries.count().select?.({ items: [], count: 4 })).toBe(4);
+  });
 });

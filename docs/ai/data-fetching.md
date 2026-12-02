@@ -19,7 +19,12 @@ export function useShowsSearch(): UseShowsSearchResult {
   const { q = '', genre, page = 1 } = useSearch({ from: '/' });
   const search = useQuery(showQueries.page({ term: q, genre: genre ?? null, page }));
 
-  return { results: search.data ?? null, isLoading: search.isLoading /* … */ };
+  const results = search.data ?? null;
+
+  return {
+    state: getSearchState({ term, status: search.status, count: results?.totalAll ?? 0 }),
+    results, // …
+  };
 }
 ```
 
@@ -27,6 +32,10 @@ export function useShowsSearch(): UseShowsSearchResult {
 ❌ `useQuery({ queryKey: ['shows', term], queryFn: () => fetchShowsPage({ term, genre, page }) })` — ключ собран руками, `signal` потерян, отмена не работает.
 
 **Почему фабрика:** ключ и функция запроса всегда меняются вместе. Если их собирает каждая фича, рано или поздно ключ разойдётся с параметрами (чужие данные из кэша) или забудется `signal`.
+
+**`select` — тоже в фабрике** (D-83). Нужна часть ответа (число избранных) — фабрика отдаёт отдельный метод с тем же ключом и `select`: `favoriteQueries.count()`. Запрос и кеш общие со `list()`, а компонент перерисовывается только при смене выбранного значения.
+- ✅ `useQuery(favoriteQueries.count())`
+- ❌ `useQuery({ ...favoriteQueries.list(), select: (list) => list.count })` — опции собраны вне фабрики, правило «только фабрика» перестаёт быть проверяемым.
 
 ## Ключи
 
@@ -44,13 +53,13 @@ export function useShowsSearch(): UseShowsSearchResult {
 | данные / «ничего не найдено» | `isSuccess`, `data.length` |
 | фоновое обновление | `isFetching && isSuccess` — старые данные остаются на экране |
 
-`isPending` ≠ «идёт загрузка»: выключенный запрос тоже `pending`. Для скелетонов — только `isLoading`.
+`isPending` ≠ «идёт загрузка»: выключенный запрос тоже `pending`. Для скелетонов — `isLoading`, либо `status === 'pending'` после того, как выключенный запрос уже отсечён своим состоянием: `getSearchState` сначала возвращает `'idle'` для пустого `term` (запрос выключен), и только потом `pending` → `'loading'`.
 
 **Повтор после ошибки, когда данных нет:** `refetch()` возвращает запрос в `pending`. Пока он идёт, `isLoading === true`, а `isError === false`, поэтому на экране скелетон, а не ошибка. Флаг вида «ошибка + идёт повтор» (`isError && isFetching`) в этом случае никогда не станет `true`. Если повтор должен показываться иначе, это отдельное решение, и оно проверяется тестом (`useShowsSearch.test.ts`).
 
 **Поведение библиотеки, на которое опирается код, подтверждается тестом.** Утверждение из памяти о том, как ведёт себя TanStack Query, в комментарий не пишется. Сначала — тест или ссылка на документацию.
 
-Презентер переводит это в `isLoading`, `isEmpty`, `hasError`, `onRetry` — view не сравнивает строки статусов.
+Презентер переводит это в один `state` экрана (`ListState` из `@/types/listState`, D-79, D-81) и `onRetry`. View сравнивает `state` с литералом, но не видит `status` и флаги запроса.
 
 ## Клиент
 

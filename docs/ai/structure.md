@@ -17,7 +17,8 @@ src/
     tasks/                 # общие таски (нужны в нескольких ветках) → tasks.md
     utils/                 # общие чистые функции
   stores/                  # клиентские сторы (Entity), папка на стор: toasts/ (D-78)
-  types/                   # общие типы: доменные (show.ts)
+  constants/               # общие константы `as const`: состояния экрана (listState.ts), D-84
+  types/                   # общие типы: доменные (show.ts), состояния экрана (listState.ts)
   components/              # переиспользуемые компоненты всего приложения
     ui/                    # «глупые» кирпичики: Button, Chip, TextInput…
   pages/                   # страницы, по папке на маршрут: ShowsExplorer, Favorites (D-76)
@@ -112,6 +113,7 @@ ShowList/
 | Запрос к серверу, маппер, фабрика запросов (`queryKey`/`queryFn`) | `src/api/<resource>/<name>/`, инфраструктура — `src/api/core/` (`api-layer.md`, D-68) |
 | Тип, нужный одному компоненту или хуку | `types.ts` в его папке, не в `src/types` |
 | Константа одного компонента | в файле, где используется, или `constants.ts` в его папке |
+| Константа нужна в разных ветках приложения (`LIST_STATE`) | `src/constants/<name>.ts`, тип из неё — `src/types/<name>.ts` через `import type` и `typeof` (D-84) |
 
 ### Общая логика — `src/logic/`
 
@@ -144,6 +146,7 @@ shared/
   show.ts              # контракт API: Show, ShowsPage, FavoritesList — общие для фронта и сервера (D-58)
 src/types/
   show.ts              # реэкспорт из shared + типы, нужные только фронту
+  listState.ts         # ListState = значения LIST_STATE из src/constants/listState.ts (D-81, D-84)
 ```
 
 Сырые ответы TVmaze (`TvMaze*`) живут только на сервере (`server/tvmaze/types.ts`), фронт с TVmaze не говорит.

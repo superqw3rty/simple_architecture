@@ -5,6 +5,7 @@ import { renderHookWithRouter } from '@/router/testing';
 import type { FavoritesList } from '#shared';
 import type { Show } from '@/types/show';
 import { useFavorites } from './useFavorites';
+import { LIST_STATE } from '@/constants/listState';
 
 afterEach(cleanup);
 
@@ -44,8 +45,8 @@ describe('useFavorites', () => {
 
     const { result } = await renderHookWithRouter(useFavorites);
 
-    expect(result.current.state).toBe('loading');
-    await waitFor(() => expect(result.current.state).toBe('list'));
+    expect(result.current.state).toBe(LIST_STATE.loading);
+    await waitFor(() => expect(result.current.state).toBe(LIST_STATE.list));
   });
 
   it('lists the favorites marked as favorites, with their count', async () => {
@@ -53,9 +54,9 @@ describe('useFavorites', () => {
 
     const { result } = await renderHookWithRouter(useFavorites);
 
-    await waitFor(() => expect(result.current.state).toBe('list'));
+    await waitFor(() => expect(result.current.state).toBe(LIST_STATE.list));
     expect(result.current.shows.map((item) => item.isFavorite)).toEqual([true, true]);
-    expect(result.current.countLabel).toBe('2 saved shows');
+    expect(result.current).toMatchObject({ statusText: '2 saved shows', isStatusHidden: false });
   });
 
   it('shows the empty state for a list without shows', async () => {
@@ -63,19 +64,20 @@ describe('useFavorites', () => {
 
     const { result } = await renderHookWithRouter(useFavorites);
 
-    await waitFor(() => expect(result.current.state).toBe('empty'));
-    expect(result.current.shows).toEqual([]);
+    await waitFor(() => expect(result.current.state).toBe(LIST_STATE.empty));
+    expect(result.current).toMatchObject({ shows: [], statusText: 'No favorites yet' });
+    expect(result.current.isStatusHidden).toBe(true);
   });
 
   it('shows the error state, and retry loads the list', async () => {
     stubFetch(failure, list([show]));
 
     const { result } = await renderHookWithRouter(useFavorites, { queryClient: noRetry() });
-    await waitFor(() => expect(result.current.state).toBe('error'));
+    await waitFor(() => expect(result.current.state).toBe(LIST_STATE.error));
 
     act(() => result.current.onRetry());
 
-    await waitFor(() => expect(result.current.state).toBe('list'));
+    await waitFor(() => expect(result.current.state).toBe(LIST_STATE.list));
     expect(result.current.shows).toHaveLength(1);
   });
 });

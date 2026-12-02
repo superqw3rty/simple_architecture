@@ -2,18 +2,20 @@ import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { favoriteQueries } from '@/api';
 import { usePageHeading } from '@/logic/hooks/usePageHeading';
+import type { ListState } from '@/types/listState';
 import type { ShowListItem } from '@/types/show';
-import type { FavoritesState } from '../types';
 import { useFocusAfterRemoval } from './hooks/useFocusAfterRemoval';
-import { formatFavoritesCount } from './utils/formatFavoritesCount';
+import { getStatusText } from './utils/getStatusText';
 import { toListItems } from './utils/toListItems';
+import { LIST_STATE } from '@/constants/listState';
 
 interface UseFavoritesResult {
   mainRef: RefObject<HTMLElement | null>;
   headingRef: RefObject<HTMLHeadingElement | null>;
-  state: FavoritesState;
+  state: ListState;
   shows: ShowListItem[];
-  countLabel: string;
+  statusText: string;
+  isStatusHidden: boolean;
   onRetry: () => void;
 }
 
@@ -31,14 +33,14 @@ export function useFavorites(): UseFavoritesResult {
     void refetch();
   }, [refetch]);
 
-  let state: FavoritesState = 'list';
+  let state: ListState = LIST_STATE.list;
 
   if (isLoading) {
-    state = 'loading';
+    state = LIST_STATE.loading;
   } else if (isError && data === undefined) {
-    state = 'error';
+    state = LIST_STATE.error;
   } else if (data !== undefined && shows.length === 0) {
-    state = 'empty';
+    state = LIST_STATE.empty;
   }
 
   return {
@@ -46,7 +48,8 @@ export function useFavorites(): UseFavoritesResult {
     headingRef,
     state,
     shows,
-    countLabel: formatFavoritesCount(shows.length),
+    statusText: getStatusText(state, shows.length),
+    isStatusHidden: state !== LIST_STATE.list,
     onRetry,
   };
 }

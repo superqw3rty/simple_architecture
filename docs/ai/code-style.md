@@ -42,7 +42,11 @@ if (value !== undefined) {
 
 - Компоненты и их папки — `PascalCase`; хуки — `useCamelCase`; функции и переменные — `camelCase`; константы модуля — `UPPER_SNAKE_CASE`.
 - Файл называется так же, как его главный экспорт: `formatPageRange.ts` → `formatPageRange`.
-- Булевы — `is*`, `has*`, `can*`, `should*`. Обработчики — `on*` и в пропсах, и в презентере: презентер отдаёт view обработчик под тем же именем, без переименования `handleX → onX` (D-51).
+- Булевы — `is*`, `has*`, `can*`, `should*`.
+- **Обработчик пользовательского ввода называется `on*` везде, где он проходит:** пропсы, результат презентера, результат хука (`useSearchUrl` → `onGenreChange`, `onPageChange`), параметр утилиты (`toViewItem(item, index, page, onPageChange)`). Презентер отдаёт view обработчик под тем же именем, без `handleX → onX`. Обёртку над обработчиком из хука называй `on*`, а исходный переименуй в глагол при деструктуризации: `const { onPageChange: navigateToPage } = useSearchUrl()` (D-51, D-82).
+  **Почему:** по имени сразу видно, что функцию вызывает действие пользователя, и оно не меняется на пути от хука до кнопки.
+  - ✅ `src/pages/ShowsExplorer/MainContent/logic/hooks/useSearchUrl.ts`: `onGenreChange`, `onPageChange`
+  - ❌ `selectGenre`, `changePage`, `goTo` в результате хука или параметре утилиты
 - Пропсы компонента — интерфейс `ComponentNameProps` в файле view (или в `types.ts`, если нужен ещё кому-то).
 - Без сокращений: `button`, `event`, `index`, а не `btn`, `e`, `i` (исключение — общепринятые `id`, `url`, `dto`).
 

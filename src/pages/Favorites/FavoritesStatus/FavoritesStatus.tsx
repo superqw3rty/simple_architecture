@@ -6,12 +6,12 @@ import {
   ERROR_DESCRIPTION,
   ERROR_TITLE,
 } from '@/pages/Favorites/constants';
-import type { FavoritesState } from '@/pages/Favorites/types';
+import type { ListState } from '@/types/listState';
 import styles from './FavoritesStatus.module.scss';
 import { useFavoritesStatus } from './logic/useFavoritesStatus';
 
 export interface FavoritesStatusProps {
-  state: FavoritesState;
+  state: ListState;
   onRetry: () => void;
 }
 

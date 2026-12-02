@@ -6,8 +6,7 @@ interface UseSearchAnnouncerResult {
 }
 
 export function useSearchAnnouncer(): UseSearchAnnouncerResult {
-  const { term, results, isLoading, isError, isSuccess } = useShowsSearch();
-  const count = results?.totalAll ?? 0;
+  const { term, state, results } = useShowsSearch();
 
-  return { announcement: getAnnouncement({ term, count, isLoading, isError, isSuccess }) };
+  return { announcement: getAnnouncement({ term, state, count: results?.totalAll ?? 0 }) };
 }

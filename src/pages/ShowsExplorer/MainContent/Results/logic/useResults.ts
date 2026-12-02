@@ -12,26 +12,26 @@ interface UseResultsResult {
   headingRef: RefObject<HTMLHeadingElement | null>;
   hasGenres: boolean;
   chips: ChipProps[];
-  shows: ShowListItem[];
+  visibleShows: ShowListItem[];
   page: number;
   totalPages: number;
   pageCaption: string;
-  changePage: (page: number) => void;
+  onPageChange: (page: number) => void;
 }
 
 // The page comes from the parent, the term, the genre and the way to change them — from the URL.
 export function useResults({ results }: ResultsProps): UseResultsResult {
-  const { term, genre, selectGenre, changePage: goToPage } = useSearchUrl();
+  const { term, genre, onGenreChange, onPageChange: navigateToPage } = useSearchUrl();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const chips = getGenreChips(results.genres, results.totalAll, genre, selectGenre);
+  const chips = getGenreChips(results.genres, results.totalAll, genre, onGenreChange);
 
   // Focus to the heading first: a ‹ › button that turns disabled would drop it to <body>.
-  const changePage = useCallback(
+  const onPageChange = useCallback(
     (next: number): void => {
-      goToPage(next);
+      navigateToPage(next);
       headingRef.current?.focus();
     },
-    [goToPage],
+    [navigateToPage],
   );
 
   return {
@@ -39,11 +39,10 @@ export function useResults({ results }: ResultsProps): UseResultsResult {
     headingRef,
     hasGenres: chips.length > 0,
     chips,
-    shows: results.items,
-    // The server clamps the page, so the response, not the request, says which one this is.
+    visibleShows: results.items,
     page: results.page,
     totalPages: results.totalPages,
     pageCaption: formatPageRange(results.page, results.pageSize, results.total),
-    changePage,
+    onPageChange,
   };
 }
