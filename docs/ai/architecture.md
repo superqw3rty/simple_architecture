@@ -20,7 +20,7 @@ View отвечает только за то, **что увидит пользо
 - JSX;
 - один вызов своего презентера: `const { ... } = useComponentName(props)`;
 - деструктуризация пропсов;
-- тривиальный рендер-синтаксис: `condition && <X />`, тернарник, `items.map(...)` по уже готовому списку;
+- тривиальный рендер-синтаксис: `condition && <X />`, тернарник между JSX-элементами или для включения атрибута (`aria-current={isCurrent ? 'page' : undefined}`), `items.map(...)` по уже готовому списку. Выбор между двумя значениями пропса — логика, презентер отдаёт готовое: `variant={iconVariant}`, а не `variant={isPressed ? 'filled' : 'outline'}` (D-87);
 - сборка `className` из классов (шаблонная строка, тернарник по готовому флагу) — D-29;
 - `ref={…}` из презентера и `key` по значению для сброса состояния дочернего компонента: `<Results key={term} />` (D-50);
 - `memo`, `forwardRef`, `Fragment`, `Suspense`, импорт типов из `react`;
@@ -107,14 +107,7 @@ export function useResults({ results }: ResultsProps): UseResultsResult {
 
 ## Куда течёт зависимость
 
-```
-View (.tsx) ──▶ Presenter (logic/useX.ts) ──▶ хуки, utils ──▶ useQuery(фабрика из @/api)
-                       │
-                       └──▶ Tasks ──▶ @/api (функции эндпоинтов) ──▶ http.ts ──▶ сеть
-                              └────▶ Entity (queryClient, src/stores)
-```
-
-Стрелки только в одну сторону. View не знает про API и кэш; таски не знают про React и роутер; API не знает ни про React, ни про таски.
+Схема, модули, контракты View ↔ Presenter ↔ Task и правила стора — `boundaries.md` (D-85).
 
 ## `React.memo` и оптимизации
 
