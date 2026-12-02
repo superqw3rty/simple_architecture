@@ -50,14 +50,6 @@ API: `GET https://api.tvmaze.com/search/shows?q=<query>` → `[{ score, show: { 
 - HTML из `summary` вырезается, `dangerouslySetInnerHTML` не используем.
 - Переход Start → Results: фокус в поле и ввод ничего не двигают. Раскладка меняется один раз — когда запрос ушёл (после debounce): hero и подсказки убираются, поле поиска переезжает в шапку, не теряя фокус и каретку. Анимации нет (D-36). Очистка поля сразу возвращает hero.
 
-## Макет
-
-Figma: https://www.figma.com/design/o9svDdIlDyX4q4rzkUwHMn — токены (коллекция `Tokens`), компоненты `Chip`, `Button`, `PageButton`, `SearchField`, `ShowCard`, `ShowCardSkeleton`, экраны Start / Results / Error / Empty (1440) и Start / Loading / Results / Error / Empty (375).
-
 ## Статус
 
-- [x] Этап 1 — костяк: инструменты, правила, API-клиент, утилиты, деплой.
-- [x] TanStack Query: `QueryProvider`, `createQueryClient`, фабрика `showQueries` (D-22).
-- [x] Макет в Figma согласован, общие компоненты сверстаны (`components/ui`, `Pagination`, `StatusMessage`; временная витрина `src/App` удалена в этапе 2).
-- [x] API TVmaze: `searchShows` и маппер в `src/api/tvmaze`.
-- [x] Этап 2 — фича `ShowsExplorer` (гайд: [hw1-stage2.md](hw1-stage2.md); отступления — D-36, D-37).
+Сдано. Макет — `docs/design/figma.md`. С ДЗ-2 поиск, жанры и пагинация считаются на сервере (D-58).

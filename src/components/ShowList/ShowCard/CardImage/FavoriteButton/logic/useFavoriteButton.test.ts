@@ -1,7 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '@/api';
-import { toggleFavorite } from '@/logic/tasks/toggleFavorite';
+import { TOGGLE_FAVORITE_ERROR, toggleFavorite } from '@/logic/tasks/toggleFavorite';
 import { getSnapshot } from '@/stores/toasts';
 import { resetToasts } from '@/stores/toasts/toasts';
 import type { ShowListItem } from '@/types/show';
@@ -27,9 +26,9 @@ function holdTask(): { finish: () => void; fail: () => void } {
   let finish = (): void => {};
   let fail = (): void => {};
   vi.mocked(toggleFavorite).mockReturnValue(
-    new Promise((resolve, reject) => {
-      finish = (): void => resolve({ isFavorite: true, count: 1 });
-      fail = (): void => reject(new Error('boom'));
+    new Promise((resolve) => {
+      finish = (): void => resolve({ isFavorite: true, error: null });
+      fail = (): void => resolve({ isFavorite: false, error: TOGGLE_FAVORITE_ERROR.failed });
     }),
   );
   return { finish: () => finish(), fail: () => fail() };
@@ -44,7 +43,17 @@ describe('useFavoriteButton', () => {
   it('names the button after the show and reports the star state', () => {
     const { result } = renderHook(() => useFavoriteButton({ show: { ...show, isFavorite: true } }));
 
-    expect(result.current).toMatchObject({ label: 'Favorite Murder', isPressed: true });
+    expect(result.current).toMatchObject({
+      label: 'Favorite Murder',
+      isPressed: true,
+      iconVariant: 'filled',
+    });
+  });
+
+  it('shows an outlined star for a show that is not a favorite', () => {
+    const { result } = renderHook(() => useFavoriteButton({ show }));
+
+    expect(result.current).toMatchObject({ isPressed: false, iconVariant: 'outline' });
   });
 
   it('passes the id and the current state to the task', async () => {
@@ -82,7 +91,7 @@ describe('useFavoriteButton', () => {
   });
 
   it('confirms with a toast once the task is done', async () => {
-    vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: true, count: 1 });
+    vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: true, error: null });
     const { result } = renderHook(() => useFavoriteButton({ show }));
 
     act(() => result.current.onClick());
@@ -93,7 +102,7 @@ describe('useFavoriteButton', () => {
   });
 
   it('says a show was removed when the server says it is no longer a favorite', async () => {
-    vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: false, count: 0 });
+    vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: false, error: null });
     const { result } = renderHook(() => useFavoriteButton({ show: { ...show, isFavorite: true } }));
 
     act(() => result.current.onClick());
@@ -102,7 +111,10 @@ describe('useFavoriteButton', () => {
   });
 
   it('shows an error toast when the task fails', async () => {
-    vi.mocked(toggleFavorite).mockRejectedValue(new ApiError('down', 502));
+    vi.mocked(toggleFavorite).mockResolvedValue({
+      isFavorite: false,
+      error: TOGGLE_FAVORITE_ERROR.failed,
+    });
     const { result } = renderHook(() => useFavoriteButton({ show }));
 
     act(() => result.current.onClick());

@@ -23,16 +23,24 @@
 Стор вызывается **напрямую**, как в лекции `store.dispatch`/`getState`: это штатный API любого стора, React-обёртка над ним не нужна.
 
 ```ts
-// ✅ src/logic/tasks/toggleFavorite/toggleFavorite.ts
-export async function toggleFavorite(id: number, isFavorite: boolean): Promise<FavoriteStatus> {
-  const result = isFavorite ? await removeFavorite(id) : await addFavorite(id);
+// ✅ src/logic/tasks/toggleFavorite/toggleFavorite.ts (сокращено)
+export async function toggleFavorite(id: number, isFavorite: boolean): Promise<ToggleFavoriteResult> {
+  let status: FavoriteStatus;
+  try {
+    status = isFavorite ? await removeFavorite(id) : await addFavorite(id);
+  } catch (error) {
+    // ошибка — в результате, а не исключением; HTTP-статус остаётся в @/api (D-86)
+    return { isFavorite, error: isFavoritesLimitError(error) ? TOGGLE_FAVORITE_ERROR.limit : TOGGLE_FAVORITE_ERROR.failed };
+  }
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: showQueries.all() }),
     queryClient.invalidateQueries({ queryKey: favoriteQueries.all() }),
   ]);
-  return result;
+  return { isFavorite: status.isFavorite, error: null };
 }
 ```
+
+**Контракт с презентером** — тип результата в `types.ts` таски, формы, нужной презентеру; таска клиента не бросает, ошибка — поле `error` со значением из констант таски (`boundaries.md`, D-86).
 
 ```ts
 // ❌ React и UI внутри таски
@@ -56,9 +64,10 @@ const onClick = useCallback((): void => {
   }
   setIsPending(true);
   toggleFavorite(id, isFavorite)
-    .then((status) => getResultToast(status.isFavorite, name)) // тексты — в утилитах презентера
-    .catch(getFailureToast) // 409 — свой текст про лимит
-    .then(({ kind, text }) => showToast(kind, text))
+    .then((result) => {
+      const { kind, text } = getResultToast(result, name); // тексты — в утилитах презентера
+      showToast(kind, text);
+    })
     .finally(() => setIsPending(false));
 }, [id, name, isFavorite, isPending]);
 ```
@@ -77,10 +86,10 @@ const onClick = useCallback((): void => {
 
 ## Где лежит
 
-- Таска одного компонента — `Component/logic/tasks/`: файлом `doThing.ts` или папкой `doThing/` (если не влезает в 120 строк), тест рядом.
+- Таска одного компонента — `Component/logic/tasks/`: файлом `doThing.ts` или папкой `doThing/` (если не влезает в 120 строк или есть свои `constants.ts`/`types.ts` контракта), тест рядом.
 - Таска нужна нескольким компонентам — `src/logic/tasks/<taskName>/` (`index.ts` + файлы + тесты), по тому же правилу, что `src/components/` (D-55). Понадобилась второму потребителю — переносится вверх.
 - На сервере таски лежат в `server/tasks/` (`backend.md`).
 
 ## Тесты
 
-Каждая таска — юнит-тест `name.test.ts` рядом: `vi.mock('@/api')` для сети, для `queryClient` — проверка вызовов или настоящий клиент с `queryClient.clear()` в `beforeEach`. Проверяется сценарий: какие шаги выполнены и что вернулось, включая ошибку.
+Каждая таска — юнит-тест `name.test.ts` рядом: `vi.mock('@/api')` для сети, для `queryClient` — проверка вызовов или настоящий клиент с `queryClient.clear()` в `beforeEach`. Проверяется сценарий: какие шаги выполнены и что вернулось, включая каждое значение `error`.

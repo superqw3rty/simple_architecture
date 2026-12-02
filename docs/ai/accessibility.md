@@ -20,13 +20,13 @@
 
   ```ts
   // ❌ кнопка «›» на последней странице становится disabled, фокус теряется
-  onPageChange: setPage,
+  onPageChange: navigateToPage,
 
-  // ✅ useResults.ts
+  // ✅ src/pages/ShowsExplorer/MainContent/Results/logic/useResults.ts
   const onPageChange = useCallback((next: number): void => {
-    setPage(next);
+    navigateToPage(next);
     headingRef.current?.focus();
-  }, []);
+  }, [navigateToPage]);
   ```
 
 ## Объявления

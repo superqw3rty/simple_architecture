@@ -1,12 +1,21 @@
 import type { FavoriteStatus } from '#shared';
-import { addFavorite, favoriteQueries, queryClient, removeFavorite, showQueries } from '@/api';
+import {
+  addFavorite,
+  favoriteQueries,
+  isFavoritesLimitError,
+  queryClient,
+  removeFavorite,
+  showQueries,
+} from '@/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { TOGGLE_FAVORITE_ERROR } from './constants';
 import { toggleFavorite } from './toggleFavorite';
 
 vi.mock('@/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api')>()),
   addFavorite: vi.fn(),
   removeFavorite: vi.fn(),
+  isFavoritesLimitError: vi.fn(),
 }));
 
 const ADDED: FavoriteStatus = { isFavorite: true, count: 3 };
@@ -22,7 +31,7 @@ describe('toggleFavorite', () => {
   it('adds a show that is not a favorite yet', async () => {
     vi.mocked(addFavorite).mockResolvedValue(ADDED);
 
-    await expect(toggleFavorite(7, false)).resolves.toEqual(ADDED);
+    await expect(toggleFavorite(7, false)).resolves.toEqual({ isFavorite: true, error: null });
 
     expect(addFavorite).toHaveBeenCalledWith(7);
     expect(removeFavorite).not.toHaveBeenCalled();
@@ -31,7 +40,7 @@ describe('toggleFavorite', () => {
   it('removes a show that is a favorite', async () => {
     vi.mocked(removeFavorite).mockResolvedValue(REMOVED);
 
-    await expect(toggleFavorite(7, true)).resolves.toEqual(REMOVED);
+    await expect(toggleFavorite(7, true)).resolves.toEqual({ isFavorite: false, error: null });
 
     expect(removeFavorite).toHaveBeenCalledWith(7);
     expect(addFavorite).not.toHaveBeenCalled();
@@ -67,11 +76,26 @@ describe('toggleFavorite', () => {
     expect(isDone).toBe(true);
   });
 
-  it('passes the error on untouched and refreshes nothing', async () => {
-    const limit = new Error('limit reached');
-    vi.mocked(addFavorite).mockRejectedValue(limit);
+  it('reports a full list as the limit and refreshes nothing', async () => {
+    vi.mocked(addFavorite).mockRejectedValue(new Error('409'));
+    vi.mocked(isFavoritesLimitError).mockReturnValue(true);
 
-    await expect(toggleFavorite(7, false)).rejects.toBe(limit);
+    await expect(toggleFavorite(7, false)).resolves.toEqual({
+      isFavorite: false,
+      error: TOGGLE_FAVORITE_ERROR.limit,
+    });
+
+    expect(queryClient.invalidateQueries).not.toHaveBeenCalled();
+  });
+
+  it('reports any other failure as failed and keeps the star as it was', async () => {
+    vi.mocked(removeFavorite).mockRejectedValue(new Error('offline'));
+    vi.mocked(isFavoritesLimitError).mockReturnValue(false);
+
+    await expect(toggleFavorite(7, true)).resolves.toEqual({
+      isFavorite: true,
+      error: TOGGLE_FAVORITE_ERROR.failed,
+    });
 
     expect(queryClient.invalidateQueries).not.toHaveBeenCalled();
   });

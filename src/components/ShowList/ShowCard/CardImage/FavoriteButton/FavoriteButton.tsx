@@ -9,7 +9,7 @@ interface FavoriteButtonProps {
 }
 
 export const FavoriteButton: FC<FavoriteButtonProps> = ({ show }) => {
-  const { label, isPressed, isPending, onClick } = useFavoriteButton({ show });
+  const { label, isPressed, iconVariant, isPending, onClick } = useFavoriteButton({ show });
 
   return (
     <button
@@ -20,7 +20,7 @@ export const FavoriteButton: FC<FavoriteButtonProps> = ({ show }) => {
       aria-busy={isPending}
       onClick={onClick}
     >
-      <StarIcon size={24} variant={isPressed ? 'filled' : 'outline'} />
+      <StarIcon size={24} variant={iconVariant} />
     </button>
   );
 };

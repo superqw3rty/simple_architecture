@@ -63,9 +63,7 @@ if (value !== undefined) {
 // ✅ src/pages/ShowsExplorer/logic/useShowsExplorer.ts
 interface UseShowsExplorerResult {
   isCompact: boolean;
-  query: string;
-  term: string;
-  onQueryChange: (query: string) => void;
+  headingRef: RefObject<HTMLHeadingElement | null>;
   inputRef: RefObject<HTMLInputElement | null>;
 }
 
@@ -83,7 +81,7 @@ export function useShowsExplorer(): UseShowsExplorerResult { … }
 
 ## Комментарии
 
-- **JSDoc (`/** … */`) — только в api-слое и контракте** (`src/api`, `src/types/api`, `shared/`, `server/tvmaze/`) и там, где пользователь явно попросил. В компонентах, хуках, `utils/`, константах, пропсах и доменных типах его нет (D-39).
+- **JSDoc (`/** … */`) — только в api-слое и контракте** (`src/api`, `shared/`, `server/tvmaze/`) и там, где пользователь явно попросил. В компонентах, хуках, `utils/`, константах, пропсах и доменных типах его нет (D-39).
 - Вне api-слоя допустим только однострочный `//`, и только если он объясняет неочевидное **почему**: обходной путь, ограничение браузера или библиотеки, причину, которую не видно из кода. Исключение для общих SCSS-файлов — в `styles.md`.
 - Запрещено: пересказ имени или кода («Genre filter + paging»), примеры вывода («"2 shows for …"»), ссылки на Figma/hw1. Причина: в маленьких файлах такой комментарий дублирует код в 1–5 строках под ним, устаревает при правке и засоряет файл.
 

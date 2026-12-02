@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 
-interface StarIconProps {
+export interface StarIconProps {
   size?: number;
   variant?: 'filled' | 'outline';
 }

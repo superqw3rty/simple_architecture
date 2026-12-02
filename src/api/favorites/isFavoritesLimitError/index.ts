@@ -1,0 +1,1 @@
+export { isFavoritesLimitError } from './isFavoritesLimitError';

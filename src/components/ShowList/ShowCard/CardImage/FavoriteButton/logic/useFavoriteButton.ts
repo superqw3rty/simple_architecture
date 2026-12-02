@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
+import type { StarIconProps } from '@/components/ui/StarIcon';
 import { toggleFavorite } from '@/logic/tasks/toggleFavorite';
 import { showToast } from '@/stores/toasts';
 import type { ShowListItem } from '@/types/show';
 import { UNTITLED } from '../constants';
-import { getFailureToast } from './utils/getFailureToast';
 import { getResultToast } from './utils/getResultToast';
 
 interface UseFavoriteButtonProps {
@@ -14,6 +14,7 @@ interface UseFavoriteButtonResult {
   // The state is in aria-pressed, so the name stays the same: "Favorite Murder", pressed or not.
   label: string;
   isPressed: boolean;
+  iconVariant: NonNullable<StarIconProps['variant']>;
   isPending: boolean;
   onClick: () => void;
 }
@@ -28,12 +29,20 @@ export function useFavoriteButton({ show }: UseFavoriteButtonProps): UseFavorite
       return;
     }
     setIsPending(true);
+    // The task never rejects (D-86): a failure comes back in the result.
     toggleFavorite(id, isFavorite)
-      .then((status) => getResultToast(status.isFavorite, name))
-      .catch(getFailureToast)
-      .then(({ kind, text }) => showToast(kind, text))
+      .then((result) => {
+        const { kind, text } = getResultToast(result, name);
+        showToast(kind, text);
+      })
       .finally(() => setIsPending(false));
   }, [id, name, isFavorite, isPending]);
 
-  return { label: `Favorite ${name || UNTITLED}`, isPressed: isFavorite, isPending, onClick };
+  return {
+    label: `Favorite ${name || UNTITLED}`,
+    isPressed: isFavorite,
+    iconVariant: isFavorite ? 'filled' : 'outline',
+    isPending,
+    onClick,
+  };
 }

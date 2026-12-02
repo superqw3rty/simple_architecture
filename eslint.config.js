@@ -371,6 +371,14 @@ export default defineConfig([
           message:
             'Compute where a <Link> goes in the presenter and pass a ready value (docs/ai/routing.md, D-57).',
         },
+        // D-87: variant={isPressed ? 'filled' : 'outline'} picks a value: the presenter returns it ready.
+        // A ternary that only switches an attribute on (`? 'page' : undefined`) and className (D-29) stay allowed.
+        {
+          selector:
+            "JSXAttribute[name.name!='className'] > JSXExpressionContainer > ConditionalExpression[consequent.type='Literal'][alternate.type='Literal']",
+          message:
+            'Pick the value in the presenter and pass it ready: variant={iconVariant} (docs/ai/boundaries.md, D-87).',
+        },
       ],
     },
   },

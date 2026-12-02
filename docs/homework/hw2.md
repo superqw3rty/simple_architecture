@@ -1,6 +1,6 @@
 # Homework #2 — From Frontend to Fullstack
 
-Продолжение TV Shows Explorer: свой backend, перенос на него части логики, кеширование и избранное. План по шагам — `hw2-plan.md`, решения — D-54…D-62 в `docs/ai/decisions.md`.
+Продолжение TV Shows Explorer: свой backend, перенос на него части логики, кеширование и избранное. Решения — D-54…D-84 в `docs/ai/decisions.md`.
 
 ## Чек-лист требований
 
