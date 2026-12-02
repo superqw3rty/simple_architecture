@@ -101,6 +101,7 @@
 | 77 | Без транзитных пропсов, `useSearchUrl` | действует | architecture, structure |
 | 78 | Стор toast-уведомлений: лимит 3, `id` — счётчик | действует | structure |
 | 79 | Взаимоисключающие состояния экрана — один `state` | действует | architecture |
+| 80 | Деплой API: Caddy, systemd, SSH из Actions | действует | backend |
 
 «Где»: файл в `docs/ai/` (`figma` — `docs/design/figma.md`, `eslint` — `eslint.config.js`).
 
@@ -624,6 +625,13 @@
 **Рассмотрено и отклонено:** оставить флаги (десять полей на презентер, часть из них дублирует друг друга).
 **Отличие от лекции:** нет.
 **Автоматизация:** нет; пункт в `arch-review`.
+
+### D-80. Деплой API: Caddy, systemd, `update.sh` по SSH из GitHub Actions — 2026-12-02 (уточняет D-60)
+**Решение:** в `deploy/` лежат `Caddyfile` (HTTPS и reverse proxy на `localhost:3001`), `tv-shows-api.service` (systemd, переменные из `/etc/tv-shows-api.env`), `update.sh` (на VM: `git reset --hard origin/main`, `pnpm install --prod`, перезапуск, проверка `/api/health`) и `README.md` с первичной настройкой машины. Job `deploy-api` в `pages.yml` идёт после `check` только на `main` и запускает `update.sh` по SSH; секреты `SSH_HOST`, `SSH_USER`, `SSH_KEY`, `SSH_KNOWN_HOSTS`. Сборка фронта берёт `VITE_API_URL` из переменной репозитория, превью PR ходят в тот же API.
+**Почему:** процесс должен жить постоянно (кеш и избранное в памяти, D-58, D-69), а сборка на VM не нужна: Node 24 запускает TypeScript сразу. Логика деплоя лежит в скрипте репозитория, а не в YAML: её можно прочитать и запустить руками.
+**Рассмотрено и отклонено:** `StrictHostKeyChecking=accept-new` (доверие первому ответу без проверки отпечатка); Docker (лишний слой для одного процесса); деплой на любой push, включая ветки (VM берёт только `main`).
+**Отличие от лекции:** нет.
+**Автоматизация:** нет; проверка — `curl` на `/api/health` в конце `update.sh`.
 
 ## Открытые вопросы
 
