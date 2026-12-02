@@ -4,25 +4,25 @@ import { useMainContent } from './logic/useMainContent';
 import { SearchAnnouncer } from './SearchAnnouncer';
 import { SearchStatus } from './SearchStatus';
 import { Results, ResultsSkeleton } from './Results';
+import { SEARCH_STATE } from './constants';
 
 export const MainContent: FC = () => {
-  const { mainRef, results, isIdle, isLoading, isBusy, hasError, isEmpty, onRetry } =
-    useMainContent();
+  const { mainRef, state, results, isBusy, onRetry } = useMainContent();
 
   return (
     <>
       <SearchAnnouncer />
 
-      {!isIdle && (
+      {state !== SEARCH_STATE.idle && (
         <main
           ref={mainRef}
           tabIndex={-1}
           className={`container ${styles.mainContent}`}
           aria-busy={isBusy}
         >
-          <SearchStatus hasError={hasError} isEmpty={isEmpty} onRetry={onRetry} />
+          <SearchStatus state={state} onRetry={onRetry} />
 
-          {isLoading && <ResultsSkeleton />}
+          {state === SEARCH_STATE.loading && <ResultsSkeleton />}
 
           {results && <Results results={results} />}
         </main>

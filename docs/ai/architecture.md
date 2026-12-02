@@ -68,8 +68,8 @@ export const GenreChips: FC<Props> = ({ shows, selected, onChange }) => {
 
 Презентер забирает **100% логики** компонента: достаёт данные и готовит их для отображения.
 
-- Принимает пропсы компонента, возвращает плоский объект «всё, что нужно JSX»: готовые значения, флаги `is*`/`has*` (для взаимоисключающих состояний экрана — один `state`, D-79), обработчики `on*`, `ref` для управления фокусом.
-- Отдаёт данные **в форме, удобной view**: не `shows` + `page`, а `visibleShows`; не `status`, а `isLoading`, `isEmpty`, `hasError`.
+- Принимает пропсы компонента, возвращает плоский объект «всё, что нужно JSX»: готовые значения, флаги `is*`/`has*`, обработчики `on*`, `ref` для управления фокусом. Взаимоисключающие состояния экрана — один `state`: общий набор `ListState` (`'loading' | 'error' | 'empty' | 'list'`) из `@/types/listState`, своё состояние страница добавляет в `types.ts` (`SearchState = 'idle' | ListState`), D-79, D-81. Значения — константы `as const`: `LIST_STATE` из `@/constants/listState`, своё — в `constants.ts` страницы (`SEARCH_STATE = { idle: 'idle', ...LIST_STATE }`); тип выводится из константы. Код и тесты сравнивают и присваивают `state` только через них: `state !== SEARCH_STATE.idle`, а не `state !== 'idle'` (D-84, ESLint). **Почему:** одинаковые состояния называются одинаково на всех экранах, а флаги допускают невозможные сочетания.
+- Отдаёт данные **в форме, удобной view**: не `shows` + `page`, а `visibleShows`; не `status` запроса, а `state` экрана.
 - Не возвращает транзит: значение, которое view только передаёт ребёнку, ребёнок читает сам из источника — URL (`useSearchUrl`), кеш запроса (`useShowsSearch`), стор. Пропсом идёт только то, что родитель сузил или решил сам: `results` уже проверенной страницы, `onRetry` с фокусом на `<main>` родителя (D-77).
 - Не возвращает JSX и не импортирует компоненты и стили. Типы пропсов своего и дочерних компонентов импортирует через `import type` (D-50).
 - Не делает всё сам: презентер — это «оглавление». Куски логики выносятся в хуки (`logic/hooks/useShowsSearch.ts`), чистые функции (`logic/utils/formatPageRange.ts`) и таски (`logic/tasks/`, `@/logic/tasks`). Презентер их только соединяет.
@@ -79,14 +79,15 @@ export const GenreChips: FC<Props> = ({ shows, selected, onChange }) => {
 ```ts
 // ✅ src/pages/ShowsExplorer/MainContent/Results/logic/useResults.ts — читается как оглавление
 export function useResults({ results }: ResultsProps): UseResultsResult {
-  const { term, genre, selectGenre } = useSearchUrl(); // поиск — из URL, не через пропсы (D-77)
+  // поиск — из URL, не через пропсы (D-77)
+  const { term, genre, onGenreChange, onPageChange: navigateToPage } = useSearchUrl();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const chips = getGenreChips(results.genres, results.totalAll, genre, selectGenre);
-  // …changePage: переход на страницу + фокус на заголовок
+  const chips = getGenreChips(results.genres, results.totalAll, genre, onGenreChange);
+  // …onPageChange: navigateToPage + фокус на заголовок
   return {
     title: formatResultsTitle(results.total, term),
     hasGenres: chips.length > 0,
-    shows: results.items,
+    visibleShows: results.items,
     pageCaption: formatPageRange(results.page, results.pageSize, results.total),
     // …
   };

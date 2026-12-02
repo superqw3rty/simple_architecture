@@ -31,7 +31,7 @@
 // ✅ src/pages/ShowsExplorer/MainContent/logic/hooks/useSearchUrl.ts
 const { q = '', genre, page = 1 } = useSearch({ from: '/' });
 const navigate = useNavigate({ from: '/' });
-const selectGenre = useCallback(
+const onGenreChange = useCallback(
   (next: string | null): void =>
     void navigate({ search: (prev) => ({ ...prev, genre: next ?? undefined, page: undefined }) }),
   [navigate],

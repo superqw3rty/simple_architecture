@@ -3,8 +3,8 @@ import { toViewItem } from './toViewItem';
 
 describe('toViewItem', () => {
   it('turns a page number into a labelled button that goes to that page', () => {
-    const goTo = vi.fn<(page: number) => void>();
-    const item = toViewItem(4, 3, 4, goTo);
+    const onPageChange = vi.fn<(page: number) => void>();
+    const item = toViewItem(4, 3, 4, onPageChange);
 
     expect(item).toMatchObject({
       key: '4',
@@ -14,7 +14,7 @@ describe('toViewItem', () => {
       isCurrent: true,
     });
     item.onClick?.();
-    expect(goTo).toHaveBeenCalledWith(4);
+    expect(onPageChange).toHaveBeenCalledWith(4);
   });
 
   it('marks only the current page as current', () => {

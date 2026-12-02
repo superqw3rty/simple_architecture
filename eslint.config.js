@@ -92,6 +92,18 @@ const ROUTER_CORE = {
   message: "Import router APIs from '@tanstack/react-router' (docs/ai/routing.md, D-57).",
 };
 
+// D-84: a screen state is LIST_STATE.list or SEARCH_STATE.idle, never the bare string 'list'.
+// A renamed state then breaks the build instead of a comparison that silently never matches.
+const STRING = 'Literal[raw=/^[\'"]/]';
+const STATE_LITERAL_MESSAGE =
+  'Compare and set `state` through LIST_STATE / SEARCH_STATE constants, not string literals (docs/ai/architecture.md, D-84).';
+const STATE_LITERALS = [
+  `BinaryExpression[operator=/^[!=]==$/][left.name='state'] > ${STRING}.right`,
+  `BinaryExpression[operator=/^[!=]==$/][right.name='state'] > ${STRING}.left`,
+  `SwitchStatement[discriminant.name='state'] > SwitchCase > ${STRING}.test`,
+  `:matches(VariableDeclarator[id.name='state'] > ${STRING}.init, AssignmentExpression[left.name='state'] > ${STRING}.right, Property[key.name='state'] > ${STRING}.value)`,
+].map((selector) => ({ selector, message: STATE_LITERAL_MESSAGE }));
+
 const VIEW_ROUTER_MESSAGE =
   'A view renders <Link> and <Outlet> only; useSearch/useNavigate live in the presenter (docs/ai/routing.md, D-57).';
 
@@ -180,6 +192,8 @@ export default defineConfig([
       ],
       // Debug output does not ship; an error, because pnpm check passes on warnings (D-52).
       'no-console': 'error',
+      // Block 6 replaces this rule for views, so it repeats STATE_LITERALS.
+      'no-restricted-syntax': ['error', ...STATE_LITERALS],
       // All network access goes through request() in src/api/core/http (D-68).
       'no-restricted-globals': [
         'error',
@@ -334,6 +348,7 @@ export default defineConfig([
       // Closes the loophole React.useState(...) without a named import.
       'no-restricted-syntax': [
         'error',
+        ...STATE_LITERALS,
         {
           selector: "MemberExpression[object.name='React'][property.name=/^use([A-Z]|$)/]",
           message: VIEW_MESSAGE,

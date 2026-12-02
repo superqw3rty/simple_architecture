@@ -51,7 +51,7 @@ describe('useResults', () => {
       totalPages: 2,
       pageCaption: 'Showing 4–5 of 5',
     });
-    expect(result.current.shows.map((item) => item.id)).toEqual([6, 7]);
+    expect(result.current.visibleShows.map((item) => item.id)).toEqual([6, 7]);
   });
 
   it('builds chips from the server genres, "All" counts the whole search', async () => {
@@ -82,13 +82,13 @@ describe('useResults', () => {
     const { result, router } = await renderResults();
     const focus = vi.fn();
     result.current.headingRef.current = { focus } as unknown as HTMLHeadingElement;
-    const handler = result.current.changePage;
+    const handler = result.current.onPageChange;
 
     await act(async () => handler(1));
 
     expect(router.state.location.search).toEqual({ q: 'murder', genre: 'Drama' });
     expect(focus).toHaveBeenCalledOnce();
-    expect(result.current.changePage).toBe(handler);
+    expect(result.current.onPageChange).toBe(handler);
   });
 });
 

@@ -48,8 +48,13 @@
   }
 }
 
-.count {
+// The live region is always in the page (accessibility.md); outside the list it is heard, not seen.
+.status {
   color: var(--color-text-muted);
   font-size: var(--text-4);
   line-height: var(--leading-6);
+
+  &[data-hidden='true'] {
+    @include visually-hidden;
+  }
 }

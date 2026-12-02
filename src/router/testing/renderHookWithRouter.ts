@@ -47,6 +47,8 @@ export function createTestRouter(Page: FC, url = '/'): AnyRouter {
     routeTree,
     history: createMemoryHistory({ initialEntries: [url] }),
     ...searchSerialization,
+    // jsdom has no window.scrollTo: without this every navigation logs "Not implemented".
+    scrollRestoration: () => false,
   });
 }
 

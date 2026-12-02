@@ -24,8 +24,8 @@
 
 ```ts
 // ✅ src/logic/tasks/toggleFavorite/toggleFavorite.ts
-export async function toggleFavorite(show: Show): Promise<ToggleFavoriteResult> {
-  const result = show.isFavorite ? await removeFavorite(show.id) : await addFavorite(show.id);
+export async function toggleFavorite(id: number, isFavorite: boolean): Promise<FavoriteStatus> {
+  const result = isFavorite ? await removeFavorite(id) : await addFavorite(id);
   await Promise.all([
     queryClient.invalidateQueries({ queryKey: showQueries.all() }),
     queryClient.invalidateQueries({ queryKey: favoriteQueries.all() }),
@@ -47,20 +47,20 @@ export function useToggleFavorite() {
 Презентер — мост между UI и тасками: знает, **на какое событие какую таску вызвать**. Состояние вызова (`isPending`, ошибка) — локальный `useState` презентера: таска `async` и возвращает результат, поэтому складывать loading в глобальный стор не нужно.
 
 ```ts
-// src/components/FavoriteToggle/logic/useFavoriteToggle.ts
+// src/components/ShowList/ShowCard/CardImage/FavoriteButton/logic/useFavoriteButton.ts
 const [isPending, setIsPending] = useState(false);
 
-const onToggle = async (): Promise<void> => {
-  setIsPending(true);
-  try {
-    const { isFavorite } = await toggleFavorite(show);
-    showToast(isFavorite ? addedText(show) : removedText(show));
-  } catch {
-    showToast(FAVORITE_ERROR_TEXT);
-  } finally {
-    setIsPending(false);
+const onClick = useCallback((): void => {
+  if (isPending) {
+    return;
   }
-};
+  setIsPending(true);
+  toggleFavorite(id, isFavorite)
+    .then((status) => getResultToast(status.isFavorite, name)) // тексты — в утилитах презентера
+    .catch(getFailureToast) // 409 — свой текст про лимит
+    .then(({ kind, text }) => showToast(kind, text))
+    .finally(() => setIsPending(false));
+}, [id, name, isFavorite, isPending]);
 ```
 
 **Чтение данных** таской не оборачивается: оно остаётся `useQuery(фабрика)` в хуке презентера (`data-fetching.md`). Таска нужна, когда пользователь **что-то делает**: меняет данные, запускает сценарий из нескольких шагов.

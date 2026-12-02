@@ -1,16 +1,14 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { showQueries } from '@/api';
 import type { ShowsPage } from '@/types/show';
+import type { SearchState } from '../../types';
+import { getSearchState } from '../utils/getSearchState';
 import { useSearchUrl } from './useSearchUrl';
 
 interface UseShowsSearchResult extends ReturnType<typeof useSearchUrl> {
-  // The page from the server; while another page of the same term loads — the previous one.
+  state: SearchState;
   results: ShowsPage | null;
-  isIdle: boolean;
-  isLoading: boolean;
   isFetching: boolean;
-  isSuccess: boolean;
-  isError: boolean;
   refetch: UseQueryResult<ShowsPage>['refetch'];
 }
 
@@ -18,15 +16,13 @@ export function useShowsSearch(): UseShowsSearchResult {
   const url = useSearchUrl();
   const { term, genre, page } = url;
   const search = useQuery(showQueries.page({ term, genre, page }));
+  const results = search.data ?? null;
 
   return {
     ...url,
-    results: search.data ?? null,
-    isIdle: term.length === 0,
-    isLoading: search.isLoading,
+    state: getSearchState({ term, status: search.status, count: results?.totalAll ?? 0 }),
+    results,
     isFetching: search.isFetching,
-    isSuccess: search.isSuccess,
-    isError: search.isError,
     refetch: search.refetch,
   };
 }

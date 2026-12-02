@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { renderHookWithRouter } from '@/router/testing';
 import type { ShowsPage } from '@/types/show';
 import { useShowsSearch } from './useShowsSearch';
+import { SEARCH_STATE } from '../../constants';
 
 afterEach(cleanup);
 
@@ -53,7 +54,7 @@ describe('useShowsSearch', () => {
 
     const { result } = await renderSearch('/');
 
-    expect(result.current).toMatchObject({ term: '', results: null, isIdle: true });
+    expect(result.current).toMatchObject({ term: '', results: null, state: SEARCH_STATE.idle });
     expect(mock).not.toHaveBeenCalled();
   });
 
@@ -62,7 +63,7 @@ describe('useShowsSearch', () => {
 
     const { result } = await renderSearch('/?q=murder');
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.list));
     expect(result.current).toMatchObject({ term: 'murder', genre: null });
     expect(result.current.results).toMatchObject({ page: 1, totalAll: 10 });
     expect(lastUrl(mock)).toBe('/api/shows?q=murder&page=1');
@@ -73,7 +74,7 @@ describe('useShowsSearch', () => {
 
     const { result } = await renderSearch('/?q=murder&genre=Crime&page=2');
 
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.list));
     expect(result.current.genre).toBe('Crime');
     expect(lastUrl(mock)).toBe('/api/shows?q=murder&genre=Crime&page=2');
   });
@@ -81,14 +82,14 @@ describe('useShowsSearch', () => {
   it('writes the page to the URL and keeps the previous page on screen while it loads', async () => {
     const mock = stubFetch();
     const { result, router } = await renderSearch('/?q=murder');
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.list));
 
     const release = holdAnswers(mock);
-    await act(async () => result.current.changePage(2));
+    await act(async () => result.current.onPageChange(2));
 
     expect(router.state.location.search).toEqual({ q: 'murder', page: 2 });
     await waitFor(() => expect(result.current.isFetching).toBe(true));
-    expect(result.current).toMatchObject({ isLoading: false, results: { page: 1 } });
+    expect(result.current).toMatchObject({ state: SEARCH_STATE.list, results: { page: 1 } });
 
     release();
     await waitFor(() => expect(result.current.results?.page).toBe(2));
@@ -98,12 +99,16 @@ describe('useShowsSearch', () => {
   it('does not pass the old results off as a new term', async () => {
     const mock = stubFetch();
     const { result, router } = await renderSearch('/?q=murder');
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.list));
 
     const release = holdAnswers(mock);
     await act(() => router.navigate({ to: '/', search: { q: 'batman' } }));
 
-    expect(result.current).toMatchObject({ term: 'batman', results: null, isLoading: true });
+    expect(result.current).toMatchObject({
+      term: 'batman',
+      results: null,
+      state: SEARCH_STATE.loading,
+    });
     release();
     await waitFor(() => expect(result.current.results?.totalAll).toBe(7));
   });
@@ -112,16 +117,15 @@ describe('useShowsSearch', () => {
     const mock = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 500 })));
     vi.stubGlobal('fetch', mock);
     const { result } = await renderSearch('/?q=murder');
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.error));
     expect(result.current.results).toBeNull();
 
     const release = holdAnswers(mock);
     act(() => void result.current.refetch());
 
-    await waitFor(() => expect(result.current.isLoading).toBe(true));
-    expect(result.current.isError).toBe(false);
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.loading));
 
     release();
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.list));
   });
 });

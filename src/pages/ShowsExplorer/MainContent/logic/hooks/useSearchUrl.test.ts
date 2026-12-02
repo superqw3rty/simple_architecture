@@ -21,7 +21,7 @@ describe('useSearchUrl: the URL', () => {
     });
     const entries = router.history.length;
 
-    await act(async () => result.current.selectGenre('Crime'));
+    await act(async () => result.current.onGenreChange('Crime'));
 
     expect(router.state.location.search).toEqual({ q: 'murder', genre: 'Crime' });
     expect(router.history.length).toBe(entries + 1);
@@ -32,20 +32,20 @@ describe('useSearchUrl: the URL', () => {
       url: '/?q=murder&genre=Crime&page=3',
     });
 
-    await act(async () => result.current.changePage(1));
+    await act(async () => result.current.onPageChange(1));
     expect(router.state.location.search).toEqual({ q: 'murder', genre: 'Crime' });
 
-    await act(async () => result.current.selectGenre(null));
+    await act(async () => result.current.onGenreChange(null));
     expect(router.state.location.search).toEqual({ q: 'murder' });
   });
 
   it('keeps the handlers stable while the search changes', async () => {
     const { result } = await renderHookWithRouter(useSearchUrl, { url: '/?q=murder' });
-    const { selectGenre, changePage } = result.current;
+    const { onGenreChange, onPageChange } = result.current;
 
-    await act(async () => result.current.changePage(2));
+    await act(async () => result.current.onPageChange(2));
 
-    expect(result.current.selectGenre).toBe(selectGenre);
-    expect(result.current.changePage).toBe(changePage);
+    expect(result.current.onGenreChange).toBe(onGenreChange);
+    expect(result.current.onPageChange).toBe(onPageChange);
   });
 });
