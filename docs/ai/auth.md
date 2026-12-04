@@ -29,6 +29,27 @@ JWT HS256, payload: `sub` (email), `type`, `exp`; у refresh ещё `jti`. Ни�
 | `src/logic/tasks/` `login`, `logout` | вызвать `@/api`, обновить кеш сессии и данных | токены, навигацию, тексты |
 | презентеры | охрана страниц, переходы, тексты, фокус | токены, HTTP |
 
+## Контракт `/api/auth` (D-95)
+
+Типы — `shared/auth.ts`, наружу через `#shared`.
+
+| Ручка | Тело | Ответ | Ошибки |
+|---|---|---|---|
+| `POST /login` | `LoginRequest { email }` | `LoginResponse = TokenPair & { user: User }` | 400 — неверный email |
+| `POST /refresh` | `RefreshRequest { refreshToken }` | `RefreshResponse = TokenPair` | 400 — нет поля; 401 — отозван, истёк, подделан |
+| `POST /logout` | `LogoutRequest` | `LogoutResponse { ok: true }` | 400 — нет поля; плохой токен — не ошибка |
+| `GET /session` | — | `Session { user: User \| null }` | нет: всегда 200 |
+
+- **`User { email }` — только вошедший**, поле обязательное. Гость — `user: null` в `Session`, а не `User` без полей. Почему: явный `null` проверяет компилятор, а пропавшее опциональное поле молча превращается в гостя.
+- **Общее — сущности, а не ответы ручек.** `User` и `TokenPair` переиспользуются, формы ответов — свои у каждой ручки. Почему: новое поле сессии не должно менять ответ входа.
+- `LoginRequest` — отдельный тип, не алиас `User`: это ввод формы, у него могут появиться свои поля.
+
+```ts
+// ❌ гость и пользователь в одном типе, ответ входа может прийти без email
+export interface User { credentials?: { email: string } }
+export type LoginResponse = TokenPair & User;
+```
+
 ## Сервер
 
 - **`hono/jwt` — только в `server/token/`** (D-89). Таски и `readUser` вызывают его функции: `signAccessToken`, `signRefreshToken`, `verifyAccessToken`, `verifyRefreshToken`. Почему: библиотека за одним модулем, замена на `jose` — правка одной папки (`boundaries.md`).
@@ -54,8 +75,8 @@ import { signAccessToken, signRefreshToken } from '#server/token/index.ts';
 
 - **Токены знает только `@/api`** (`core/authTokens/`, D-88). Наружу — `login`, `logout`, `authQueries`, вопросы `isInvalidEmailError`, `isUnauthorizedError`. `localStorage` вне `src/api/core/` запрещён ESLint.
 - **Refresh — внутри `http`.** 401 у запроса с access → один общий `refreshTokens()` на все упавшие запросы → один повтор. Refresh не удался → токены стёрты, наружу уходит исходная 401, `queryClient` инвалидирует сессию. Таска и презентер про refresh не знают.
-- **Кто вошёл — кеш Query, а не стор** (D-91): `useQuery(authQueries.session())` в общем хуке `@/logic/hooks/useSession`. Это серверные данные: сервер решает, валиден ли токен.
-- **Вход и выход — таски** `login`, `logout`: записать сессию в кеш, удалить `favoriteQueries.all()`, инвалидировать `showQueries.all()` — флаги `isFavorite` у каждого пользователя свои. Таска не бросает (D-86): `login` → `{ error: 'invalidEmail' | 'failed' | null }`.
+- **Кто вошёл — кеш Query, а не стор** (D-91): `useQuery(authQueries.session())` в общем хуке `@/logic/hooks/useSession` → `{ user, isSignedIn, isLoading }`. Это серверные данные: сервер решает, валиден ли токен.
+- **Вход и выход — таски** `login`, `logout`: записать сессию в кеш (`{ user }` из ответа входа или `{ user: null }`), удалить `favoriteQueries.all()`, инвалидировать `showQueries.all()` — флаги `isFavorite` у каждого пользователя свои. Таска не бросает (D-86): `login` → `{ error: 'invalidEmail' | 'failed' | null }`.
 - **Запрос, которому нужен вход, выключен у гостя** параметром фабрики: `favoriteQueries.list({ enabled: isSignedIn })` (`data-fetching.md`).
 
 ## Гость (D-92)

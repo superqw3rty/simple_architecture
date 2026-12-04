@@ -109,13 +109,14 @@
 | 85 | Направление зависимостей, модули, стор — `boundaries.md` | действует | boundaries, AGENTS |
 | 86 | Контракт таски: свой результат с `error`, без исключений и HTTP | действует | boundaries, tasks, api-layer |
 | 87 | Значение пропса — готовым из презентера, не тернарником | действует | boundaries, architecture, eslint |
-| 88 | JWT: access 15 мин + refresh 5 дней, ротация, список `jti` | действует | auth, api-layer |
+| 88 | JWT: access 15 мин + refresh 5 дней, ротация, список `jti` | уточнено D-95 | auth, api-layer |
 | 89 | `hono/jwt` — только за модулем `server/token` | действует | backend, auth, eslint |
 | 90 | Избранное по email, `X-Client-Id` удалён | действует | backend |
 | 91 | Текущий пользователь — кеш Query, не стор | действует | auth, boundaries |
 | 92 | Гость: охрана в презентере, `/login?redirect=` | действует | auth, routing |
 | 93 | `JWT_SECRET` — в env-файле | действует | auth, backend |
 | 94 | Оболочка страницы — в `AppLayout` | действует | routing |
+| 95 | Контракт `/api/auth`: `User`, `Session { user: User \| null }` | действует | auth |
 
 «Где»: файл в `docs/ai/` (`figma` — `docs/design/figma.md`, `eslint` — `eslint.config.js`).
 
@@ -704,7 +705,7 @@
 **Отличие от лекции:** нет.
 **Автоматизация:** ESLint (блок 6): тернарник с двумя литералами в атрибуте, кроме `className`.
 
-### D-88. Вход по email: JWT access 15 минут + refresh 5 дней с ротацией и списком на сервере — 2026-12-04
+### D-88. Вход по email: JWT access 15 минут + refresh 5 дней с ротацией и списком на сервере — 2026-12-04 (уточнено D-95: формы ответов)
 **Было:** логина нет, пользователь — браузер с UUID в `X-Client-Id` (D-59).
 **Решение:** `POST /api/auth/login { email }` → `{ email, accessToken, refreshToken }`. Access (`sub`, `type: 'access'`, `exp` +15 мин) идёт в `Authorization: Bearer` и проверяется только подписью. Refresh (`sub`, `type: 'refresh'`, `jti`, `exp` +5 дней) идёт только в `/refresh` и `/logout` и проверяется подписью и списком `entities/refreshTokens`. Ротация: каждый refresh одноразовый. Logout удаляет `jti`. `GET /api/auth/session` → `{ email | null }`. На клиенте пару хранит `@/api` (`core/authTokens`, `localStorage`), `http` сам обновляет её на 401 и повторяет запрос. Правило — `auth.md`.
 **Почему:** решение пользователя: разобраться, как устроены access и refresh. Пара разделяет частую дешёвую проверку (подпись) и редкую строгую (список, отзыв). Токен в заголовке, а не cookie: фронт (github.io) и API на разных сайтах, сторонние cookie браузеры блокируют. Refresh целиком внутри `@/api` — смена транспорта авторизации не трогает таски и презентеры (DIP, лекция 3).
@@ -756,6 +757,14 @@
 **Рассмотрено и отклонено:** глобальный класс `.page` в `global.scss` (каждой странице всё равно повторять обёртку).
 **Отличие от лекции:** нет.
 **Автоматизация:** нет.
+
+### D-95. Контракт `/api/auth`: общий `User`, гость — `Session { user: null }` — 2026-12-04 (уточняет D-88)
+**Было:** D-88: вход → `{ email, accessToken, refreshToken }`, сессия → `{ email: string | null }`.
+**Решение:** `shared/auth.ts`: `User { email }` — только вошедший, поле обязательное; `LoginResponse = TokenPair & { user: User }`; `Session { user: User | null }`; `RefreshResponse = TokenPair`; `LogoutRequest = RefreshRequest`; `LoginRequest { email }` — отдельный тип. Таблица ручек — `auth.md`, «Контракт».
+**Почему:** решение пользователя: одна форма пользователя для входа и сессии, таска `login` кладёт `user` из ответа прямо в кеш сессии. Гость — явный `null`, который проверяет компилятор. Новые поля пользователя — в `User`, поля сессии — в `Session`, не смешиваясь.
+**Рассмотрено и отклонено:** `User { credentials?: { email } }` для входа и сессии (опциональное поле: ответ входа без email проходит `tsc`, гость — «поле пропало»; credentials — это токены, а не email); `LoginRequest` как алиас `User` (ввод формы и пользователь меняются независимо); тело сессии `User | null` (голый `null` не расширить).
+**Отличие от лекции:** нет; контракт задаёт потребитель (`boundaries.md`).
+**Автоматизация:** `tsc`: `#shared` импортируют и сервер, и клиент.
 
 ## Открытые вопросы
 

@@ -8,23 +8,21 @@
 
 ## 2. Сервер (`server/`, `shared/`)
 
-- `shared/auth.ts` + экспорт из `shared/index.ts`: `LoginRequest { email }`, `TokenPair { accessToken, refreshToken }`, `LoginResponse = TokenPair & { email }`, `RefreshRequest { refreshToken }`, `Session { email: string | null }`.
-- `server/token/` (вход `index.ts`): обёртка над `sign`/`verify` из `hono/jwt` (HS256); `signAccessToken(email)`, `signRefreshToken(email, jti)`, `verifyAccessToken(token) → email | null`, `verifyRefreshToken(token) → { email, jti } | null`; проверка `type`. `constants.ts`: access 15 мин (`ACCESS_TOKEN_TTL_SECONDS`; пустое или не число → 15 мин, `.env.example` оставляет его пустым), refresh 5 дней. Секрет — `JWT_SECRET` или случайный с `console.warn`. Тесты (fake timers): подделка, чужой секрет, истёкший `exp`, refresh вместо access, мусор.
-- `entities/refreshTokens/`: `Map<Jti, { userId, expiresAt }>`, `putRefreshToken`, `takeRefreshToken` (прочитать и удалить; истёкший = нет), `deleteRefreshToken`, `resetRefreshTokens`, лимит с вытеснением старой записи.
-- `entities/favorites/`: `ClientId` → `UserId`; `MAX_FAVORITES_PER_CLIENT` → `MAX_FAVORITES_PER_USER` в `addToFavorites`.
-- Таски: `issueTokens/` (`jti = crypto.randomUUID()`, пара, запись `jti`); `login/` + `utils/normalizeEmail/` (trim, lowercase, формат, ≤254; неверный → `ValidationError`); `refreshSession/` (`verifyRefreshToken` + `takeRefreshToken`, нет → `UnauthorizedError`, иначе новая пара); `logout/` (удалить `jti`, идемпотентно).
-- `server/error.ts`: `ValidationError`, `UnauthorizedError`; `handleError` → 400, 401.
-- `routes/utils/user/` вместо `routes/utils/clientId/`: `readUser` (Bearer → `verifyAccessToken` → `c.set('userId')`), `requireUser` → 401.
-- `routes/auth/`: `POST /login`, `POST /refresh`, `POST /logout` (`{ ok: true }`), `GET /session` (всегда 200, гость — `{ email: null }`). `favorites` → `requireUser`, `searchShows` получает `userId`.
-- `app.ts`: CORS `allowHeaders: ['Content-Type', 'Authorization']`, `POST`, `/auth`, `readUser`; `X-Client-Id` убрать.
-- Тесты через `app.request()`: изоляция избранного; добавил → logout → login тем же email → список на месте; повторный refresh → 401; refresh после logout → 401; избранное без токена → 401; неверный email → 400.
+Подробный разбор с кодом, тестами и подводными камнями — **`hw3-step2-server.md`**. Здесь — только порядок и коммиты.
+
+- **2.1** `shared/auth.ts` (контракт D-95: `User`, `Session { user: User | null }` — уже в коде) + `server/token/` (единственный `hono/jwt`, `type` в payload, `exp` в секундах, `utils/parseTtl`, `secret.ts`) — `Add JWT token module and auth contract`.
+- **2.2a** `entities/refreshTokens/`: `put`, `take` (прочитать и удалить, истёкший = нет), `delete`, `reset`, лимит — `Add refresh token store`.
+- **2.2b** механически `ClientId` → `UserId`, `MAX_FAVORITES_PER_USER` в сущности и тасках, роуты не трогаем — `Rename favorites owner from client to user`.
+- **2.3** `ValidationError`/`UnauthorizedError` → 400/401; таски `issueTokens`, `login` + `utils/normalizeEmail`, `refreshSession`, `logout` — `Add login, refresh and logout tasks`.
+- **2.4** `routes/utils/user/` (`readUser`, `requireUser`) вместо `clientId`, `routes/auth/` (`login`, `refresh`, `logout`, `session`), избранное и поиск на `userId`, CORS с `Authorization` и `POST`; сквозные тесты через `app.request()` — `Replace client id with JWT user on the API`.
+- **2.5** `pnpm check`, ручная проверка `Invoke-RestMethod`, `arch-review`. Фронт до шага 3 получает 401 на избранное — это ожидаемо.
 
 ## 3. Клиент: `@/api`
 
 - `core/authTokens/` вместо `core/clientId/`: `get/set/clearAuthTokens` поверх `localStorage` с запасным хранением в памяти (механика из `clientId.ts`).
 - `core/refresh/`: `refreshTokens()` — один общий промис на все упавшие запросы; `POST /api/auth/refresh`, новая пара в `authTokens`.
 - `core/http/http.ts`: Bearer access, `POST`; на 401 у запроса, ушедшего с access (кроме `/api/auth/*`): `refreshTokens()` и один повтор; провал → `clearAuthTokens()` и исходная 401.
-- `auth/`: `login(email)` (сохраняет пару, возвращает `{ email }`), `logout()` (`POST /logout`, `clearAuthTokens()` в `finally`), `fetchSession`, `authQueries.session()` (`all()`), `isInvalidEmailError` (400), `isUnauthorizedError` (401).
+- `auth/`: `login(email)` (сохраняет пару, возвращает `User`), `logout()` (`POST /logout`, `clearAuthTokens()` в `finally`), `fetchSession`, `authQueries.session()` (`all()`), `isInvalidEmailError` (400), `isUnauthorizedError` (401).
 - `favoriteQueries.list/count({ enabled })`.
 - `core/queryClient`: `QueryCache.onError` на 401 → `invalidateQueries(authQueries.all())`.
 - `src/api/index.ts`: наружу `login`, `logout`, `authQueries`, `isInvalidEmailError`, `isUnauthorizedError`.
@@ -32,8 +30,8 @@
 
 ## 4. Клиент: таски `src/logic/tasks/`
 
-- `login/`: `{ error: 'invalidEmail' | 'failed' | null }`; `setQueryData(authQueries.session().queryKey, { email })`, `removeQueries(favoriteQueries.all())`, `invalidateQueries(showQueries.all())`.
-- `logout/`: сессия `{ email: null }`, тот же сброс кешей, не бросает.
+- `login/`: `{ error: 'invalidEmail' | 'failed' | null }`; `setQueryData(authQueries.session().queryKey, { user })`, `removeQueries(favoriteQueries.all())`, `invalidateQueries(showQueries.all())`.
+- `logout/`: сессия `{ user: null }`, тот же сброс кешей, не бросает.
 - `toggleFavorite`: ошибка `signedOut` (`isUnauthorizedError`) + инвалидация сессии; текст toast — в `getResultToast`.
 - Тесты на каждое значение `error`.
 
@@ -55,7 +53,7 @@
 
 ## 7. UI: шапка, звезда, избранное
 
-- `src/logic/hooks/useSession/` → `{ email, isSignedIn, isLoading }`; `src/logic/hooks/useRequireSignIn/` (гость → `/login?redirect=…`, `replace`).
+- `src/logic/hooks/useSession/` → `{ user, isSignedIn, isLoading }`; `src/logic/hooks/useRequireSignIn/` (гость → `/login?redirect=…`, `replace`).
 - `TopBar/Account/`: гость — «Sign in» с `redirect` на текущий адрес; вошедший — email и «Log out» (таска `logout`, toast, фокус на «Sign in», с `/favorites` — на `/`). Пока сессия грузится — блок не показывается.
 - `FavoritesLink` — только у вошедшего (`useTopBar`).
 - `FavoriteButton`: гость — переход на вход с `redirect`, без таски; имя «Sign in to favorite X».
