@@ -14,12 +14,14 @@ src/api/
     ApiError/               # ApiError, isAbortError()
     config/                 # API_URL из VITE_API_URL
     queryClient/            # createQueryClient() + синглтон queryClient (D-56)
-    clientId/               # getClientId(): UUID браузера (D-59)
+    authTokens/             # access и refresh в localStorage (D-88, auth.md)
+    refresh/                # refreshTokens(): один общий запрос обновления на все упавшие с 401
   shows/                    # один ресурс нашего API = одна папка
     fetchShowsPage/         # fetchShowsPage.ts, fetchShowsPage.test.ts, index.ts
     showQueries/            # фабрика запросов ресурса
     index.ts                # наружу: фабрика ресурса и пишущие эндпоинты (D-74)
   favorites/                # addFavorite/, removeFavorite/, fetchFavorites/, favoriteQueries/, isFavoritesLimitError/, index.ts
+  auth/                     # login/, logout/, fetchSession/, authQueries/, isInvalidEmailError/, isUnauthorizedError/, index.ts
 shared/                     # контракт API: типы ответов, общие с сервером (#shared)
 ```
 
@@ -35,7 +37,8 @@ shared/                     # контракт API: типы ответов, о�
 
 ## Правила
 
-1. **`fetch` только в `core/http`.** В остальном `src/` он запрещён ESLint-правилом. Заголовки, базовая обработка ошибок, будущая авторизация — всё в одном месте.
+1. **`fetch` только в `core/http`.** В остальном `src/` он запрещён ESLint-правилом. Заголовки, базовая обработка ошибок, авторизация (`Authorization: Bearer`, refresh на 401 и повтор) — всё в одном месте.
+1a. **Токены не выходят из слоя** (`auth.md`, D-88): их хранит `core/authTokens`, `login` их сохраняет, `logout` стирает. `localStorage` вне `src/api/core/` запрещён ESLint.
 2. **Эндпоинт передаёт путь** (`'/api/shows'`), а `request()` ставит перед ним `API_URL`. Локально он пустой, и Vite проксирует `/api` на `pnpm dev:server`. Абсолютные URL уходят как есть.
 3. **Каждая функция эндпоинта принимает `signal`** последним аргументом и пробрасывает его в `request` — без этого не работает отмена.
 4. **Тип ответа — из контракта `#shared`** (`ShowsPage`, `FavoritesList`), маппинга на фронте нет. Компоненты берут те же типы через `@/types/show`. Изменился ответ — меняется `shared/`, и `tsc` покажет оба конца.

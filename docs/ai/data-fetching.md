@@ -38,6 +38,10 @@ export function useShowsSearch(): UseShowsSearchResult {
 - ✅ `useQuery(favoriteQueries.count())`
 - ❌ `useQuery({ ...favoriteQueries.list(), select: (list) => list.count })` — опции собраны вне фабрики, правило «только фабрика» перестаёт быть проверяемым.
 
+**`enabled` — параметр фабрики**, если запрос нужен не всегда. Избранное гостю не нужно (сервер ответит 401), поэтому презентер передаёт готовый флаг (`auth.md`):
+- ✅ `useQuery(favoriteQueries.list({ enabled: isSignedIn }))`
+- ❌ `useQuery({ ...favoriteQueries.list(), enabled: isSignedIn })` — та же сборка опций вне фабрики.
+
 ## Ключи
 
 - Иерархия `[сущность, действие, ...параметры]`: `['shows', 'page', { term, genre, page }]`. Уровни отдаются методами фабрики: `showQueries.all()`, `showQueries.pages()`.

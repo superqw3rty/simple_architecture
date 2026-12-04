@@ -10,7 +10,7 @@ description: Проверить код на соответствие Simple Arch
 ## Шаги
 
 1. Запусти `pnpm check`. Всё, что упало, и любые предупреждения ESLint — находки высшего приоритета.
-2. Прочитай `docs/ai/architecture.md`, `structure.md`, `code-style.md`, `accessibility.md`; если затронуты стили — `styles.md`; если затронуты запросы — `data-fetching.md` и `api-layer.md`; таски, модули, стор — `tasks.md` и `boundaries.md`; навигация — `routing.md`; `server/` или `shared/` — `backend.md`.
+2. Прочитай `docs/ai/architecture.md`, `structure.md`, `code-style.md`, `accessibility.md`; если затронуты стили — `styles.md`; если затронуты запросы — `data-fetching.md` и `api-layer.md`; таски, модули, стор — `tasks.md` и `boundaries.md`; навигация — `routing.md`; вход, токены, гость — `auth.md`; `server/` или `shared/` — `backend.md`.
 3. Пройди по файлам области и проверь то, что автоматикой **не** ловится. Что ловится — см. `AGENTS.md` (абзац под пятью правилами).
 
 ### View (`*.tsx`)
@@ -40,6 +40,13 @@ description: Проверить код на соответствие Simple Arch
 - Новое внешнее (библиотека, транспорт, сторонний API) знает ровно один модуль, и его детали не выходят из `index.ts`?
 - Новое поле стора: нельзя ли держать его в презентере, кеше запроса или вернуть из таски? В сторе нет запросов и логики, только get/set/subscribe (D-85).
 - Выбор значения во view через тернарник под другим видом (`&&`, шаблонная строка, литерал и переменная) — ESLint ловит только `cond ? 'a' : 'b'` (D-87).
+
+### Авторизация (`auth.md`)
+- Токены, `Authorization` и refresh не выходят из `@/api`: таска и презентер получают только результат или вопрос об ошибке (`isUnauthorizedError`). Импорт `hono/jwt` и `localStorage` ловит ESLint, а пересказ токена в другом виде (поле `token` в результате таски, тип `TokenPair` в презентере) — нет.
+- Текущий пользователь — `useSession` поверх `authQueries.session()`, а не стор и не `useState` с копией (D-91).
+- Охрана страниц и переход после входа — в презентере (`useRequireSignIn`, `useLogin`), не в таске и не в `beforeLoad` (D-92). `redirect` проходит только через `validateSearch`.
+- После `login`/`logout` сброшены данные прежнего пользователя: избранное удалено, поиск инвалидирован.
+- Запрос, требующий входа, выключен у гостя параметром фабрики (`enabled`), а не спредом опций.
 
 ### Router (`routing.md`)
 - Состояние, которое должно пережить «Назад», лежит в URL с `validateSearch`. Импорты роутера проверяет ESLint (D-72), см. `routing.md`.
