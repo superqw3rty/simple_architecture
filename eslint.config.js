@@ -155,7 +155,25 @@ const NO_ALIAS = {
 
 const HONO = {
   group: ['hono', 'hono/*', '@hono/*'],
-  message: 'Hono only in server/main.ts, server/app.ts and server/routes/ (docs/ai/backend.md).',
+  message:
+    'Hono only in server/main.ts, server/app.ts and server/routes/; hono/jwt only in server/token/ (docs/ai/backend.md, D-89).',
+};
+
+// D-89: hono/jwt sits behind server/token; the transport calls its functions, not the library.
+const HONO_JWT = {
+  name: 'hono/jwt',
+  message: 'JWT goes through #server/token/index.ts (docs/ai/auth.md, D-89).',
+};
+
+// D-88: tokens live inside the API layer; nothing else reads browser storage.
+const STORAGE_GLOBALS = ['localStorage', 'sessionStorage'].map((name) => ({
+  name,
+  message: 'Browser storage only in src/api/core/ (docs/ai/auth.md, D-88).',
+}));
+
+const FETCH_GLOBAL = {
+  name: 'fetch',
+  message: 'Network goes through src/api: request() in src/api/core/http (docs/ai/api-layer.md).',
 };
 
 const SERVER_REACT_MESSAGE = 'server/ and shared/ do not depend on React (docs/ai/backend.md).';
@@ -194,16 +212,16 @@ export default defineConfig([
       'no-console': 'error',
       // Block 6 replaces this rule for views, so it repeats STATE_LITERALS.
       'no-restricted-syntax': ['error', ...STATE_LITERALS],
-      // All network access goes through request() in src/api/core/http (D-68).
-      'no-restricted-globals': [
-        'error',
-        {
-          name: 'fetch',
-          message:
-            'Network goes through src/api: request() in src/api/core/http (docs/ai/api-layer.md).',
-        },
-      ],
+      // All network access goes through request() in src/api/core/http (D-68),
+      // browser storage — through src/api/core (D-88).
+      'no-restricted-globals': ['error', FETCH_GLOBAL, ...STORAGE_GLOBALS],
     },
+  },
+
+  // 4a. The API core keeps the tokens: storage is allowed there, fetch still is not.
+  {
+    files: ['src/api/core/**/*.ts'],
+    rules: { 'no-restricted-globals': ['error', FETCH_GLOBAL] },
   },
 
   // 5. The single exception to the fetch ban: the HTTP client itself.
@@ -438,9 +456,33 @@ export default defineConfig([
     },
   },
 
-  // 8a. The transport layer may import Hono; aliases stay banned.
+  // 8a. The transport layer may import Hono, but not hono/jwt (D-89); aliases stay banned.
   {
-    files: ['server/main.ts', 'server/app.ts', 'server/routes/**/*.ts', 'server/**/*.test.ts'],
+    files: ['server/main.ts', 'server/app.ts', 'server/routes/**/*.ts'],
+    rules: { 'no-restricted-imports': ['error', { paths: [HONO_JWT], patterns: [NO_ALIAS] }] },
+  },
+
+  // 8b. server/token is the one home of hono/jwt (D-89); the rest of Hono stays banned there.
+  {
+    files: ['server/token/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          // 'hono' as a group pattern would hide 'hono/jwt' from the '!' re-include, so it is a path.
+          paths: [
+            { name: 'react', message: SERVER_REACT_MESSAGE },
+            { name: 'hono', message: HONO.message },
+          ],
+          patterns: [NO_ALIAS, { ...HONO, group: ['hono/*', '!hono/jwt', '@hono/*'] }],
+        },
+      ],
+    },
+  },
+
+  // 8c. Tests may build requests and forged tokens with Hono directly.
+  {
+    files: ['server/**/*.test.ts'],
     rules: { 'no-restricted-imports': ['error', { patterns: [NO_ALIAS] }] },
   },
 

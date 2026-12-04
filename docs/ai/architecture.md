@@ -10,8 +10,6 @@ Simple Architecture = Clean Architecture + VIPER. Слои и где они жи
 | **E** | Entity — стор: данные + методы их изменения | кеш TanStack Query (`queryClient`), `src/stores/`, `server/entities/` | `data-fetching.md`, `backend.md` |
 | **R** | Router — навигация | `src/router/`, вызовы — в презентере | `routing.md` |
 
-Цель архитектуры — уменьшить трудозатраты на создание и, главное, на **сопровождение**. Код читают чаще, чем пишут: оптимизируй под того, кто откроет файл через два месяца.
-
 ## View — `ComponentName.tsx`
 
 View отвечает только за то, **что увидит пользователь**.
