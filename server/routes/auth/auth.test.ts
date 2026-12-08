@@ -61,6 +61,13 @@ describe('/api/auth', () => {
     }
   });
 
+  it.each(['/login', '/refresh', '/logout'])('answers 413 to a huge body on %s', async (path) => {
+    const response = await post(path, JSON.stringify({ email: 'a'.repeat(5000) }));
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: 'Body is too large' });
+  });
+
   it('accepts a refresh token only once', async () => {
     const { refreshToken } = await signIn('alice@mail.com');
     const body = JSON.stringify({ refreshToken });

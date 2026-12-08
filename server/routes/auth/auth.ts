@@ -2,11 +2,29 @@ import { ValidationError } from '#server/error.ts';
 import { login } from '#server/tasks/login/index.ts';
 import { logout } from '#server/tasks/logout/index.ts';
 import { refreshSession } from '#server/tasks/refreshSession/index.ts';
-import type { LoginResponse, LogoutResponse, RefreshResponse, Session } from '#shared';
+import type {
+  ApiErrorBody,
+  LoginResponse,
+  LogoutResponse,
+  RefreshResponse,
+  Session,
+} from '#shared';
 import { type Context, Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
 import type { AppEnv } from '../utils/user/index.ts';
 
 export const auth = new Hono<AppEnv>();
+
+// An email or a token is far smaller, and these routes read the body of anyone, signed in or not.
+const MAX_BODY_BYTES = 4 * 1024;
+
+auth.use(
+  '/*',
+  bodyLimit({
+    maxSize: MAX_BODY_BYTES,
+    onError: (c) => c.json<ApiErrorBody>({ error: 'Body is too large' }, 413),
+  }),
+);
 
 // A broken JSON body is the client's mistake (400 from the checks below), not a crash (500).
 const readBody = async (c: Context): Promise<Record<string, unknown>> =>

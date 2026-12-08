@@ -1,5 +1,4 @@
 export {
-  type RefreshClaims,
   signAccessToken,
   signRefreshToken,
   verifyAccessToken,

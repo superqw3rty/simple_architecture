@@ -139,7 +139,7 @@ src/logic/hooks/
 ### Общие типы — `src/types/`
 
 ```
-shared/                # контракт API для фронта и сервера (D-58): show.ts, shows.ts, favorites.ts, error.ts
+shared/                # контракт API для фронта и сервера (D-58): auth.ts, show.ts, shows.ts, favorites.ts, error.ts
 src/types/
   show.ts              # реэкспорт моделей из #shared для фронта
   listState.ts         # ListState = значения LIST_STATE из src/constants/listState.ts (D-81, D-84)
