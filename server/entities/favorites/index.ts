@@ -1,5 +1,5 @@
 export {
-  type ClientId,
+  type UserId,
   countFavorites,
   deleteFavorite,
   isFavorite,

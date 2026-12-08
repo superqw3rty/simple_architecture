@@ -185,7 +185,7 @@ const refreshTokens: Map<Jti, UserId> = new Map();
 - `entities/favorites`: `ClientId` → `UserId`, параметры и комментарии («browser» → «user»).
 - Таски `addToFavorites`, `getFavorites`, `removeFromFavorites`, `searchShows`: `clientId` → `userId`, `MAX_FAVORITES_PER_CLIENT` → `MAX_FAVORITES_PER_USER`, текст `LimitError`: `A user keeps at most …`.
 - Их тесты — те же замены.
-- **Не трогать** `routes/` и `src/`: роут пока передаёт `c.get('clientId')` в поле `userId` — это `string`, компилируется. Переедет в 2.4.
+- `routes/shows`: одна строка — `searchShows({ …, userId: clientId })`, имя поля поменялось. Остальное в `routes/` и всё в `src/` не трогать: id по-прежнему приходит из `X-Client-Id`, из токена он пойдёт в 2.4.
 
 Каждая сущность объявляет свой `UserId = string`: сущности не импортируют друг друга.
 

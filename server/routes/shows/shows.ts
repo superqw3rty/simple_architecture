@@ -17,5 +17,5 @@ shows.get('/', async (c) => {
   const page = Number.parseInt(c.req.query('page') ?? '', 10) || 1;
 
   const clientId = c.get('clientId');
-  return c.json<ShowsPage>(await searchShows({ term, genre, page, clientId }));
+  return c.json<ShowsPage>(await searchShows({ term, genre, page, userId: clientId }));
 });

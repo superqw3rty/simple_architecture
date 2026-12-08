@@ -26,7 +26,7 @@ describe('removeFromFavorites', () => {
     expect(removeFromFavorites(ALICE, 1)).toEqual({ isFavorite: false, count: 1 });
   });
 
-  it('does not touch another browser', () => {
+  it('does not touch another user', () => {
     putFavorite(BOB, show(1));
 
     removeFromFavorites(BOB, 1);
