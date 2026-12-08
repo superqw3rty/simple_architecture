@@ -3,7 +3,7 @@ import { getFavorites } from '#server/tasks/getFavorites/index.ts';
 import { removeFromFavorites } from '#server/tasks/removeFromFavorites/index.ts';
 import type { ApiErrorBody, FavoritesList, FavoriteStatus } from '#shared';
 import { Hono } from 'hono';
-import { type AppEnv, requireUser } from '../utils/user/index.ts';
+import { type AppEnv, requireUser } from '../middleware/user/index.ts';
 
 export const favorites = new Hono<AppEnv>();
 

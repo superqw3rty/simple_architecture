@@ -4,7 +4,7 @@ import { auth } from './routes/auth/index.ts';
 import { favorites } from './routes/favorites/index.ts';
 import { shows } from './routes/shows/index.ts';
 import { handleError } from './routes/utils/handleError/index.ts';
-import { type AppEnv, readUser } from './routes/utils/user/index.ts';
+import { type AppEnv, readUser } from './routes/middleware/user/index.ts';
 
 export const app = new Hono<AppEnv>().basePath('/api');
 

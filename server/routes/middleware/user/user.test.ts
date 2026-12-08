@@ -1,7 +1,7 @@
 import { signAccessToken, signRefreshToken } from '#server/token/index.ts';
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import { handleError } from '../handleError/index.ts';
+import { handleError } from '#server/routes/utils/handleError/index.ts';
 import { type AppEnv, readUser, requireUser } from './user.ts';
 
 const EMAIL = 'alice@mail.com';

@@ -14,7 +14,7 @@
 - **2.2a** `entities/refreshTokens/`: `Map<jti, userId>` без сроков (D-96): `put`, `take` (прочитать и удалить), `delete`, `reset`, лимит — `Add refresh token store`.
 - **2.2b** механически `ClientId` → `UserId`, `MAX_FAVORITES_PER_USER` в сущности и тасках; в роутах меняется только имя поля в `searchShows` — `Rename favorites owner from client to user`.
 - **2.3** `ValidationError`/`UnauthorizedError` → 400/401; таски `issueTokens`, `login` + `utils/normalizeEmail`, `refreshSession`, `logout` — `Add login, refresh and logout tasks`.
-- **2.4** `routes/utils/user/` (`readUser`, `requireUser`) вместо `clientId`, `routes/auth/` (`login`, `refresh`, `logout`, `session`), избранное и поиск на `userId`, CORS с `Authorization` и `POST`; сквозные тесты через `app.request()` — `Replace client id with JWT user on the API`.
+- **2.4** `routes/middleware/user/` (`readUser`, `requireUser`) вместо `clientId`, `routes/auth/` (`login`, `refresh`, `logout`, `session`), избранное и поиск на `userId`, CORS с `Authorization` и `POST`; сквозные тесты через `app.request()` — `Replace client id with JWT user on the API`.
 - **2.5** `pnpm check`, ручная проверка `Invoke-RestMethod`, `arch-review`. Фронт до шага 3 получает 401 на избранное — это ожидаемо.
 
 ## 3. Клиент: `@/api`

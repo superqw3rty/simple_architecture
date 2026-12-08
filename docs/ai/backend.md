@@ -30,7 +30,7 @@ server/
   routes/                 # транспорт («презентер» сервера): разобрать запрос → вызвать таску → ответ и статус
     shows/  favorites/  auth/   # роут — папка: shows.ts, shows.test.ts, index.ts (D-67)
     utils/handleError/    # доменная ошибка → HTTP-статус, подключается в app.ts через app.onError
-    utils/user/           # readUser (Bearer access → c.get('userId')), requireUser → 401 (auth.md)
+    middleware/user/      # readUser (Bearer access → c.get('userId')), requireUser → 401 (auth.md)
   tasks/                  # бизнес-логика: обычные функции, без Hono (tasks.md); раскладка — ниже (D-65)
     searchShows/          # searchShows.ts + utils/{filterByGenre,countGenres,paginate}/
     getOrLoad/            # механика кеша: свежая запись или load → запомнить (не знает про TVmaze)
@@ -64,7 +64,9 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 
 В `server/entities/` тоже (D-70): сущность — папка `entities/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), таски импортируют её через `index.ts`: `'#server/entities/favorites/index.ts'`.
 
-В `server/routes/` тоже (D-67): роут — папка `routes/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), общий помощник транспорта — `routes/utils/<name>/`. `app.ts` импортирует их через `index.ts`.
+В `server/routes/` тоже (D-67): роут — папка `routes/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), middleware вместе с тем, что читает положенное им в контекст, — `routes/middleware/<name>/` (`middleware/user/`: `AppEnv`, `readUser`, `requireUser`), остальные общие помощники транспорта — `routes/utils/<name>/` (`utils/handleError/`). Снаружи всё берётся через `index.ts`. Почему: middleware — шаг конвейера запроса, а не утилита (D-97).
+
+❌ `server/routes/utils/user/` — middleware среди помощников.
 
 ❌ `server/tasks/searchShows/paginate.ts` рядом с таской, ❌ `server/tasks/getOrLoad.ts` файлом в корне `tasks/`, ❌ `server/entities/cache.ts` файлом. Таски и сущности проверяет `pnpm check:arch`.
 

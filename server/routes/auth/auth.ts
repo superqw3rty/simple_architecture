@@ -11,7 +11,7 @@ import type {
 } from '#shared';
 import { type Context, Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import type { AppEnv } from '../utils/user/index.ts';
+import type { AppEnv } from '../middleware/user/index.ts';
 
 export const auth = new Hono<AppEnv>();
 

@@ -10,7 +10,7 @@
 | 2.2a | `server/entities/refreshTokens/` | `Add refresh token store` |
 | 2.2b | `ClientId` → `UserId` | `Rename favorites owner from client to user` |
 | 2.3 | ошибки, таски `login`, `refreshSession`, `logout`, `issueTokens` | `Add login, refresh and logout tasks` |
-| 2.4 | `routes/utils/user/`, `routes/auth/`, `app.ts` | `Replace client id with JWT user on the API` |
+| 2.4 | `routes/middleware/user/`, `routes/auth/`, `app.ts` | `Replace client id with JWT user on the API` |
 
 Перед каждым коммитом — `pnpm check`.
 
@@ -279,7 +279,7 @@ ESLint запрещает `hono` в тасках — только функции
 
 Транспортный слой переводит HTTP в вызовы тасок: достаёт токен из заголовка, тело из запроса, кладёт `userId` в контекст Hono. Как устроен токен, он не знает — только вызывает `verifyAccessToken`.
 
-### 1. `routes/utils/user/` (вместо `utils/clientId/`)
+### 1. `routes/middleware/user/` (вместо `utils/clientId/`)
 
 ```ts
 export interface AppEnv { Variables: { userId: string | null } }
@@ -337,7 +337,7 @@ function readRefreshToken(body: Record<string, unknown>): string {
 
 ### 3. Избранное и поиск
 
-- `routes/favorites`: `requireClientId(c)` → `requireUser(c)`, тип `AppEnv` — из `../utils/user/index.ts`.
+- `routes/favorites`: `requireClientId(c)` → `requireUser(c)`, тип `AppEnv` — из `../middleware/user/index.ts`.
 - `routes/shows`: `const userId = c.get('userId')` → `searchShows({ …, userId })`.
 
 ### 4. `app.ts`

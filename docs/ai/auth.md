@@ -23,7 +23,7 @@ JWT HS256, payload: `sub` (email), `type`, `exp`; у refresh ещё `jti`. Ни�
 | `server/token/` | подпись и проверка, `type`, срок; единственный импорт `hono/jwt` (D-89) | HTTP, хранилища |
 | `server/entities/refreshTokens/` | `jti → userId` живых refresh-токенов; срок — только в `exp` токена (D-96) | токены, подписи, сроки |
 | `server/tasks/` `login`, `refreshSession`, `logout`, `issueTokens` | сценарий: email → пара, ротация, отзыв | Hono, заголовки, статусы |
-| `server/routes/auth/`, `routes/utils/user/` | заголовок `Authorization`, тело, `userId` в контексте, 401 | как устроен токен |
+| `server/routes/auth/`, `routes/middleware/user/` | заголовок `Authorization`, тело, `userId` в контексте, 401 | как устроен токен |
 | `shared/auth.ts` | контракт `/api/auth/*` | — |
 | `src/api` | хранит пару в `localStorage`, шлёт Bearer, сам делает refresh и повтор | React, таски, экраны |
 | `src/logic/tasks/` `login`, `logout` | вызвать `@/api`, обновить кеш сессии и данных | токены, навигацию, тексты |
@@ -61,7 +61,7 @@ import { signAccessToken, signRefreshToken } from '#server/token/index.ts';
 
 ❌ `import { sign } from 'hono/jwt'` в таске или роуте — ESLint.
 
-- **`readUser`** (`routes/utils/user/`) стоит в `app.ts` после CORS: валидный access → `c.set('userId', email)`, иначе `null`. Поиск работает и для гостя (`isFavorite: false`). Ручки, которым нужен пользователь, берут его через `requireUser(c)` → 401.
+- **`readUser`** (`routes/middleware/user/`) стоит в `app.ts` после CORS: валидный access → `c.set('userId', email)`, иначе `null`. Поиск работает и для гостя (`isFavorite: false`). Ручки, которым нужен пользователь, берут его через `requireUser(c)` → 401.
 - **Email** нормализует таска `login` (`utils/normalizeEmail`): trim, нижний регистр, формат, ≤254 символов. Неверный → `ValidationError` → 400. Один email — один пользователь в любом регистре.
 - Ошибки — доменные (`server/error.ts`): `ValidationError` → 400, `UnauthorizedError` → 401 (`handleError`).
 

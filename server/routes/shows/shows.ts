@@ -1,7 +1,7 @@
 import { searchShows } from '#server/tasks/searchShows/index.ts';
 import type { ApiErrorBody, ShowsPage } from '#shared';
 import { Hono } from 'hono';
-import type { AppEnv } from '../utils/user/index.ts';
+import type { AppEnv } from '../middleware/user/index.ts';
 
 export const shows = new Hono<AppEnv>();
 
