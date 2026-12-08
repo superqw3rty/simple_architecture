@@ -93,7 +93,7 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 ## Избранное и пользователь (D-90)
 
 - Пользователь — email из access-токена (`auth.md`). `readUser` кладёт его в контекст (`c.get('userId')`), гость — `null`.
-- Ручки избранного берут пользователя через `requireUser(c)`: при `null` он бросает `HTTPException(401)`. Поиск работает и для гостя, просто все `isFavorite: false`.
+- Ручки избранного берут пользователя через `requireUser(c)`: при `null` он бросает `UnauthorizedError` → 401. Поиск работает и для гостя, просто все `isFavorite: false`.
 - **Хранилище — `Map`**, как кеш (D-64, D-69): `Map<UserId, Map<ShowId, Show>>` в `entities/favorites/`, `UserId` — email в нижнем регистре. Снаружи — только функции (`listFavorites`, `isFavorite`, `countFavorites`, `putFavorite`, `deleteFavorite`, `resetFavorites`). Пользователь без единого шоу удаляется из `Map`. Вышел и вошёл тем же email — список на месте; рестарт сервера стирает всё.
 - **Список — в порядке добавления, старые сверху**: `Map` помнит этот порядок, `listFavorites` отдаёт его как есть. Повторный `PUT` шоу не переставляет.
 - **Шоу берётся из TVmaze по id** через `fetchWithCache('/shows/:id')` и `mapShow`, а не из тела запроса: клиент не может сохранить выдуманное шоу.

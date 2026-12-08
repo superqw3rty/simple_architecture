@@ -54,8 +54,10 @@ export async function verifyAccessToken(token: string): Promise<string | null> {
 
 export async function verifyRefreshToken(token: string): Promise<RefreshClaims | null> {
   const payload = await readPayload(token, 'refresh');
+
   if (!isFilled(payload?.sub) || !isFilled(payload.jti)) {
     return null;
   }
+
   return { email: payload.sub, jti: payload.jti };
 }

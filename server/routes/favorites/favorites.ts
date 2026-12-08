@@ -3,7 +3,7 @@ import { getFavorites } from '#server/tasks/getFavorites/index.ts';
 import { removeFromFavorites } from '#server/tasks/removeFromFavorites/index.ts';
 import type { ApiErrorBody, FavoritesList, FavoriteStatus } from '#shared';
 import { Hono } from 'hono';
-import { type AppEnv, requireClientId } from '../utils/clientId/index.ts';
+import { type AppEnv, requireUser } from '../utils/user/index.ts';
 
 export const favorites = new Hono<AppEnv>();
 
@@ -15,25 +15,25 @@ function parseShowId(value: string): number | null {
 
 const INVALID_ID: ApiErrorBody = { error: 'Show id must be a positive integer' };
 
-// Every handler needs the browser id: without a valid X-Client-Id requireClientId answers 400.
-favorites.get('/', (c) => c.json<FavoritesList>(getFavorites(requireClientId(c))));
+// Every handler needs the user: without a valid access token requireUser answers 401.
+favorites.get('/', (c) => c.json<FavoritesList>(getFavorites(requireUser(c))));
 
 favorites.put('/:id', async (c) => {
-  const clientId = requireClientId(c);
+  const userId = requireUser(c);
   const id = parseShowId(c.req.param('id'));
 
   if (id === null) {
     return c.json(INVALID_ID, 400);
   }
 
-  return c.json<FavoriteStatus>(await addToFavorites(clientId, id));
+  return c.json<FavoriteStatus>(await addToFavorites(userId, id));
 });
 
 favorites.delete('/:id', (c) => {
-  const clientId = requireClientId(c);
+  const userId = requireUser(c);
   const id = parseShowId(c.req.param('id'));
   if (id === null) {
     return c.json(INVALID_ID, 400);
   }
-  return c.json<FavoriteStatus>(removeFromFavorites(clientId, id));
+  return c.json<FavoriteStatus>(removeFromFavorites(userId, id));
 });
