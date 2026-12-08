@@ -3,4 +3,5 @@ export {
   putRefreshToken,
   resetRefreshTokens,
   takeRefreshToken,
+  type UserId,
 } from './refreshTokens.ts';

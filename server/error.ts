@@ -15,3 +15,13 @@ export class UpstreamError extends Error {
 export class LimitError extends Error {
   override name = 'LimitError';
 }
+
+// The input is not what the contract says: a bad email, no refresh token in the body.
+export class ValidationError extends Error {
+  override name = 'ValidationError';
+}
+
+// No valid token: signed out, expired, revoked or forged.
+export class UnauthorizedError extends Error {
+  override name = 'UnauthorizedError';
+}
