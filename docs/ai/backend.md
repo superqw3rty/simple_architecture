@@ -40,7 +40,7 @@ server/
   entities/               # хранилища в памяти (Entity): данные + функции их изменения
     cache/                # cache.ts: const cache = new Map<string, CacheEntry>() (D-64)
     favorites/            # favorites.ts: const favorite = new Map<UserId, Map<ShowId, Show>>() (D-69, D-90)
-    refreshTokens/        # jti → { userId, expiresAt }: живые refresh-токены (D-88)
+    refreshTokens/        # jti → userId: живые refresh-токены (D-88, D-96)
   token/                  # подпись и проверка JWT, единственный импорт hono/jwt (D-89)
   tvmaze/                 # клиент внешнего API: request, types, mapShow (D-66)
     utils/stripHtml/      # внутренние чистые помощники клиента — по папкам, как шаги таски

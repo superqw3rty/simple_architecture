@@ -111,7 +111,7 @@ async function readPayload(token: string, type: TokenType): Promise<JWTPayload |
 - `type` проверяем обязательно: без него refresh-токен (живёт 5 дней) подошёл бы как access в `Authorization`, и смысл короткого access пропал бы.
 - Наружу ошибки библиотеки не выпускаем: верхние слои не должны знать про `JwtTokenExpired` (D-89).
 
-`index.ts`: `signAccessToken`, `signRefreshToken`, `verifyAccessToken`, `verifyRefreshToken`, `REFRESH_TOKEN_TTL_SECONDS`.
+`index.ts`: `signAccessToken`, `signRefreshToken`, `verifyAccessToken`, `verifyRefreshToken`.
 
 ### 5. Тесты `token.test.ts`
 
@@ -155,24 +155,24 @@ server/entities/refreshTokens/  refreshTokens.ts  refreshTokens.test.ts  index.t
 export type Jti = string;
 export type UserId = string;
 
-interface RefreshTokenEntry { userId: UserId; expiresAt: number } // ms, like Date.now()
-
 // Memory guard: logins with no logout pile up, so the oldest entry goes once the cap is hit.
 export const MAX_REFRESH_TOKENS = 10_000;
 
-const refreshTokens: Map<Jti, RefreshTokenEntry> = new Map();
+const refreshTokens: Map<Jti, UserId> = new Map();
 ```
 
-- `putRefreshToken(jti, userId, expiresAt)` — `set`, затем при `size > MAX` удалить `keys().next().value` (как `setCacheEntry` в `entities/cache`).
-- `takeRefreshToken(jti, now = Date.now()): UserId | null` — `get`, **всегда** `delete`, затем `entry && entry.expiresAt > now ? entry.userId : null`.
+- `putRefreshToken(jti, userId)` — `set`, затем при `size > MAX` удалить `keys().next().value` (как `setCacheEntry` в `entities/cache`).
+- `takeRefreshToken(jti): UserId | null` — `get`, затем `delete`; нет записи → `null`.
 - `deleteRefreshToken(jti)`, `resetRefreshTokens()` (для тестов).
+
+Срока в хранилище нет (D-96): его уже проверяет `exp` в `verifyRefreshToken`, который вызывается до `take`. Записи брошенных сессий вытесняет лимит.
 
 Сущность хранит, но не решает: проверка «совпадает ли email в токене» — в таске (2.3).
 
 ### Тесты
 
 - put → take даёт userId; второй take → `null`;
-- истёкшая запись → `null` и после этого удалена;
+- `take` неизвестного `jti` → `null`;
 - лимит: подменять константу неудобно, поэтому положи `MAX + 1` записей в цикле и проверь, что первой нет, а последняя есть;
 - `deleteRefreshToken` несуществующего `jti` не бросает.
 
@@ -225,13 +225,13 @@ export class UnauthorizedError extends Error { override name = 'UnauthorizedErro
 ### 3. `tasks/issueTokens/`
 
 ```ts
-export async function issueTokens(userId: UserId, now = Date.now()): Promise<TokenPair> {
+export async function issueTokens(userId: UserId): Promise<TokenPair> {
   const jti = crypto.randomUUID();
   const [accessToken, refreshToken] = await Promise.all([
-    signAccessToken(userId, now),
-    signRefreshToken(userId, jti, now),
+    signAccessToken(userId),
+    signRefreshToken(userId, jti),
   ]);
-  putRefreshToken(jti, userId, now + REFRESH_TOKEN_TTL_SECONDS * 1000);
+  putRefreshToken(jti, userId);
   return { accessToken, refreshToken };
 }
 ```

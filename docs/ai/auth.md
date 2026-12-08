@@ -21,7 +21,7 @@ JWT HS256, payload: `sub` (email), `type`, `exp`; у refresh ещё `jti`. Ни�
 | Слой | Делает | Не знает |
 |---|---|---|
 | `server/token/` | подпись и проверка, `type`, срок; единственный импорт `hono/jwt` (D-89) | HTTP, хранилища |
-| `server/entities/refreshTokens/` | `jti → { userId, expiresAt }` | токены и подписи |
+| `server/entities/refreshTokens/` | `jti → userId` живых refresh-токенов; срок — только в `exp` токена (D-96) | токены, подписи, сроки |
 | `server/tasks/` `login`, `refreshSession`, `logout`, `issueTokens` | сценарий: email → пара, ротация, отзыв | Hono, заголовки, статусы |
 | `server/routes/auth/`, `routes/utils/user/` | заголовок `Authorization`, тело, `userId` в контексте, 401 | как устроен токен |
 | `shared/auth.ts` | контракт `/api/auth/*` | — |

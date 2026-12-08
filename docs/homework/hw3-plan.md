@@ -11,7 +11,7 @@
 Подробный разбор с кодом, тестами и подводными камнями — **`hw3-step2-server.md`**. Здесь — только порядок и коммиты.
 
 - **2.1** `shared/auth.ts` (контракт D-95: `User`, `Session { user: User | null }` — уже в коде) + `server/token/` (единственный `hono/jwt`, `type` в payload, `exp` в секундах, `utils/parseTtl`, `secret.ts`) — `Add JWT token module and auth contract`.
-- **2.2a** `entities/refreshTokens/`: `put`, `take` (прочитать и удалить, истёкший = нет), `delete`, `reset`, лимит — `Add refresh token store`.
+- **2.2a** `entities/refreshTokens/`: `Map<jti, userId>` без сроков (D-96): `put`, `take` (прочитать и удалить), `delete`, `reset`, лимит — `Add refresh token store`.
 - **2.2b** механически `ClientId` → `UserId`, `MAX_FAVORITES_PER_USER` в сущности и тасках, роуты не трогаем — `Rename favorites owner from client to user`.
 - **2.3** `ValidationError`/`UnauthorizedError` → 400/401; таски `issueTokens`, `login` + `utils/normalizeEmail`, `refreshSession`, `logout` — `Add login, refresh and logout tasks`.
 - **2.4** `routes/utils/user/` (`readUser`, `requireUser`) вместо `clientId`, `routes/auth/` (`login`, `refresh`, `logout`, `session`), избранное и поиск на `userId`, CORS с `Authorization` и `POST`; сквозные тесты через `app.request()` — `Replace client id with JWT user on the API`.
