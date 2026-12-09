@@ -17,16 +17,30 @@
 - **2.4** `routes/middleware/user/` (`readUser`, `requireUser`) вместо `clientId`, `routes/auth/` (`login`, `refresh`, `logout`, `session`), избранное и поиск на `userId`, CORS с `Authorization` и `POST`; сквозные тесты через `app.request()` — `Replace client id with JWT user on the API`.
 - **2.5** `pnpm check`, ручная проверка `Invoke-RestMethod`, `arch-review`. Фронт до шага 3 получает 401 на избранное — это ожидаемо.
 
-## 3. Клиент: `@/api`
+## 3. Клиент: `@/api` (и 401 на сервере)
 
-- `core/authTokens/` вместо `core/clientId/`: `get/set/clearAuthTokens` поверх `localStorage` с запасным хранением в памяти (механика из `clientId.ts`).
-- `core/refresh/`: `refreshTokens()` — один общий промис на все упавшие запросы; `POST /api/auth/refresh`, новая пара в `authTokens`.
-- `core/http/http.ts`: Bearer access, `POST`; на 401 у запроса, ушедшего с access (кроме `/api/auth/*`): `refreshTokens()` и один повтор; провал → `clearAuthTokens()` и исходная 401.
-- `auth/`: `login(email)` (сохраняет пару, возвращает `User`), `logout()` (`POST /logout`, `clearAuthTokens()` в `finally`), `fetchSession`, `authQueries.session()` (`all()`), `isInvalidEmailError` (400), `isUnauthorizedError` (401).
-- `favoriteQueries.list/count({ enabled })`.
-- `core/queryClient`: `QueryCache.onError` на 401 → `invalidateQueries(authQueries.all())`.
-- `src/api/index.ts`: наружу `login`, `logout`, `authQueries`, `isInvalidEmailError`, `isUnauthorizedError`.
-- Тесты: refresh и повтор, один refresh на параллельные 401, провал refresh, `login`/`logout` пишут и стирают токены.
+Подробный разбор с кодом — **`hw3-step3.md`** (пока только 3.0).
+
+Порядок — снизу вверх. Модуль — папка с `<name>.ts`, `<name>.test.ts`, `index.ts` (`check:arch`). Каждый подшаг — зелёный `pnpm check` и свой коммит.
+
+- **3.0** Сервер: плохой токен — 401, а не гость. Иначе `/session` и поиск с истёкшим access отвечают 200, и клиент не узнаёт, что пора делать refresh. — `Reject an invalid access token with 401`.
+  - `readUser`: нет заголовка `Authorization` (или он пуст) → гость; заголовок есть, но это не валидный Bearer access → `UnauthorizedError`.
+  - Подключать не на `/*`, а там, где нужен пользователь: `/shows/*`, `/favorites/*`, `GET /auth/session`. `login`, `refresh`, `logout` и `health` плохой access не волнует.
+  - Тесты: `user.test.ts` (гость только без заголовка, остальное — 401); поиск и `/session` с плохим токеном → 401; `login`/`refresh`/`logout` с ним работают; у ответа 401 есть CORS-заголовок.
+  - Правила (skill `add-rule`): `auth.md` (контракт `/session`: «всегда 200» → 401 на плохой токен; описание `readUser`), `backend.md`, новое решение в `decisions.md` (уточняет D-92, D-95).
+- **3.1** `core/authTokens/`: `getAuthTokens(): TokenPair | null`, `setAuthTokens`, `clearAuthTokens` поверх `localStorage` с запасным хранением в памяти (механика из `clientId.ts`). Пара — одной записью; битый JSON или не та форма → `null`. `clientId` пока не трогать. — `Add auth token storage`.
+- **3.2** `core/refresh/`: `refreshTokens(send)` — `POST /api/auth/refresh`, новая пара в `authTokens`. `send` — параметр (это `request`), из `http` берётся только тип (`import type`): иначе цикл `http ↔ refresh`, а свой `fetch` запрещён ESLint. — `Add shared token refresh`.
+  - Один общий промис, пока запрос идёт; после завершения сбрасывается. `signal` вызывающего в него не передаётся.
+  - Токены стираются только на 400/401. Сеть и 5xx пару не трогают.
+  - После `await`: если сохранённый refresh уже не тот, что отправляли (logout, другая вкладка), — ничего не писать и не стирать.
+- **3.3** `core/http/`: `POST`, `Authorization: Bearer` только на `/api/*`. 401 у запроса, ушедшего с access (кроме `/api/auth/login`, `refresh`, `logout`; `/session` повторяется): если access в хранилище уже другой — сразу повтор, иначе `refreshTokens(request)`. Повтор один — если после refresh пара новая или стёрта (без токена поиск и сессия ответят как гостю, избранное — снова 401). Пара осталась прежней (сеть, 5xx) → исходная 401. Удалить `core/clientId/`, заменить `X-Client-Id` в `http.test.ts` и тестах `add/remove/fetchFavorites`, поправить комментарии «this browser». — `Send access token and retry after refresh`.
+- **3.4** `auth/`: `login(email)` (сохраняет пару, возвращает `User`), `logout()` (`POST /logout`, `clearAuthTokens()` в `finally`; без токенов в сеть не идёт), `fetchSession(signal)`, `authQueries.all()/session()`, `isInvalidEmailError` (400), `isUnauthorizedError` (401), `index.ts` ресурса. `fetchSession` — обычный `GET`: истёкший access обрабатывает `http` (3.0, 3.3). — `Add auth endpoints and session query`.
+- **3.5** Кеш: `favoriteQueries.list/count({ enabled })` — параметр необязательный (по умолчанию `true`), чтобы презентеры не менять до шага 7. `core/queryClient`: `QueryCache.onError` на 401 → `invalidateQueries` по `SESSION_KEY`; ключ объявлен в `core/queryClient`, `authQueries` берёт его оттуда (`core` не знает про ресурсы). — `Refresh session when a query gets 401`.
+  - Ошибку самого запроса сессии `onError` пропускает: иначе при недоступном `/refresh` получится цикл «401 → инвалидация → 401».
+  - `core/refresh`: refresh отклонён и пара стёрта → тоже инвалидировать `SESSION_KEY`. Повтор поиска без токена вернёт 200, и `onError` не сработает, а email остался бы в шапке.
+- **3.6** `src/api/index.ts`: наружу `login`, `logout`, `authQueries`, `isInvalidEmailError`, `isUnauthorizedError`. `pnpm check`, `arch-review`, проверка в браузере с `ACCESS_TOKEN_TTL_SECONDS=20` (входа в UI ещё нет — пару положить в `localStorage` из ответа `/login`). — `Expose auth API`.
+
+Тесты: refresh и повтор, один refresh на параллельные 401, провал refresh (401 и сеть), logout во время refresh, сессия и поиск с истёкшим access, повтор гостем после отклонённого refresh, нет цикла на 401 сессии, `login`/`logout` пишут и стирают токены.
 
 ## 4. Клиент: таски `src/logic/tasks/`
 
@@ -73,5 +87,5 @@
 - Через 20 секунд звезда работает; в Network `401 → /api/auth/refresh → повтор`; в `localStorage` новая пара.
 - Старый refresh после Logout → 401.
 - Рестарт `server`: после истечения access — гость без ошибок в консоли.
-- Перезагрузка сохраняет вход; поддельный токен — гость; неверный email — ошибка у поля.
+- Перезагрузка сохраняет вход; поддельная пара токенов — гость; неверный email — ошибка у поля.
 - Мобильная ширина, тёмная тема. Скриншоты.
