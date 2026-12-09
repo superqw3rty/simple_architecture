@@ -38,7 +38,7 @@ JWT HS256, payload: `sub` (email), `type`, `exp`; у refresh ещё `jti`. Ни�
 | `POST /login` | `LoginRequest { email }` | `LoginResponse = TokenPair & { user: User }` | 400 — неверный email |
 | `POST /refresh` | `RefreshRequest { refreshToken }` | `RefreshResponse = TokenPair` | 400 — нет поля; 401 — отозван, истёк, подделан |
 | `POST /logout` | `LogoutRequest` | `LogoutResponse { ok: true }` | 400 — нет поля; плохой токен — не ошибка |
-| `GET /session` | — | `Session { user: User \| null }` | нет: всегда 200 |
+| `GET /session` | — | `Session { user: User \| null }` | 401 — токен прислан, но истёк или подделан (D-98); без токена — 200 с `user: null` |
 
 - **`User { email }` — только вошедший**, поле обязательное. Гость — `user: null` в `Session`, а не `User` без полей. Почему: явный `null` проверяет компилятор, а пропавшее опциональное поле молча превращается в гостя.
 - **Общее — сущности, а не ответы ручек.** `User` и `TokenPair` переиспользуются, формы ответов — свои у каждой ручки. Почему: новое поле сессии не должно менять ответ входа.
@@ -61,7 +61,15 @@ import { signAccessToken, signRefreshToken } from '#server/token/index.ts';
 
 ❌ `import { sign } from 'hono/jwt'` в таске или роуте — ESLint.
 
-- **`readUser`** (`routes/middleware/user/`) стоит в `app.ts` после CORS: валидный access → `c.set('userId', email)`, иначе `null`. Поиск работает и для гостя (`isFavorite: false`). Ручки, которым нужен пользователь, берут его через `requireUser(c)` → 401.
+- **`readUser`** (`routes/middleware/user/`) подключён в `app.ts` после CORS к `/auth/session`, `/shows/*` и `/favorites/*` (D-98): нет заголовка `Authorization` → гость (`userId: null`); валидный access → `c.set('userId', email)`; любой другой заголовок (истёк, подделан, refresh вместо access, не Bearer) → 401. Поиск работает и для гостя без токена (`isFavorite: false`). Ручки, которым нужен пользователь, берут его через `requireUser(c)` → 401. `login`, `refresh`, `logout` заголовок не читают: с истёкшим access должно быть можно обновить сессию и выйти.
+- **Почему плохой токен — 401, а не гость.** Клиент узнаёт, что access истёк, только по 401 (`http` делает refresh и повтор). Ответ 200 «гость» не даёт ему повода обновиться: после перезагрузки сессия пропала бы, а в поиске у вошедшего исчезли бы звёзды.
+
+```ts
+// ✅ server/app.ts: только там, где важен пользователь
+app.use('/shows/*', readUser);
+
+// ❌ app.use('/*', readUser) — login, refresh и logout ответят 401 на просроченный access
+```
 - **Email** нормализует таска `login` (`utils/normalizeEmail`): trim, нижний регистр, формат, ≤254 символов. Неверный → `ValidationError` → 400. Один email — один пользователь в любом регистре.
 - Ошибки — доменные (`server/error.ts`): `ValidationError` → 400, `UnauthorizedError` → 401 (`handleError`).
 

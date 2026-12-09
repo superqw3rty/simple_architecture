@@ -56,7 +56,8 @@ auth.post('/logout', async (c) => {
   return c.json<LogoutResponse>({ ok: true });
 });
 
-// Always 200: being a guest is a normal answer, not an error.
+// 200 for a guest without a token: that is a normal answer, not an error.
+// A bad token never gets here: readUser answers 401 first (D-98).
 auth.get('/session', (c) => {
   const email = c.get('userId');
 

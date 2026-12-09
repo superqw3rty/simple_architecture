@@ -23,17 +23,28 @@ describe('readUser', () => {
     expect(await response.json()).toEqual({ userId: EMAIL });
   });
 
-  it.each([undefined, '', 'Bearer', 'Bearer ', 'Bearer garbage', 'Basic YTpi'])(
-    'makes a guest of %j',
+  it.each([undefined, ''])('makes a guest of %j', async (header) => {
+    expect(await (await send('/read', header)).json()).toEqual({ userId: null });
+  });
+
+  it.each(['Bearer', 'Bearer ', 'Bearer garbage', 'Basic YTpi'])(
+    'answers 401 to %j',
     async (header) => {
-      expect(await (await send('/read', header)).json()).toEqual({ userId: null });
+      expect((await send('/read', header)).status).toBe(401);
     },
   );
 
   it('does not take a refresh token for an access token', async () => {
     const response = await send('/read', `Bearer ${await signRefreshToken(EMAIL, 'j1')}`);
 
-    expect(await response.json()).toEqual({ userId: null });
+    expect(response.status).toBe(401);
+  });
+
+  it('answers 401 to an expired access token', async () => {
+    // Signed "in 1970", so it ran out long ago.
+    const response = await send('/read', `Bearer ${await signAccessToken(EMAIL, 0)}`);
+
+    expect(response.status).toBe(401);
   });
 });
 

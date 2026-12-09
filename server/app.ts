@@ -19,7 +19,12 @@ app.use(
 );
 
 // After CORS: a preflight carries no token and needs none.
-app.use('/*', readUser);
+// Only where the user matters: login, refresh and logout must work with an expired access.
+const USER_PATHS = ['/auth/session', '/shows/*', '/favorites/*'];
+
+for (const path of USER_PATHS) {
+  app.use(path, readUser);
+}
 
 app.onError(handleError);
 

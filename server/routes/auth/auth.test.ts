@@ -48,6 +48,29 @@ describe('/api/auth', () => {
     expect(await response.json()).toEqual({ user: null });
   });
 
+  it('answers 401 to a session with a bad token', async () => {
+    const response = await app.request('/api/auth/session', bearer('garbage'));
+
+    expect(response.status).toBe(401);
+  });
+
+  it('signs in, refreshes and logs out whatever the Authorization header says', async () => {
+    const send = async (path: string, body: object): Promise<Response> =>
+      app.request(`/api/auth${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer garbage' },
+        body: JSON.stringify(body),
+      });
+
+    const first = await send('/login', { email: 'alice@mail.com' });
+    const { refreshToken } = await json<LoginResponse>(first);
+    const second = await send('/refresh', { refreshToken });
+    const pair = await json<TokenPair>(second);
+    const last = await send('/logout', { refreshToken: pair.refreshToken });
+
+    expect([first.status, second.status, last.status]).toEqual([200, 200, 200]);
+  });
+
   it.each(['{"email":"alice"}', '{}', 'null', '{oops', ''])(
     'answers 400 to a login with the body %j',
     async (body) => {

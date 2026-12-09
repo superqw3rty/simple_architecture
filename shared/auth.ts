@@ -33,7 +33,10 @@ export interface LogoutResponse {
   ok: true;
 }
 
-/** GET /api/auth/session — always 200: a guest is { user: null }, not an error. */
+/**
+ * GET /api/auth/session — 200 without a token: a guest is { user: null }, not an error.
+ * A token that is expired or forged gets 401, so the client knows it has to refresh (D-98).
+ */
 export interface Session {
   user: User | null;
 }

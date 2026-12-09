@@ -94,8 +94,9 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 
 ## Избранное и пользователь (D-90)
 
-- Пользователь — email из access-токена (`auth.md`). `readUser` кладёт его в контекст (`c.get('userId')`), гость — `null`.
-- Ручки избранного берут пользователя через `requireUser(c)`: при `null` он бросает `UnauthorizedError` → 401. Поиск работает и для гостя, просто все `isFavorite: false`.
+- Пользователь — email из access-токена (`auth.md`). `readUser` кладёт его в контекст (`c.get('userId')`). Гость — запрос **без** заголовка `Authorization`: `null`. Заголовок с плохим токеном — не гость, а 401 (D-98, `auth.md`).
+- Ручки избранного берут пользователя через `requireUser(c)`: при `null` он бросает `UnauthorizedError` → 401. Поиск работает и для гостя без токена, просто все `isFavorite: false`.
+- `readUser` подключается в `app.ts` по путям (`/auth/session`, `/shows/*`, `/favorites/*`), а не на `/*`. Новая ручка, которой важен пользователь, добавляет свою строку. Почему: `login`, `refresh` и `logout` не должны падать на просроченном access.
 - **Хранилище — `Map`**, как кеш (D-64, D-69): `Map<UserId, Map<ShowId, Show>>` в `entities/favorites/`, `UserId` — email в нижнем регистре. Снаружи — только функции (`listFavorites`, `isFavorite`, `countFavorites`, `putFavorite`, `deleteFavorite`, `resetFavorites`). Пользователь без единого шоу удаляется из `Map`. Вышел и вошёл тем же email — список на месте; рестарт сервера стирает всё.
 - **Список — в порядке добавления, старые сверху**: `Map` помнит этот порядок, `listFavorites` отдаёт его как есть. Повторный `PUT` шоу не переставляет.
 - **Шоу берётся из TVmaze по id** через `fetchWithCache('/shows/:id')` и `mapShow`, а не из тела запроса: клиент не может сохранить выдуманное шоу.

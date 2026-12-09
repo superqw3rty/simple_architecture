@@ -37,6 +37,7 @@ export function signRefreshToken(email: string, jti: string, now = Date.now()): 
 async function readPayload(token: string, type: TokenType): Promise<Payload | null> {
   try {
     const payload = await verify(token, JWT_SECRET, ALG);
+
     return payload.type === type ? payload : null;
   } catch {
     return null;
@@ -49,6 +50,7 @@ function isFilled(value: unknown): value is string {
 
 export async function verifyAccessToken(token: string): Promise<string | null> {
   const payload = await readPayload(token, 'access');
+
   return isFilled(payload?.sub) ? payload.sub : null;
 }
 
