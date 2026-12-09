@@ -19,7 +19,7 @@
 
 ## 3. Клиент: `@/api` (и 401 на сервере)
 
-Подробный разбор с кодом — **`hw3-step3.md`** (пока только 3.0).
+Подробный разбор с кодом — **`hw3-step3.md`** (3.0–3.2).
 
 Порядок — снизу вверх. Модуль — папка с `<name>.ts`, `<name>.test.ts`, `index.ts` (`check:arch`). Каждый подшаг — зелёный `pnpm check` и свой коммит.
 
@@ -29,7 +29,7 @@
   - Тесты: `user.test.ts` (гость только без заголовка, остальное — 401); поиск и `/session` с плохим токеном → 401; `login`/`refresh`/`logout` с ним работают; у ответа 401 есть CORS-заголовок.
   - Правила (skill `add-rule`): `auth.md` (контракт `/session`: «всегда 200» → 401 на плохой токен; описание `readUser`), `backend.md`, новое решение в `decisions.md` (уточняет D-92, D-95).
 - **3.1** `core/authTokens/`: `getAuthTokens(): TokenPair | null`, `setAuthTokens`, `clearAuthTokens` поверх `localStorage` с запасным хранением в памяти (механика из `clientId.ts`). Пара — одной записью; битый JSON или не та форма → `null`. `clientId` пока не трогать. — `Add auth token storage`.
-- **3.2** `core/refresh/`: `refreshTokens(send)` — `POST /api/auth/refresh`, новая пара в `authTokens`. `send` — параметр (это `request`), из `http` берётся только тип (`import type`): иначе цикл `http ↔ refresh`, а свой `fetch` запрещён ESLint. — `Add shared token refresh`.
+- **3.2** `core/refresh/`: `refreshTokens(send)` — `POST /api/auth/refresh`, новая пара в `authTokens`. `send` — параметр (это `request`) с узким типом, объявленным в самом `refresh.ts`; `http` не импортируется вовсе: иначе цикл `http ↔ refresh`, а свой `fetch` запрещён ESLint. — `Add shared token refresh`.
   - Один общий промис, пока запрос идёт; после завершения сбрасывается. `signal` вызывающего в него не передаётся.
   - Токены стираются только на 400/401. Сеть и 5xx пару не трогают.
   - После `await`: если сохранённый refresh уже не тот, что отправляли (logout, другая вкладка), — ничего не писать и не стирать.
