@@ -11,7 +11,7 @@ const stubFetch = (response: () => Response): Mock<typeof fetch> => {
 const LIST: FavoritesList = { items: [], count: 0 };
 
 describe('fetchFavorites', () => {
-  it('gets the list from our API with the browser id and the signal', async () => {
+  it('gets the list from our API with the signal', async () => {
     const mock = stubFetch(() => Response.json(LIST));
     const { signal } = new AbortController();
 
@@ -22,7 +22,6 @@ describe('fetchFavorites', () => {
       expect.objectContaining({
         method: 'GET',
         signal,
-        headers: expect.objectContaining({ 'X-Client-Id': expect.any(String) }),
       }),
     );
   });

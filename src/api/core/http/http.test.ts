@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { ApiError } from '../ApiError';
+import { clearAuthTokens } from '../authTokens';
 import { request } from './http';
-
-vi.mock('../clientId', () => ({ getClientId: (): string => 'test-client-id' }));
 
 // API_URL is read on import: a getter lets every case pick its own value.
 const config = vi.hoisted(() => ({ apiUrl: '' }));
@@ -12,9 +11,10 @@ vi.mock('../config', () => ({
   },
 }));
 
-const stubFetch = (
-  impl: () => Promise<unknown>,
-): Mock<(...args: unknown[]) => Promise<unknown>> => {
+type Init = { method: string; headers: Record<string, string> };
+type FetchMock = Mock<(url: string, init: Init) => Promise<Response>>;
+
+const stubFetch = (impl: (url: string, init: Init) => Promise<Response>): FetchMock => {
   const mock = vi.fn(impl);
   vi.stubGlobal('fetch', mock);
   return mock;
@@ -22,11 +22,15 @@ const stubFetch = (
 
 const okJson = (): Promise<Response> => Promise.resolve(Response.json({}));
 
-describe('request', () => {
-  beforeEach(() => {
-    config.apiUrl = '';
-  });
+const status = (code: number): Response => new Response(null, { status: code });
 
+beforeEach(() => {
+  config.apiUrl = '';
+  localStorage.clear();
+  clearAuthTokens();
+});
+
+describe('request', () => {
   it('builds the query string and returns parsed JSON', async () => {
     const mock = stubFetch(() => Promise.resolve(Response.json([1, 2])));
 
@@ -67,28 +71,16 @@ describe('request', () => {
     expect(mock.mock.calls[0]?.[0]).toBe('https://x.test/items');
   });
 
-  it('sends X-Client-Id to our API only', async () => {
+  it.each(['PUT', 'POST'] as const)('sends the body of a %s as JSON', async (method) => {
     const mock = stubFetch(okJson);
 
-    await request('/api/favorites');
-    await request('https://x.test/items');
-
-    const [, ours] = mock.mock.calls[0] as [string, { headers: Record<string, string> }];
-    const [, foreign] = mock.mock.calls[1] as [string, { headers: Record<string, string> }];
-    expect(ours.headers['X-Client-Id']).toBe('test-client-id');
-    expect(foreign.headers).not.toHaveProperty('X-Client-Id');
-  });
-
-  it('sends the body as JSON', async () => {
-    const mock = stubFetch(okJson);
-
-    await request('/api/items/1', { method: 'PUT', body: { id: 1 } });
+    await request('/api/items/1', { method, body: { id: 1 } });
 
     expect(mock).toHaveBeenCalledWith(
       '/api/items/1',
       expect.objectContaining({
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Client-Id': 'test-client-id' },
+        method,
+        headers: { 'Content-Type': 'application/json' },
         body: '{"id":1}',
       }),
     );
@@ -103,7 +95,7 @@ describe('request', () => {
   });
 
   it('rejects with ApiError carrying the status', async () => {
-    stubFetch(() => Promise.resolve(new Response(null, { status: 503 })));
+    stubFetch(() => Promise.resolve(status(503)));
 
     await expect(request('https://x.test')).rejects.toMatchObject({
       name: 'ApiError',

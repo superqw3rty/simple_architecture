@@ -11,7 +11,7 @@ const stubFetch = (response: () => Response): Mock<typeof fetch> => {
 const STATUS: FavoriteStatus = { isFavorite: true, count: 1 };
 
 describe('addFavorite', () => {
-  it('sends PUT for the show id with the browser id and the signal', async () => {
+  it('sends PUT for the show id with the signal', async () => {
     const mock = stubFetch(() => Response.json(STATUS));
     const { signal } = new AbortController();
 
@@ -22,7 +22,6 @@ describe('addFavorite', () => {
       expect.objectContaining({
         method: 'PUT',
         signal,
-        headers: expect.objectContaining({ 'X-Client-Id': expect.any(String) }),
       }),
     );
   });

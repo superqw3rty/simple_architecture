@@ -447,3 +447,157 @@ refreshTokens(send):
 - Проверку «это отказ сервера» вынесите в функцию: `error instanceof ApiError && (error.status === 400 || error.status === 401)`.
 - Сверку после `await` тоже вынесите (`isStillCurrent(sent)`): она нужна и на успехе, и на отказе.
 - `runRefresh` — `async`-функция, внутри которой ловятся все ошибки `send`: тогда `refreshTokens` по построению не бросает.
+
+---
+
+## 3.3. `http` шлёт токен и повторяет запрос после refresh
+
+**Коммит:** `Send access token and retry after refresh`.
+
+### Что должно получиться
+
+Сейчас `request` ничего не знает про вход и шлёт старый заголовок `X-Client-Id`, который сервер больше не читает. После этого подшага:
+
+1. к каждому запросу на `/api/*` он прикладывает access-токен;
+2. если сервер ответил 401, он обновляет токен (`refreshTokens` из 3.2) и отправляет тот же запрос ещё раз.
+
+Вызывающий код об этом не узнаёт: он просто получает данные.
+
+```
+request('/api/favorites')
+  → GET /api/favorites     Authorization: Bearer A1   ← 401, A1 истёк
+  → POST /api/auth/refresh { refreshToken: R1 }       ← 200, пара A2 + R2
+  → GET /api/favorites     Authorization: Bearer A2   ← 200
+возвращает список
+```
+
+### Что сделать
+
+1. В `core/http/http.ts` — три изменения: метод `POST`, заголовок `Authorization`, повтор после 401.
+2. Удалить папку `core/clientId/`.
+3. Поправить тесты и комментарии, где остался `X-Client-Id`.
+
+### Шаг 1. Метод `POST`
+
+Он нужен для refresh (и в 3.4 для входа и выхода):
+
+```ts
+method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+```
+
+### Шаг 2. Вынести отправку в функцию `send`
+
+Теперь один и тот же запрос иногда уходит дважды, с разными токенами. Поэтому `fetch` переезжает в отдельную функцию. Это почти тот же код, что сейчас лежит в первом `try`, но вместо `X-Client-Id` — токен из параметра:
+
+```ts
+/** One exchange with the server. Any HTTP status is a response, not an error. */
+async function send(
+  url: string,
+  { method = 'GET', params, body, signal }: RequestConfig,
+  accessToken: string | undefined,
+): Promise<Response> {
+  const hasBody = body !== undefined;
+  const headers = {
+    ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+    ...(hasBody && { 'Content-Type': 'application/json' }),
+  };
+
+  try {
+    return await fetch(buildUrl(url, params), {
+      method,
+      headers,
+      body: hasBody ? JSON.stringify(body) : undefined,
+      signal,
+    });
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error;
+    }
+    throw new ApiError('Network error. Check your connection and try again.', 0, { cause: error });
+  }
+}
+```
+
+### Шаг 3. Повтор после 401
+
+Это главная часть, её напишите сами по комментариям:
+
+```ts
+/** A 401 from these is the answer itself, a new access token would not change it. */
+const NO_REFRESH_URLS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout'];
+
+/** True when the stored token is no longer the one that got the 401, so a retry makes sense. */
+async function renewAccessToken(rejected: string): Promise<boolean> {
+  // 1. Если в хранилище всё ещё токен rejected — await refreshTokens(request).
+  // 2. Вернуть true, если access в хранилище теперь НЕ равен rejected.
+}
+
+export async function request<T>(url: string, config: RequestConfig = {}): Promise<T> {
+  // 1. Токен берём только для своего API:
+  //    url начинается с '/api/' → getAuthTokens()?.accessToken, иначе undefined.
+  // 2. let response = await send(url, config, accessToken);
+  // 3. Если response.status === 401, и токен был, и url не из NO_REFRESH_URLS,
+  //    и renewAccessToken вернул true —
+  //    отправить ещё раз с токеном, который лежит в хранилище СЕЙЧАС.
+  // 4. Дальше без изменений: !response.ok → ApiError, иначе прочитать JSON.
+}
+```
+
+`renewAccessToken` покрывает все случаи одной проверкой:
+
+| Что в хранилище после 401 | Что делаем |
+|---|---|
+| тот же access | вызываем refresh |
+| ↳ refresh удался, access новый | повторяем с новым |
+| ↳ refresh отклонён, пара стёрта | повторяем без токена: поиск и сессия ответят как гостю, избранное — снова 401 |
+| ↳ refresh не дошёл (сеть, 500), access прежний | не повторяем, наружу уходит 401 |
+| уже другой access (обновил соседний запрос или вкладка) | refresh не нужен, повторяем с ним |
+| пусто (пользователь вышел) | refresh не нужен, повторяем без токена |
+
+### Почему именно так
+
+- **Повтор ровно один.** Повторяем через `send`, а не через `request`: если и повтор получит 401, это будет обычная ошибка, а не бесконечный круг.
+- **`/api/auth/refresh` обязательно в исключениях.** Refresh сам идёт через `request`. Если на его 401 снова вызвать `refreshTokens`, он вернёт тот же идущий промис, и запрос будет ждать сам себя вечно.
+- **`/api/auth/session` не в исключениях.** После перезагрузки через 15 минут именно он первым получит 401 и должен обновить токен.
+- **Токен только на `/api/*`.** Чужой сайт не должен получить наш токен.
+- **`refreshTokens(request)`** — тот самый параметр `send` из 3.2. Цикла импортов нет: `http` импортирует `refresh`, обратно ничего.
+
+### Шаг 4. Убрать `clientId`
+
+| Где | Что сделать |
+|---|---|
+| `src/api/core/clientId/` | удалить папку целиком |
+| `core/http/http.ts` | убрать импорт `getClientId` |
+| `core/http/http.test.ts` | убрать `vi.mock('../clientId', …)`; тест про `X-Client-Id` заменить тестом про `Authorization`; в тесте «sends the body as JSON» в `headers` остаётся только `Content-Type` |
+| тесты `addFavorite`, `removeFavorite`, `fetchFavorites` | убрать ожидание `X-Client-Id` в `headers` (заголовки проверяет тест `http`) |
+| комментарии в `addFavorite.ts`, `removeFavorite.ts`, `fetchFavorites.ts` | «of this browser» → «of the signed-in user», без `X-Client-Id` |
+| комментарий в `shared/shows.ts` | то же |
+
+### Тесты (`http.test.ts` и `http.auth.test.ts`, D-99)
+
+`localStorage` настоящий (`setAuthTokens` в начале теста, очистка в `beforeEach`), `fetch` — заглушка, которая отвечает по очереди (`mockResolvedValueOnce`) или смотрит на URL.
+
+| Кейс | Ожидание |
+|---|---|
+| есть токены, запрос на `/api/…` | есть `Authorization: Bearer <access>` |
+| токенов нет | заголовка нет |
+| чужой URL при наличии токенов | заголовка нет |
+| 401 → refresh 200 → повтор 200 | вернулись данные; три вызова `fetch`; в повторе новый токен |
+| два запроса получили 401 одновременно | refresh вызван один раз, оба вернули данные |
+| пока запрос шёл, в хранилище появился другой access | повтор с ним, без refresh |
+| refresh ответил 401 | пара стёрта, повтор без `Authorization` |
+| refresh ответил 500 | `ApiError` со статусом 401, повтора нет, пара на месте |
+| повтор тоже получил 401 | `ApiError` 401, второго refresh нет |
+| 401 без токена | `ApiError` 401, один вызов `fetch` |
+| 401 от `/api/auth/login`, `refresh`, `logout` | один вызов `fetch` |
+| 401 от `/api/auth/session` | refresh и повтор |
+| 403 или 500 | refresh не вызывается |
+
+### Готово, когда
+
+- `pnpm check` зелёный;
+- `http.ts` не длиннее 120 строк;
+- поиск по `src/` и `shared/` не находит `clientId` и `X-Client-Id`;
+- коммит `Send access token and retry after refresh`.
+
+В браузере поиск должен работать как раньше. Входа в интерфейсе ещё нет, поэтому избранное отвечает 401 — так и было до этого шага.
