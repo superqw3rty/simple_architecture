@@ -727,3 +727,120 @@ export { logout } from './logout';
 - `pnpm check` зелёный;
 - `src/api/index.ts` не изменён;
 - коммит `Add auth endpoints and session query`.
+
+---
+
+## 3.5. Сессия в кеше узнаёт, что пользователь вышел
+
+**Коммит:** `Refresh session when a query gets 401`.
+
+### Задача
+
+Кто вошёл, приложение узнаёт из запроса сессии (`authQueries.session()`) и держит ответ в кеше вечно (`staleTime: Infinity`). Если refresh-токен умер (прошло 5 дней, сервер перезапустили), токены стираются, а в кеше всё ещё лежит `{ user: { email } }`. В шапке так и будет висеть email человека, который уже не вошёл.
+
+Нужно сказать кешу «сессия устарела, спроси заново» в двух случаях:
+
+1. refresh отклонён и пара стёрта;
+2. какой-то запрос данных всё-таки получил 401.
+
+«Сказать заново спросить» — это `invalidateQueries({ queryKey: SESSION_KEY })`.
+
+Заодно гостю не нужно запрашивать избранное: ему всё равно ответят 401.
+
+### Что сделать
+
+| № | Где | Что |
+|---|---|---|
+| 1 | `core/queryClient` | объявить `SESSION_KEY` |
+| 2 | `auth/authQueries` | брать ключ оттуда |
+| 3 | `core/queryClient` | на 401 от любого запроса инвалидировать сессию |
+| 4 | `core/refresh` | после стирания пары инвалидировать сессию |
+| 5 | `favorites/favoriteQueries` | параметр `enabled` |
+
+### 1. Ключ сессии
+
+В `queryClient.ts`:
+
+```ts
+/** The key of the session query. Declared here because core must not import a resource. */
+export const SESSION_KEY = ['auth', 'session'] as const;
+```
+
+И экспортировать из `core/queryClient/index.ts` рядом с `queryClient`.
+
+### 2. `authQueries`
+
+Вместо `['auth', 'session'] as const` в `queryKey` — `SESSION_KEY` из `'../../core/queryClient'`. Тип: `type SessionKey = typeof SESSION_KEY;`. Поведение не меняется, тесты `authQueries` остаются зелёными.
+
+### 3. Реакция на 401
+
+У `QueryClient` есть общий обработчик ошибок всех запросов:
+
+```ts
+export function createQueryClient(): QueryClient {
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({
+      onError: (error, query): void => {
+        // Если это 401 (isUnauthorizedError из '../ApiError')
+        // и упал НЕ запрос самой сессии —
+        // void client.invalidateQueries({ queryKey: SESSION_KEY });
+      },
+    }),
+    defaultOptions: { /* как сейчас */ },
+  });
+
+  return client;
+}
+```
+
+Как понять, что упал запрос сессии: `query.queryHash === hashKey(SESSION_KEY)` (`hashKey` — из `@tanstack/react-query`).
+
+**Почему сессию пропускаем.** Иначе так: запрос сессии получил 401 → инвалидируем сессию → она запрашивается снова → снова 401 → и по кругу. Такое возможно, когда `/refresh` недоступен.
+
+### 4. Refresh отклонён
+
+В `refresh.ts`, там, где вызывается `clearAuthTokens()`:
+
+```ts
+clearAuthTokens();
+void queryClient.invalidateQueries({ queryKey: SESSION_KEY });
+```
+
+**Почему пункта 3 мало.** После отклонённого refresh `http` повторяет запрос без токена. Поиск для гостя отвечает 200, ошибки нет, `onError` не срабатывает.
+
+Только когда пара действительно стёрта: на успехе, на сбое сети, на 500 и при паре от другой вкладки инвалидировать нечего.
+
+### 5. `enabled` у избранного
+
+```ts
+favoriteQueries.list({ enabled: false })   // запрос не уходит
+favoriteQueries.list()                     // как раньше, enabled: true
+```
+
+То же для `count`. Параметр необязательный, чтобы не менять компоненты: гостя они начнут различать в шаге 7.
+
+```ts
+interface FavoritesQueryParams {
+  enabled?: boolean;
+}
+
+list: ({ enabled = true }: FavoritesQueryParams = {}) => // передать enabled в listOptions и дальше в queryOptions
+```
+
+### Тесты
+
+| Файл | Что проверить |
+|---|---|
+| `queryClient.test.ts` | запрос упал с 401 → сессия помечена устаревшей (`getQueryState(SESSION_KEY)?.isInvalidated`); с 500 → нет; 401 у самого запроса сессии → `invalidateQueries` не вызван |
+| `refresh.session.test.ts` (новый, D-99) | refresh ответил 400 или 401 → `invalidateQueries` вызван с `SESSION_KEY`; успех, 500, пара из другой вкладки → не вызван |
+| `favoriteQueries.test.ts` | без параметра `enabled: true`; с `{ enabled: false }` → `false`, у `list` и `count` |
+
+В тестах `refresh` — `vi.spyOn(queryClient, 'invalidateQueries')`. Отдельный файл нужен, потому что в `refresh.test.ts` не хватает места до лимита 120 строк.
+
+### Готово, когда
+
+- `pnpm check` зелёный;
+- компоненты и `src/api/index.ts` не изменены;
+- коммит `Refresh session when a query gets 401`.
+
+В интерфейсе пока ничего не поменяется: сессию он ещё не показывает.

@@ -1,8 +1,9 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { Session } from '#shared';
+import { SESSION_KEY } from '../../core/queryClient';
 import { fetchSession } from '../fetchSession';
 
-type SessionKey = readonly ['auth', 'session'];
+type SessionKey = typeof SESSION_KEY;
 type SessionOptions = ReturnType<typeof queryOptions<Session, Error, Session, SessionKey>>;
 
 export const authQueries = {
@@ -10,7 +11,7 @@ export const authQueries = {
 
   session: (): SessionOptions =>
     queryOptions({
-      queryKey: ['auth', 'session'] as const,
+      queryKey: SESSION_KEY,
       queryFn: ({ signal }) => fetchSession(signal),
       staleTime: Infinity,
     }),

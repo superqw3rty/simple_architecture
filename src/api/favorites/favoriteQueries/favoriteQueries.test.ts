@@ -24,6 +24,17 @@ describe('favoriteQueries', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/favorites');
   });
 
+  it('is enabled unless asked otherwise', () => {
+    expect(favoriteQueries.list().enabled).toBe(true);
+    expect(favoriteQueries.count().enabled).toBe(true);
+    expect(favoriteQueries.list({}).enabled).toBe(true);
+  });
+
+  it('can be switched off for a guest', () => {
+    expect(favoriteQueries.list({ enabled: false }).enabled).toBe(false);
+    expect(favoriteQueries.count({ enabled: false }).enabled).toBe(false);
+  });
+
   it('counts from the same cache entry as the list', () => {
     expect(favoriteQueries.count().queryKey).toEqual(favoriteQueries.list().queryKey);
     expect(favoriteQueries.count().select?.({ items: [], count: 4 })).toBe(4);

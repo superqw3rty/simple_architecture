@@ -13,8 +13,17 @@ type FavoritesListOptions<TData> = ReturnType<
   typeof queryOptions<FavoritesList, Error, TData, FavoritesListKey>
 >;
 
-const listOptions = <TData>(select?: (list: FavoritesList) => TData): FavoritesListOptions<TData> =>
+interface FavoritesQueryParams {
+  /** Pass false for a guest: the server would answer 401. */
+  enabled?: boolean;
+}
+
+const listOptions = <TData>(
+  { enabled = true }: FavoritesQueryParams,
+  select?: (list: FavoritesList) => TData,
+): FavoritesListOptions<TData> =>
   queryOptions({
+    enabled,
     queryKey: [...favoriteQueries.all(), 'list'] as const,
     queryFn: ({ signal }) => fetchFavorites(signal),
     staleTime: LIST_STALE_TIME,
@@ -32,11 +41,13 @@ const listOptions = <TData>(select?: (list: FavoritesList) => TData): FavoritesL
 export const favoriteQueries = {
   all: (): FavoritesKey => ['favorites'] as const,
 
-  list: (): FavoritesListOptions<FavoritesList> => listOptions<FavoritesList>(),
+  list: (params: FavoritesQueryParams = {}): FavoritesListOptions<FavoritesList> =>
+    listOptions<FavoritesList>(params),
 
   /**
    * Only the number of favorites. The same key as `list()`, so it shares its request and cache;
    * `select` re-renders the caller only when the number changes, not on every list change.
    */
-  count: (): FavoritesListOptions<number> => listOptions((list) => list.count),
+  count: (params: FavoritesQueryParams = {}): FavoritesListOptions<number> =>
+    listOptions(params, (list) => list.count),
 };

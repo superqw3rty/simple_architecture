@@ -231,7 +231,7 @@ export default defineConfig([
   },
 
   // 5a. The API layer knows nothing about React. From TanStack Query it takes only
-  // the framework-free parts: the client and the queryOptions() helper.
+  // the framework-free parts: the client, its cache, queryOptions() and hashKey() (D-101).
   {
     files: ['src/api/**/*.ts'],
     rules: {
@@ -242,8 +242,9 @@ export default defineConfig([
             { name: 'react', message: 'src/api does not depend on React (docs/ai/api-layer.md).' },
             {
               name: '@tanstack/react-query',
-              allowImportNames: ['QueryClient', 'queryOptions'],
-              message: 'src/api uses only QueryClient and queryOptions (docs/ai/api-layer.md).',
+              allowImportNames: ['QueryClient', 'QueryCache', 'queryOptions', 'hashKey'],
+              message:
+                'src/api uses only QueryClient, QueryCache, queryOptions, hashKey (docs/ai/api-layer.md).',
             },
             {
               name: '@tanstack/react-router',

@@ -1,6 +1,7 @@
 import type { RefreshResponse, TokenPair } from '#shared';
 import { ApiError } from '../ApiError';
 import { clearAuthTokens, getAuthTokens, setAuthTokens } from '../authTokens';
+import { queryClient, SESSION_KEY } from '../queryClient';
 
 /** Passed in by the caller (`request`): importing `http` here would create a cycle. */
 type Send = <T>(url: string, config: { method: 'POST'; body: unknown }) => Promise<T>;
@@ -34,6 +35,8 @@ async function runRefresh(send: Send): Promise<void> {
   } catch (error) {
     if (isRejected(error) && isStillStored(sent)) {
       clearAuthTokens();
+      // The retry goes out as a guest and succeeds, so no query would report the sign-out.
+      void queryClient.invalidateQueries({ queryKey: SESSION_KEY });
     }
   }
 }

@@ -50,7 +50,7 @@ shared/                     # контракт API: типы ответов, о�
 4. **Тип ответа — из контракта `#shared`** (`ShowsPage`, `FavoritesList`), маппинга на фронте нет. Компоненты берут те же типы через `@/types/show`. Изменился ответ — меняется `shared/`, и `tsc` покажет оба конца.
 5. **Ошибки — всегда `ApiError`** с понятным пользователю `message` и `status`; снаружи слоя их различают только функции-вопросы из `@/api` (D-86). `AbortError` пробрасывается как есть — TanStack Query распознаёт отмену сам.
 6. **Чтение из React — только через фабрику запросов** и `useQuery` в хуке (см. `data-fetching.md`). **Запись — только из таски** (`tasks.md`, D-56). View, презентеры напрямую и чистые функции API не вызывают.
-7. **API-слой не импортирует** `react`, компоненты, хуки, таски, сторы. Из `@tanstack/react-query` — только `QueryClient` и `queryOptions` (обычные функции без React; `keepPreviousData` тоже нельзя). Зависимость направлена только внутрь: `hooks → api → types`. Проверяет ESLint.
+7. **API-слой не импортирует** `react`, компоненты, хуки, таски, сторы. Из `@tanstack/react-query` — только `QueryClient`, `QueryCache`, `queryOptions` и `hashKey` (D-101): они не зависят от React; остальное, включая `keepPreviousData`, нельзя. `QueryCache` нужен общему обработчику ошибок в `core/queryClient`. Зависимость направлена только внутрь: `hooks → api → types`. Проверяет ESLint.
 8. URL и параметры не склеиваются руками — параметры передаются в `request(url, { params })`; `undefined` в URL не попадает.
 9. **Фабрика запросов** `<entity>Queries/` — объект с методами: уровни ключа (`all()`, `pages()`) и `queryOptions` на каждый эндпоинт. `queryFn` пробрасывает `signal` из контекста запроса.
 
