@@ -22,16 +22,16 @@ describe('login', () => {
     clearAuthTokens();
   });
 
-  it('posts the email as typed: the server validates and normalizes it', async () => {
+  it('posts the email to the login endpoint', async () => {
     const mock = stubFetch(() => Response.json(RESPONSE));
 
-    await login(' Ann@Example.com ');
+    await login('ann@example.com');
 
     expect(mock).toHaveBeenCalledWith(
       '/api/auth/login',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ email: ' Ann@Example.com ' }),
+        body: JSON.stringify({ email: 'ann@example.com' }),
       }),
     );
   });

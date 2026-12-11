@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TOGGLE_FAVORITE_ERROR } from '@/logic/tasks/toggleFavorite';
-import { FAILURE_TEXT, LIMIT_TEXT } from '../../constants';
+import { FAILURE_TEXT, LIMIT_TEXT, SIGNED_OUT_TEXT } from '../../constants';
 import { getResultToast } from './getResultToast';
 
 describe('getResultToast', () => {
@@ -28,6 +28,12 @@ describe('getResultToast', () => {
     const result = { isFavorite: false, error: TOGGLE_FAVORITE_ERROR.limit };
 
     expect(getResultToast(result, 'Murder')).toEqual({ kind: 'error', text: LIMIT_TEXT });
+  });
+
+  it('asks to sign in again when the session is over', () => {
+    const result = { isFavorite: false, error: TOGGLE_FAVORITE_ERROR.signedOut };
+
+    expect(getResultToast(result, 'Murder')).toEqual({ kind: 'error', text: SIGNED_OUT_TEXT });
   });
 
   it('gives the general text for any other failure', () => {

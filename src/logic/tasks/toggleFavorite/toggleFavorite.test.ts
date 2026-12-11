@@ -1,8 +1,10 @@
 import type { FavoriteStatus } from '#shared';
 import {
   addFavorite,
+  authQueries,
   favoriteQueries,
   isFavoritesLimitError,
+  isUnauthorizedError,
   queryClient,
   removeFavorite,
   showQueries,
@@ -16,6 +18,7 @@ vi.mock('@/api', async (importOriginal) => ({
   addFavorite: vi.fn(),
   removeFavorite: vi.fn(),
   isFavoritesLimitError: vi.fn(),
+  isUnauthorizedError: vi.fn(),
 }));
 
 const ADDED: FavoriteStatus = { isFavorite: true, count: 3 };
@@ -86,6 +89,21 @@ describe('toggleFavorite', () => {
     });
 
     expect(queryClient.invalidateQueries).not.toHaveBeenCalled();
+  });
+
+  it('reports a lost sign-in as signedOut and only asks again who the user is', async () => {
+    vi.mocked(addFavorite).mockRejectedValue(new Error('401'));
+    vi.mocked(isUnauthorizedError).mockReturnValue(true);
+
+    await expect(toggleFavorite(7, false)).resolves.toEqual({
+      isFavorite: false,
+      error: TOGGLE_FAVORITE_ERROR.signedOut,
+    });
+
+    expect(queryClient.invalidateQueries).toHaveBeenCalledTimes(1);
+    expect(queryClient.invalidateQueries).toHaveBeenCalledWith({
+      queryKey: authQueries.session().queryKey,
+    });
   });
 
   it('reports any other failure as failed and keeps the star as it was', async () => {

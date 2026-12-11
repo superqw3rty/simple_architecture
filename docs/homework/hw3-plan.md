@@ -44,6 +44,8 @@
 
 ## 4. Клиент: таски `src/logic/tasks/`
 
+Подробный разбор — **`hw3-step4.md`**. Общий для входа и выхода сброс кеша — таска `applySession/`.
+
 - `login/`: `{ error: 'invalidEmail' | 'failed' | null }`; `setQueryData(authQueries.session().queryKey, { user })`, `removeQueries(favoriteQueries.all())`, `invalidateQueries(showQueries.all())`.
 - `logout/`: сессия `{ user: null }`, тот же сброс кешей, не бросает.
 - `toggleFavorite`: ошибка `signedOut` (`isUnauthorizedError`) + инвалидация сессии; текст toast — в `getResultToast`.
