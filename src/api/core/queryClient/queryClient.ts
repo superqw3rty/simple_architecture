@@ -2,7 +2,7 @@ import { hashKey, QueryCache, QueryClient } from '@tanstack/react-query';
 import { ApiError, isUnauthorizedError } from '../ApiError';
 
 /** The key of the session query. Declared here because core must not import a resource. */
-export const SESSION_KEY = ['auth', 'session'];
+export const SESSION_KEY = ['auth', 'session'] as const;
 
 /** Retries after the first failure. Total attempts = MAX_RETRIES + 1. */
 const MAX_RETRIES = 2;
