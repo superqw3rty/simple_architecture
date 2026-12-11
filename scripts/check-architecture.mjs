@@ -367,6 +367,9 @@ function checkUnitFolder(dir, kind, rule) {
   const name = basename(dir);
   const entries = readdirSync(dir, { withFileTypes: true });
   const files = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
+  if (kind === 'module' && /^is[A-Z]\w*Error$/.test(name)) {
+    report(dir, 'an error check lives in the module of its request or in core/ApiError (D-100)');
+  }
   const expected = [`${name}.ts`, `${name}.test.ts`, 'index.ts'];
   const helperHint = kind === 'task' || kind === 'util' ? '; a helper goes to utils/<name>/' : '';
 

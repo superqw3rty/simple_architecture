@@ -20,8 +20,8 @@ src/api/
     fetchShowsPage/         # fetchShowsPage.ts, fetchShowsPage.test.ts, index.ts
     showQueries/            # фабрика запросов ресурса
     index.ts                # наружу: фабрика ресурса и пишущие эндпоинты (D-74)
-  favorites/                # addFavorite/, removeFavorite/, fetchFavorites/, favoriteQueries/, isFavoritesLimitError/, index.ts
-  auth/                     # login/, logout/, fetchSession/, authQueries/, isInvalidEmailError/, isUnauthorizedError/, index.ts
+  favorites/                # addFavorite/, removeFavorite/, fetchFavorites/, favoriteQueries/, index.ts
+  auth/                     # login/, logout/, fetchSession/, authQueries/, index.ts
 shared/                     # контракт API: типы ответов, общие с сервером (#shared)
 ```
 
@@ -29,6 +29,9 @@ shared/                     # контракт API: типы ответов, о�
 - **Тест перерос лимит строк — раздели по сценариям:** `<name>.<scenario>.test.ts` рядом с обязательным `<name>.test.ts` (D-99). Почему: лимит 120 строк действует и на тесты, а новый модуль ради тестов ломал бы границы кода.
   - ✅ `src/api/core/http/`: `http.test.ts` (запрос) и `http.auth.test.ts` (токен и 401)
   - ❌ `http/auth.test.ts`, `http/helpers.ts` — имя не начинается с модуля или это не тест
+- **Вопрос об ошибке — не модуль** (D-100): `is…Error` живёт в модуле, чей запрос даёт эту ошибку; если статус значит одно и то же для всех запросов — в `core/ApiError/`. Почему: папка на функцию в три строки засоряет дерево.
+  - ✅ `isFavoritesLimitError` в `favorites/addFavorite/addFavorite.ts`, `isUnauthorizedError` в `core/ApiError/ApiError.ts`
+  - ❌ `favorites/isFavoritesLimitError/`
 - В корне `src/api/` — только `index.ts`, `core/` и папки ресурсов. В `core/` — только папки модулей, в ресурсе — папки модулей и `index.ts`.
 - Внутри `src/api` модули импортируют друг друга через папку (`'../../core/http'`), а не через файл.
 - **Снаружи — только `@/api`.** Пути вида `@/api/core/...` и `@/api/shows` вне слоя запрещены: что торчит наружу, решает `src/api/index.ts`.

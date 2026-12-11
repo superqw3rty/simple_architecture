@@ -1,6 +1,7 @@
 import type { FavoriteStatus } from '#shared';
 import { describe, expect, it, vi, type Mock } from 'vitest';
-import { addFavorite } from './addFavorite';
+import { ApiError } from '../../core/ApiError';
+import { addFavorite, isFavoritesLimitError } from './addFavorite';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));
@@ -37,4 +38,17 @@ describe('addFavorite', () => {
 
     await expect(addFavorite(42)).rejects.toMatchObject({ name: 'ApiError', status: 409 });
   });
+});
+
+describe('isFavoritesLimitError', () => {
+  it('is true for the 409 the server sends when the list is full', () => {
+    expect(isFavoritesLimitError(new ApiError('limit', 409))).toBe(true);
+  });
+
+  it.each([new ApiError('down', 502), new ApiError('offline', 0), new Error('boom'), 'oops'])(
+    'is false for any other failure: %s',
+    (error) => {
+      expect(isFavoritesLimitError(error)).toBe(false);
+    },
+  );
 });

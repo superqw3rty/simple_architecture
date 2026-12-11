@@ -19,7 +19,7 @@
 
 ## 3. Клиент: `@/api` (и 401 на сервере)
 
-Подробный разбор с кодом — **`hw3-step3.md`** (3.0–3.3).
+Подробный разбор с кодом — **`hw3-step3.md`** (3.0–3.4).
 
 Порядок — снизу вверх. Модуль — папка с `<name>.ts`, `<name>.test.ts`, `index.ts` (`check:arch`). Каждый подшаг — зелёный `pnpm check` и свой коммит.
 
@@ -34,7 +34,7 @@
   - Токены стираются только на 400/401. Сеть и 5xx пару не трогают.
   - После `await`: если сохранённый refresh уже не тот, что отправляли (logout, другая вкладка), — ничего не писать и не стирать.
 - **3.3** `core/http/`: `POST`, `Authorization: Bearer` только на `/api/*`. 401 у запроса, ушедшего с access (кроме `/api/auth/login`, `refresh`, `logout`; `/session` повторяется): если access в хранилище уже другой — сразу повтор, иначе `refreshTokens(request)`. Повтор один — если после refresh пара новая или стёрта (без токена поиск и сессия ответят как гостю, избранное — снова 401). Пара осталась прежней (сеть, 5xx) → исходная 401. Удалить `core/clientId/`, заменить `X-Client-Id` в `http.test.ts` и тестах `add/remove/fetchFavorites`, поправить комментарии «this browser». — `Send access token and retry after refresh`.
-- **3.4** `auth/`: `login(email)` (сохраняет пару, возвращает `User`), `logout()` (`POST /logout`, `clearAuthTokens()` в `finally`; без токенов в сеть не идёт), `fetchSession(signal)`, `authQueries.all()/session()`, `isInvalidEmailError` (400), `isUnauthorizedError` (401), `index.ts` ресурса. `fetchSession` — обычный `GET`: истёкший access обрабатывает `http` (3.0, 3.3). — `Add auth endpoints and session query`.
+- **3.4** `auth/`: `login(email)` (сохраняет пару, возвращает `User`), `logout()` (`POST /logout`, `clearAuthTokens()` в `finally`; без токенов в сеть не идёт), `fetchSession(signal)`, `authQueries.all()/session()`, `isInvalidEmailError` (400, в `login/`), `isUnauthorizedError` (401, в `core/ApiError`; D-100), `index.ts` ресурса. `fetchSession` — обычный `GET`: истёкший access обрабатывает `http` (3.0, 3.3). — `Add auth endpoints and session query`.
 - **3.5** Кеш: `favoriteQueries.list/count({ enabled })` — параметр необязательный (по умолчанию `true`), чтобы презентеры не менять до шага 7. `core/queryClient`: `QueryCache.onError` на 401 → `invalidateQueries` по `SESSION_KEY`; ключ объявлен в `core/queryClient`, `authQueries` берёт его оттуда (`core` не знает про ресурсы). — `Refresh session when a query gets 401`.
   - Ошибку самого запроса сессии `onError` пропускает: иначе при недоступном `/refresh` получится цикл «401 → инвалидация → 401».
   - `core/refresh`: refresh отклонён и пара стёрта → тоже инвалидировать `SESSION_KEY`. Повтор поиска без токена вернёт 200, и `onError` не сработает, а email остался бы в шапке.

@@ -601,3 +601,129 @@ export async function request<T>(url: string, config: RequestConfig = {}): Promi
 - коммит `Send access token and retry after refresh`.
 
 В браузере поиск должен работать как раньше. Входа в интерфейсе ещё нет, поэтому избранное отвечает 401 — так и было до этого шага.
+
+---
+
+## 3.4. Вход, выход и сессия: `src/api/auth/`
+
+**Коммит:** `Add auth endpoints and session query`.
+
+### Задача
+
+Клиент уже умеет хранить токены (3.1), обновлять их (3.2) и прикладывать к запросам (3.3). Но получить их ему неоткуда: войти нечем. Нужно сделать три запроса к серверу (войти, выйти, узнать, кто вошёл) и помощников к ним. Интерфейс не меняется, эти функции пока никто не вызывает.
+
+### Что создать
+
+Новый ресурс `src/api/auth/`, по образцу `src/api/favorites/`. Четыре модуля, в каждом `<name>.ts`, `<name>.test.ts`, `index.ts`:
+
+```
+src/api/auth/
+  login/                  # войти по email
+  logout/                 # выйти
+  fetchSession/           # кто сейчас вошёл
+  authQueries/            # фабрика запроса сессии для useQuery
+  index.ts
+```
+
+Типы запросов и ответов уже есть в `#shared` (`shared/auth.ts`). Запросы — только через `request` из `'../../core/http'`, токены — через `'../../core/authTokens'`.
+
+### 1. `login`
+
+```ts
+login(email: string): Promise<User>
+```
+
+1. `POST /api/auth/login` с телом `{ email }`. Ответ — `LoginResponse`: два токена и `user`.
+2. Сохранить токены: `setAuthTokens({ accessToken, refreshToken })`. Ровно эти два поля, `user` в хранилище не нужен.
+3. Вернуть `user`.
+
+Ошибку не ловить: если запрос упал, она уходит вызывающему, а токены не меняются.
+
+Email не проверять и не приводить к нижнему регистру: это делает сервер.
+
+### 2. `logout`
+
+```ts
+logout(): Promise<void>
+```
+
+1. Взять пару `getAuthTokens()`. Пары нет — просто выйти, в сеть не ходить.
+2. `POST /api/auth/logout` с телом `{ refreshToken }`.
+3. `clearAuthTokens()` — в `finally`.
+
+Почему `finally`: пользователь нажал «Выйти» и должен выйти, даже если сети нет. Ошибка запроса при этом уходит вызывающему (её поймает таска в шаге 4).
+
+### 3. `fetchSession`
+
+```ts
+fetchSession(signal?: AbortSignal): Promise<Session>
+```
+
+`GET /api/auth/session`, образец — `fetchFavorites`. Ответ `{ user: { email } }` или `{ user: null }` для гостя. Гость — это не ошибка.
+
+Про истёкший токен думать не нужно: `http` сам обновит его и повторит запрос.
+
+### 4. `authQueries`
+
+Образец — `favoriteQueries`, только проще:
+
+| Что | Значение |
+|---|---|
+| `authQueries.all()` | ключ `['auth']` |
+| `authQueries.session()` | `queryOptions` с ключом `['auth', 'session']`, `queryFn` вызывает `fetchSession(signal)`, `staleTime: Infinity` |
+
+Почему `Infinity`: кто вошёл, меняется только по нашим действиям (вход, выход) или по ответу 401 (3.5). Перезапрашивать по таймеру незачем.
+
+Тип результата `session()`:
+
+```ts
+type SessionKey = readonly ['auth', 'session'];
+type SessionOptions = ReturnType<typeof queryOptions<Session, Error, Session, SessionKey>>;
+```
+
+### 5. `isInvalidEmailError` и `isUnauthorizedError`
+
+```ts
+isInvalidEmailError(error: unknown): boolean   // ApiError со статусом 400
+isUnauthorizedError(error: unknown): boolean   // ApiError со статусом 401
+```
+
+Своих папок у них нет (D-100):
+
+- `isInvalidEmailError` — в `auth/login/login.ts`: 400 значит «плохой email» только у входа;
+- `isUnauthorizedError` — в `core/ApiError/ApiError.ts`: 401 значит «нужно войти» у любого запроса.
+
+Обе уже написаны вместе с тестами. Нужны, чтобы остальной код не знал про HTTP-статусы.
+
+### 6. `auth/index.ts`
+
+```ts
+export { authQueries } from './authQueries';
+export { isInvalidEmailError, login } from './login';
+export { logout } from './logout';
+```
+
+`fetchSession` наружу не выходит: читать из React можно только через фабрику. `src/api/index.ts` не трогать, это 3.6.
+
+### Тесты
+
+`fetch` — заглушка через `vi.stubGlobal`. Токены — только через функции `core/authTokens`: прямой `localStorage` вне `src/api/core` запрещён ESLint и в тестах. Образцы — тесты в `src/api/favorites/`.
+
+| Модуль | Что проверить |
+|---|---|
+| `login` | уходит `POST /api/auth/login` с `{ email }`; в хранилище только два токена; возвращается `user`; при 400 бросает и токены не меняются |
+| `logout` | уходит `POST /api/auth/logout` с `{ refreshToken }`; токены стёрты; при 500 и без сети токены тоже стёрты, а промис отклонён; без токенов `fetch` не вызывается |
+| `fetchSession` | `GET /api/auth/session` с `signal`; ответ возвращается как есть, и для гостя тоже; при 500 бросает |
+| `authQueries` | ключ `session()` начинается с `all()`; `staleTime` — `Infinity`; `fetchQuery` ходит на `/api/auth/session` |
+
+### Порядок работы
+
+1. `fetchSession`, затем `authQueries`.
+2. `login`, затем `logout`.
+3. `auth/index.ts`.
+
+### Готово, когда
+
+- `pnpm check` зелёный;
+- `src/api/index.ts` не изменён;
+- коммит `Add auth endpoints and session query`.

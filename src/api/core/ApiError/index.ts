@@ -1,1 +1,1 @@
-export { ApiError, isAbortError } from './ApiError';
+export { ApiError, isAbortError, isUnauthorizedError } from './ApiError';
