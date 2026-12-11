@@ -58,7 +58,7 @@
 - Шапка: гость («Sign in» вместо «Favorites») и вошедший (email с обрезкой, «Log out», «Favorites» со счётчиком); на поиске и на избранном.
 - Звезда гостя — та же, имя «Sign in to favorite <show>».
 
-Согласовать с пользователем до шага 6.
+Сделано, согласовано 2026-12-11: секция `HW3 · Auth`, описание — `docs/design/figma.md`. В шагах 6 и 7 учесть то, чего нет выше: сбой входа (`failed`) — «Couldn’t sign in. Please try again.» под полем без красной рамки; на `/login` в шапке только логотип; уже 1200px email и «Log out» — отдельной строкой.
 
 ## 6. UI: `/login` (skill `new-component`)
 
