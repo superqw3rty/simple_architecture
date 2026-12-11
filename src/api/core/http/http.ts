@@ -1,11 +1,15 @@
 import { ApiError, isAbortError } from '../ApiError';
-import { getClientId } from '../clientId';
+import { getAuthTokens } from '../authTokens';
 import { API_URL } from '../config';
+import { refreshTokens } from '../refresh';
 
 type QueryParams = Record<string, string | number | boolean | undefined>;
 
+/** A 401 from these is the answer itself: a new access token would not change it. */
+const NO_REFRESH_URLS = ['/api/auth/login', '/api/auth/refresh', '/api/auth/logout'];
+
 export interface RequestConfig {
-  method?: 'GET' | 'PUT' | 'DELETE';
+  method?: 'GET' | 'PUT' | 'DELETE' | 'POST';
   params?: QueryParams;
   /** Sent as JSON. Leave it out for a request without a body. */
   body?: unknown;
@@ -26,26 +30,20 @@ function buildUrl(url: string, params: QueryParams = {}): string {
   return query ? `${base}?${query}` : base;
 }
 
-/**
- * The only place in the app that touches `fetch`.
- * Resolves with parsed JSON, rejects with ApiError. AbortError is rethrown untouched.
- */
-export async function request<T>(
+/** One exchange with the server. Any HTTP status is a response here, not an error. */
+async function send(
   url: string,
-  { method = 'GET', params, body, signal }: RequestConfig = {},
-): Promise<T> {
-  let response: Response;
+  { method = 'GET', params, body, signal }: RequestConfig,
+  accessToken: string | undefined,
+): Promise<Response> {
+  const hasBody = body !== undefined;
+  const headers = {
+    ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+    ...(hasBody && { 'Content-Type': 'application/json' }),
+  };
 
   try {
-    const hasBody = body !== undefined;
-    const isApiUrl = url.startsWith('/api/');
-
-    const headers = {
-      ...(isApiUrl && { 'X-Client-Id': getClientId() }),
-      ...(hasBody && { 'Content-Type': 'application/json' }),
-    };
-
-    response = await fetch(buildUrl(url, params), {
+    return await fetch(buildUrl(url, params), {
       method,
       headers,
       body: hasBody ? JSON.stringify(body) : undefined,
@@ -56,6 +54,37 @@ export async function request<T>(
       throw error;
     }
     throw new ApiError('Network error. Check your connection and try again.', 0, { cause: error });
+  }
+}
+
+/**
+ * True when the stored access token is no longer the rejected one, so a retry makes sense:
+ * it was refreshed here or elsewhere, or the user is signed out and goes on as a guest.
+ */
+async function renewAccessToken(rejectedAccessToken: string): Promise<boolean> {
+  if (getAuthTokens()?.accessToken === rejectedAccessToken) {
+    await refreshTokens(request);
+  }
+
+  return getAuthTokens()?.accessToken !== rejectedAccessToken;
+}
+
+/**
+ * The only way to the network: `fetch` is used in this file only.
+ * Sends the access token to our API and, after a 401, refreshes it and tries once more.
+ * Resolves with parsed JSON, rejects with ApiError. AbortError is rethrown untouched.
+ */
+export async function request<T>(url: string, config: RequestConfig = {}): Promise<T> {
+  const accessToken = url.startsWith('/api/') ? getAuthTokens()?.accessToken : undefined;
+  let response = await send(url, config, accessToken);
+  const canRefresh = response.status === 401 && !NO_REFRESH_URLS.includes(url);
+
+  if (canRefresh && accessToken) {
+    const shouldRetry = await renewAccessToken(accessToken);
+
+    if (shouldRetry) {
+      response = await send(url, config, getAuthTokens()?.accessToken);
+    }
   }
 
   if (!response.ok) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, isAbortError } from './ApiError';
+import { ApiError, isAbortError, isUnauthorizedError } from './ApiError';
 
 describe('ApiError', () => {
   it('carries the status and is recognisable by name', () => {
@@ -20,4 +20,17 @@ describe('isAbortError', () => {
     expect(isAbortError(new DOMException('Timed out', 'TimeoutError'))).toBe(false);
     expect(isAbortError(new Error('AbortError'))).toBe(false);
   });
+});
+
+describe('isUnauthorizedError', () => {
+  it('is true for a 401', () => {
+    expect(isUnauthorizedError(new ApiError('sign in', 401))).toBe(true);
+  });
+
+  it.each([new ApiError('no', 400), new ApiError('offline', 0), new Error('boom'), null])(
+    'is false for any other failure: %s',
+    (error) => {
+      expect(isUnauthorizedError(error)).toBe(false);
+    },
+  );
 });

@@ -50,7 +50,7 @@ export async function addToFavorites(show: Show): Promise<void> {
 
 ## Связь с остальным
 
-- Страница — самодостаточный компонент `src/pages/<Name>/` (`structure.md`, D-76): `src/pages/ShowsExplorer/`, `src/pages/Favorites/`. `src/AppLayout/` — корень маршрутов: `<Outlet />` и toast-уведомления. Верхнюю панель `src/components/TopBar/` рендерит каждая страница сама: на поиске в её слот встаёт поле поиска (D-73).
+- Страница — самодостаточный компонент `src/pages/<Name>/` (`structure.md`, D-76): `src/pages/ShowsExplorer/`, `src/pages/Favorites/`. `src/AppLayout/` — корень маршрутов: оболочка страницы (колонка `container` во всю высоту экрана, D-94) с `<Outlet />` внутри и toast-уведомления. Страница возвращает фрагмент, а не свою обёртку. Верхнюю панель `src/components/TopBar/` рендерит каждая страница сама: на поиске в её слот встаёт поле поиска (D-73).
 - **У каждой страницы свой `h1`** с `tabIndex={-1}`; на поиске он скрыт визуально (`visually-hidden`), Brand в панели — ссылка, а не заголовок. После перехода на другую страницу фокус встаёт на этот `h1`, при первой загрузке — нет: хук `@/logic/hooks/usePageHeading` (`accessibility.md`, D-73).
 - **Часть адреса до `#` убирается при старте** (`src/router/utils/dropQueryBeforeHash.ts`, вызов в `router.ts` до создания истории). Hash history в TanStack приклеивает её к последнему параметру после `#`: ссылка `…/?utm=x#/?q=murder&page=2` открыла бы страницу 1, потому что `page` стал бы `"2?utm=x"`. Всё состояние приложения живёт после `#`, поэтому `?utm=…` и подобное теряется без вреда.
 

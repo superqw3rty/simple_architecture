@@ -28,6 +28,7 @@ export function useFavoriteButton({ show }: UseFavoriteButtonProps): UseFavorite
     if (isPending) {
       return;
     }
+
     setIsPending(true);
     // The task never rejects (D-86): a failure comes back in the result.
     toggleFavorite(id, isFavorite)

@@ -11,7 +11,7 @@ export const Favorites: FC = () => {
   const { mainRef, headingRef, state, shows, statusText, isStatusHidden, onRetry } = useFavorites();
 
   return (
-    <div className={`container ${styles.page}`}>
+    <>
       <TopBar />
 
       <main
@@ -34,6 +34,6 @@ export const Favorites: FC = () => {
         <FavoritesStatus state={state} onRetry={onRetry} />
         {state === LIST_STATE.list && <ShowList shows={shows} />}
       </main>
-    </div>
+    </>
   );
 };

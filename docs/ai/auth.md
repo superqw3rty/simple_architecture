@@ -21,13 +21,34 @@ JWT HS256, payload: `sub` (email), `type`, `exp`; у refresh ещё `jti`. Ни�
 | Слой | Делает | Не знает |
 |---|---|---|
 | `server/token/` | подпись и проверка, `type`, срок; единственный импорт `hono/jwt` (D-89) | HTTP, хранилища |
-| `server/entities/refreshTokens/` | `jti → { userId, expiresAt }` | токены и подписи |
+| `server/entities/refreshTokens/` | `jti → userId` живых refresh-токенов; срок — только в `exp` токена (D-96) | токены, подписи, сроки |
 | `server/tasks/` `login`, `refreshSession`, `logout`, `issueTokens` | сценарий: email → пара, ротация, отзыв | Hono, заголовки, статусы |
-| `server/routes/auth/`, `routes/utils/user/` | заголовок `Authorization`, тело, `userId` в контексте, 401 | как устроен токен |
+| `server/routes/auth/`, `routes/middleware/user/` | заголовок `Authorization`, тело, `userId` в контексте, 401 | как устроен токен |
 | `shared/auth.ts` | контракт `/api/auth/*` | — |
 | `src/api` | хранит пару в `localStorage`, шлёт Bearer, сам делает refresh и повтор | React, таски, экраны |
 | `src/logic/tasks/` `login`, `logout` | вызвать `@/api`, обновить кеш сессии и данных | токены, навигацию, тексты |
 | презентеры | охрана страниц, переходы, тексты, фокус | токены, HTTP |
+
+## Контракт `/api/auth` (D-95)
+
+Типы — `shared/auth.ts`, наружу через `#shared`.
+
+| Ручка | Тело | Ответ | Ошибки |
+|---|---|---|---|
+| `POST /login` | `LoginRequest { email }` | `LoginResponse = TokenPair & { user: User }` | 400 — неверный email |
+| `POST /refresh` | `RefreshRequest { refreshToken }` | `RefreshResponse = TokenPair` | 400 — нет поля; 401 — отозван, истёк, подделан |
+| `POST /logout` | `LogoutRequest` | `LogoutResponse { ok: true }` | 400 — нет поля; плохой токен — не ошибка |
+| `GET /session` | — | `Session { user: User \| null }` | 401 — токен прислан, но истёк или подделан (D-98); без токена — 200 с `user: null` |
+
+- **`User { email }` — только вошедший**, поле обязательное. Гость — `user: null` в `Session`, а не `User` без полей. Почему: явный `null` проверяет компилятор, а пропавшее опциональное поле молча превращается в гостя.
+- **Общее — сущности, а не ответы ручек.** `User` и `TokenPair` переиспользуются, формы ответов — свои у каждой ручки. Почему: новое поле сессии не должно менять ответ входа.
+- `LoginRequest` — отдельный тип, не алиас `User`: это ввод формы, у него могут появиться свои поля.
+
+```ts
+// ❌ гость и пользователь в одном типе, ответ входа может прийти без email
+export interface User { credentials?: { email: string } }
+export type LoginResponse = TokenPair & User;
+```
 
 ## Сервер
 
@@ -40,7 +61,15 @@ import { signAccessToken, signRefreshToken } from '#server/token/index.ts';
 
 ❌ `import { sign } from 'hono/jwt'` в таске или роуте — ESLint.
 
-- **`readUser`** (`routes/utils/user/`) стоит в `app.ts` после CORS: валидный access → `c.set('userId', email)`, иначе `null`. Поиск работает и для гостя (`isFavorite: false`). Ручки, которым нужен пользователь, берут его через `requireUser(c)` → 401.
+- **`readUser`** (`routes/middleware/user/`) подключён в `app.ts` после CORS к `/auth/session`, `/shows/*` и `/favorites/*` (D-98): нет заголовка `Authorization` → гость (`userId: null`); валидный access → `c.set('userId', email)`; любой другой заголовок (истёк, подделан, refresh вместо access, не Bearer) → 401. Поиск работает и для гостя без токена (`isFavorite: false`). Ручки, которым нужен пользователь, берут его через `requireUser(c)` → 401. `login`, `refresh`, `logout` заголовок не читают: с истёкшим access должно быть можно обновить сессию и выйти.
+- **Почему плохой токен — 401, а не гость.** Клиент узнаёт, что access истёк, только по 401 (`http` делает refresh и повтор). Ответ 200 «гость» не даёт ему повода обновиться: после перезагрузки сессия пропала бы, а в поиске у вошедшего исчезли бы звёзды.
+
+```ts
+// ✅ server/app.ts: только там, где важен пользователь
+app.use('/shows/*', readUser);
+
+// ❌ app.use('/*', readUser) — login, refresh и logout ответят 401 на просроченный access
+```
 - **Email** нормализует таска `login` (`utils/normalizeEmail`): trim, нижний регистр, формат, ≤254 символов. Неверный → `ValidationError` → 400. Один email — один пользователь в любом регистре.
 - Ошибки — доменные (`server/error.ts`): `ValidationError` → 400, `UnauthorizedError` → 401 (`handleError`).
 
@@ -54,8 +83,8 @@ import { signAccessToken, signRefreshToken } from '#server/token/index.ts';
 
 - **Токены знает только `@/api`** (`core/authTokens/`, D-88). Наружу — `login`, `logout`, `authQueries`, вопросы `isInvalidEmailError`, `isUnauthorizedError`. `localStorage` вне `src/api/core/` запрещён ESLint.
 - **Refresh — внутри `http`.** 401 у запроса с access → один общий `refreshTokens()` на все упавшие запросы → один повтор. Refresh не удался → токены стёрты, наружу уходит исходная 401, `queryClient` инвалидирует сессию. Таска и презентер про refresh не знают.
-- **Кто вошёл — кеш Query, а не стор** (D-91): `useQuery(authQueries.session())` в общем хуке `@/logic/hooks/useSession`. Это серверные данные: сервер решает, валиден ли токен.
-- **Вход и выход — таски** `login`, `logout`: записать сессию в кеш, удалить `favoriteQueries.all()`, инвалидировать `showQueries.all()` — флаги `isFavorite` у каждого пользователя свои. Таска не бросает (D-86): `login` → `{ error: 'invalidEmail' | 'failed' | null }`.
+- **Кто вошёл — кеш Query, а не стор** (D-91): `useQuery(authQueries.session())` в общем хуке `@/logic/hooks/useSession` → `{ user, isSignedIn, isLoading }`. Это серверные данные: сервер решает, валиден ли токен.
+- **Вход и выход — таски** `login`, `logout`: записать сессию в кеш (`{ user }` из ответа входа или `{ user: null }`), удалить `favoriteQueries.all()`, инвалидировать `showQueries.all()` — флаги `isFavorite` у каждого пользователя свои. Таска не бросает (D-86): `login` → `{ error: 'invalidEmail' | 'failed' | null }`.
 - **Запрос, которому нужен вход, выключен у гостя** параметром фабрики: `favoriteQueries.list({ enabled: isSignedIn })` (`data-fetching.md`).
 
 ## Гость (D-92)

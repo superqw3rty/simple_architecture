@@ -1,7 +1,7 @@
 // API contract: GET /api/shows?q=&genre=&page=
 import type { Show } from './show.ts';
 
-/** A show in search results, marked for the client that sent X-Client-Id. */
+/** A show in search results, marked for the signed-in user; false for a guest. */
 export interface ShowListItem extends Show {
   isFavorite: boolean;
 }

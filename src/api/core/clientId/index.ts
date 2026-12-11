@@ -1,1 +1,0 @@
-export { getClientId } from './clientId';

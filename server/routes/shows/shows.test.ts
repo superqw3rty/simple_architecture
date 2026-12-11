@@ -83,6 +83,15 @@ describe('GET /api/shows', () => {
     },
   );
 
+  it('answers 401 to a bad token without asking TVmaze', async () => {
+    const response = await app.request('/api/shows?q=murder', {
+      headers: { Authorization: 'Bearer garbage' },
+    });
+
+    expect(response.status).toBe(401);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('answers 502 when TVmaze fails', async () => {
     fetchMock.mockImplementation(() => Promise.resolve(new Response('oops', { status: 500 })));
 

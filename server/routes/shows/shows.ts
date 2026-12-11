@@ -1,7 +1,7 @@
 import { searchShows } from '#server/tasks/searchShows/index.ts';
 import type { ApiErrorBody, ShowsPage } from '#shared';
 import { Hono } from 'hono';
-import type { AppEnv } from '../utils/clientId/index.ts';
+import type { AppEnv } from '../middleware/user/index.ts';
 
 export const shows = new Hono<AppEnv>();
 
@@ -16,6 +16,6 @@ shows.get('/', async (c) => {
   const genre = c.req.query('genre')?.trim() || null;
   const page = Number.parseInt(c.req.query('page') ?? '', 10) || 1;
 
-  const clientId = c.get('clientId');
-  return c.json<ShowsPage>(await searchShows({ term, genre, page, clientId }));
+  const userId = c.get('userId');
+  return c.json<ShowsPage>(await searchShows({ term, genre, page, userId }));
 });

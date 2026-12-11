@@ -30,7 +30,7 @@ server/
   routes/                 # транспорт («презентер» сервера): разобрать запрос → вызвать таску → ответ и статус
     shows/  favorites/  auth/   # роут — папка: shows.ts, shows.test.ts, index.ts (D-67)
     utils/handleError/    # доменная ошибка → HTTP-статус, подключается в app.ts через app.onError
-    utils/user/           # readUser (Bearer access → c.get('userId')), requireUser → 401 (auth.md)
+    middleware/user/      # readUser (Bearer access → c.get('userId')), requireUser → 401 (auth.md)
   tasks/                  # бизнес-логика: обычные функции, без Hono (tasks.md); раскладка — ниже (D-65)
     searchShows/          # searchShows.ts + utils/{filterByGenre,countGenres,paginate}/
     getOrLoad/            # механика кеша: свежая запись или load → запомнить (не знает про TVmaze)
@@ -40,7 +40,7 @@ server/
   entities/               # хранилища в памяти (Entity): данные + функции их изменения
     cache/                # cache.ts: const cache = new Map<string, CacheEntry>() (D-64)
     favorites/            # favorites.ts: const favorite = new Map<UserId, Map<ShowId, Show>>() (D-69, D-90)
-    refreshTokens/        # jti → { userId, expiresAt }: живые refresh-токены (D-88)
+    refreshTokens/        # jti → userId: живые refresh-токены (D-88, D-96)
   token/                  # подпись и проверка JWT, единственный импорт hono/jwt (D-89)
   tvmaze/                 # клиент внешнего API: request, types, mapShow (D-66)
     utils/stripHtml/      # внутренние чистые помощники клиента — по папкам, как шаги таски
@@ -64,7 +64,9 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 
 В `server/entities/` тоже (D-70): сущность — папка `entities/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), таски импортируют её через `index.ts`: `'#server/entities/favorites/index.ts'`.
 
-В `server/routes/` тоже (D-67): роут — папка `routes/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), общий помощник транспорта — `routes/utils/<name>/`. `app.ts` импортирует их через `index.ts`.
+В `server/routes/` тоже (D-67): роут — папка `routes/<name>/` (`<name>.ts`, `<name>.test.ts`, `index.ts`), middleware вместе с тем, что читает положенное им в контекст, — `routes/middleware/<name>/` (`middleware/user/`: `AppEnv`, `readUser`, `requireUser`), остальные общие помощники транспорта — `routes/utils/<name>/` (`utils/handleError/`). Снаружи всё берётся через `index.ts`. Почему: middleware — шаг конвейера запроса, а не утилита (D-97).
+
+❌ `server/routes/utils/user/` — middleware среди помощников.
 
 ❌ `server/tasks/searchShows/paginate.ts` рядом с таской, ❌ `server/tasks/getOrLoad.ts` файлом в корне `tasks/`, ❌ `server/entities/cache.ts` файлом. Таски и сущности проверяет `pnpm check:arch`.
 
@@ -78,7 +80,7 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 
 - Все ответы JSON, префикс `/api`. Типы ответа описаны в `shared/` и импортируются и сервером, и фронтом (`#shared` и там, и там, D-63). Контракт меняется только вместе с типом в `shared/`.
 - Модель в ответе — доменная (`Show`), без UI-строк (D-53): сырые ответы TVmaze наружу не уходят, их переводит `server/tvmaze/mapShow.ts`.
-- Ошибки: `{ error: string }` со статусом. 400 — неверный запрос (пустой `q`, кривой id, неверный email), 401 — нет пользователя (нет или истёк access, refresh не принят), 404 — шоу нет в TVmaze, 409 — сработал лимит памяти (`LimitError`, D-69), 502 — TVmaze недоступен. Текст ошибки — для разработчика, пользователю его не показывают.
+- Ошибки: `{ error: string }` со статусом. 400 — неверный запрос (пустой `q`, кривой id, неверный email), 401 — нет пользователя (нет или истёк access, refresh не принят), 404 — шоу нет в TVmaze, 409 — сработал лимит памяти (`LimitError`, D-69), 413 — тело `POST /api/auth/*` больше 4 КБ (`bodyLimit` в роуте: ручки открыты без входа), 502 — TVmaze недоступен. Текст ошибки — для разработчика, пользователю его не показывают.
 - Ошибку в статус переводит только `handleError` (`server/routes/utils/handleError/`, подключён в `app.ts` через `app.onError`): `ValidationError` → 400, `UnauthorizedError` → 401, `NotFoundError` → 404, `LimitError` → 409, `UpstreamError` → 502, `HTTPException` → его статус, остальное → 500 с общим текстом и `console.error`. Нижние слои бросают доменные ошибки из `server/error.ts` (без Hono), роуты и таски не ловят их ради статуса.
 - Пишущие методы идемпотентны: `PUT /api/favorites/:id` повторно не дублирует, `DELETE` отсутствующего не падает, `POST /api/auth/logout` с уже отозванным refresh не падает.
 
@@ -92,8 +94,9 @@ utils/paginate/  paginate.ts  paginate.test.ts  index.ts
 
 ## Избранное и пользователь (D-90)
 
-- Пользователь — email из access-токена (`auth.md`). `readUser` кладёт его в контекст (`c.get('userId')`), гость — `null`.
-- Ручки избранного берут пользователя через `requireUser(c)`: при `null` он бросает `HTTPException(401)`. Поиск работает и для гостя, просто все `isFavorite: false`.
+- Пользователь — email из access-токена (`auth.md`). `readUser` кладёт его в контекст (`c.get('userId')`). Гость — запрос **без** заголовка `Authorization`: `null`. Заголовок с плохим токеном — не гость, а 401 (D-98, `auth.md`).
+- Ручки избранного берут пользователя через `requireUser(c)`: при `null` он бросает `UnauthorizedError` → 401. Поиск работает и для гостя без токена, просто все `isFavorite: false`.
+- `readUser` подключается в `app.ts` по путям (`/auth/session`, `/shows/*`, `/favorites/*`), а не на `/*`. Новая ручка, которой важен пользователь, добавляет свою строку. Почему: `login`, `refresh` и `logout` не должны падать на просроченном access.
 - **Хранилище — `Map`**, как кеш (D-64, D-69): `Map<UserId, Map<ShowId, Show>>` в `entities/favorites/`, `UserId` — email в нижнем регистре. Снаружи — только функции (`listFavorites`, `isFavorite`, `countFavorites`, `putFavorite`, `deleteFavorite`, `resetFavorites`). Пользователь без единого шоу удаляется из `Map`. Вышел и вошёл тем же email — список на месте; рестарт сервера стирает всё.
 - **Список — в порядке добавления, старые сверху**: `Map` помнит этот порядок, `listFavorites` отдаёт его как есть. Повторный `PUT` шоу не переставляет.
 - **Шоу берётся из TVmaze по id** через `fetchWithCache('/shows/:id')` и `mapShow`, а не из тела запроса: клиент не может сохранить выдуманное шоу.

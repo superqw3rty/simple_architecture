@@ -65,12 +65,12 @@ describe('searchShows', () => {
     ]);
   });
 
-  it('marks the favorites of the browser that asks, and only of it', async () => {
+  it('marks the favorites of the user that asks, and only of it', async () => {
     resetFavorites();
     putFavorite('alice', { id: 2, name: 'Show 2' } as Show);
 
-    const alice = await searchShows({ term: 'x', genre: null, page: 1, clientId: 'alice' });
-    const bob = await searchShows({ term: 'x', genre: null, page: 1, clientId: 'bob' });
+    const alice = await searchShows({ term: 'x', genre: null, page: 1, userId: 'alice' });
+    const bob = await searchShows({ term: 'x', genre: null, page: 1, userId: 'bob' });
 
     expect(alice.items.map((item) => item.isFavorite)).toEqual([false, true, false]);
     expect(bob.items.every((item) => !item.isFavorite)).toBe(true);

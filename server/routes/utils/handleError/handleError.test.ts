@@ -1,7 +1,13 @@
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { describe, expect, it, vi } from 'vitest';
-import { LimitError, NotFoundError, UpstreamError } from '#server/error.ts';
+import {
+  LimitError,
+  NotFoundError,
+  UnauthorizedError,
+  UpstreamError,
+  ValidationError,
+} from '#server/error.ts';
 import { handleError } from './handleError.ts';
 
 // A tiny app whose only route throws the given error.
@@ -15,6 +21,16 @@ function requestThrowing(error: Error): Promise<Response> {
 }
 
 describe('handleError', () => {
+  it.each([
+    [400, new ValidationError('Invalid email')],
+    [401, new UnauthorizedError('Sign in required')],
+  ])('answers %i to $name', async (status, error) => {
+    const response = await requestThrowing(error);
+
+    expect(response.status).toBe(status);
+    expect(await response.json()).toEqual({ error: error.message });
+  });
+
   it('turns NotFoundError into 404', async () => {
     const response = await requestThrowing(new NotFoundError('TVmaze: /shows/1 not found'));
 

@@ -1,6 +1,7 @@
 import type { FavoriteStatus } from '#shared';
 import { describe, expect, it, vi, type Mock } from 'vitest';
-import { addFavorite } from './addFavorite';
+import { ApiError } from '../../core/ApiError';
+import { addFavorite, isFavoritesLimitError } from './addFavorite';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));
@@ -11,7 +12,7 @@ const stubFetch = (response: () => Response): Mock<typeof fetch> => {
 const STATUS: FavoriteStatus = { isFavorite: true, count: 1 };
 
 describe('addFavorite', () => {
-  it('sends PUT for the show id with the browser id and the signal', async () => {
+  it('sends PUT for the show id with the signal', async () => {
     const mock = stubFetch(() => Response.json(STATUS));
     const { signal } = new AbortController();
 
@@ -22,7 +23,6 @@ describe('addFavorite', () => {
       expect.objectContaining({
         method: 'PUT',
         signal,
-        headers: expect.objectContaining({ 'X-Client-Id': expect.any(String) }),
       }),
     );
   });
@@ -38,4 +38,17 @@ describe('addFavorite', () => {
 
     await expect(addFavorite(42)).rejects.toMatchObject({ name: 'ApiError', status: 409 });
   });
+});
+
+describe('isFavoritesLimitError', () => {
+  it('is true for the 409 the server sends when the list is full', () => {
+    expect(isFavoritesLimitError(new ApiError('limit', 409))).toBe(true);
+  });
+
+  it.each([new ApiError('down', 502), new ApiError('offline', 0), new Error('boom'), 'oops'])(
+    'is false for any other failure: %s',
+    (error) => {
+      expect(isFavoritesLimitError(error)).toBe(false);
+    },
+  );
 });
