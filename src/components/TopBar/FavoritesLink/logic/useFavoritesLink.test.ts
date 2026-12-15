@@ -1,8 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
 import { cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { favoriteQueries } from '@/api';
 import { renderHookWithRouter } from '@/router/testing';
+
 import { useFavoritesLink } from './useFavoritesLink';
 
 afterEach(cleanup);

@@ -1,7 +1,8 @@
-import type { LoginResponse, User } from '#shared';
 import { ApiError } from '../../core/ApiError';
 import { setAuthTokens } from '../../core/authTokens';
 import { request } from '../../core/http';
+
+import type { LoginResponse, User } from '#shared';
 
 /**
  * Signs in by email: keeps the tokens inside the API layer and returns who signed in.

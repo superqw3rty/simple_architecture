@@ -1,7 +1,9 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { getSnapshot, showToast } from '@/stores/toasts';
 import { resetToasts } from '@/stores/toasts/toasts';
+
 import { AUTO_HIDE_MS } from '../constants';
 import { useToast } from './useToast';
 

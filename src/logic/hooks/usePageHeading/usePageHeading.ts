@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useRouter } from '@tanstack/react-router';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 
 // The h1 of a page, focused when the page opens after a move from another page: a screen
 // reader starts reading there, and Tab goes on from the top (docs/ai/accessibility.md).

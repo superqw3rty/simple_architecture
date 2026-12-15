@@ -1,4 +1,5 @@
 import { createHashHistory, createRouter } from '@tanstack/react-router';
+
 import { routeTree } from './routeTree';
 import { dropQueryBeforeHash } from './utils/dropQueryBeforeHash';
 import { searchSerialization } from './utils/searchSerialization';

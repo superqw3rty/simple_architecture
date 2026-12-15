@@ -1,8 +1,10 @@
-import { login as apiLogin, isInvalidEmailError } from '@/api';
+import { isInvalidEmailError, login as apiLogin } from '@/api';
+
 import { applySession } from '../applySession';
-import type { User } from '#shared';
-import type { LoginResult } from './types';
 import { LOGIN_ERROR } from './constants';
+import type { LoginResult } from './types';
+
+import type { User } from '#shared';
 
 export async function login(email: string): Promise<LoginResult> {
   let user: User;

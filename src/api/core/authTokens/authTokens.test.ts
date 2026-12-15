@@ -1,6 +1,8 @@
-import type { TokenPair } from '#shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { clearAuthTokens, getAuthTokens, setAuthTokens } from './authTokens';
+
+import type { TokenPair } from '#shared';
 
 const PAIR: TokenPair = { accessToken: 'access-1', refreshToken: 'refresh-1' };
 const OTHER: TokenPair = { accessToken: 'access-2', refreshToken: 'refresh-2' };

@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+
 import { dismissToast, showToast } from '@/stores/toasts';
 import { resetToasts } from '@/stores/toasts/toasts';
+
 import { useToasts } from './useToasts';
 
 beforeEach(resetToasts);

@@ -1,7 +1,9 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
 import type { MouseEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { renderHookWithRouter } from '@/router/testing';
+
 import { useBackLink } from './useBackLink';
 
 afterEach(cleanup);

@@ -1,9 +1,11 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { TOGGLE_FAVORITE_ERROR, toggleFavorite } from '@/logic/tasks/toggleFavorite';
 import { getSnapshot } from '@/stores/toasts';
 import { resetToasts } from '@/stores/toasts/toasts';
 import type { ShowListItem } from '@/types/show';
+
 import { useFavoriteButton } from './useFavoriteButton';
 
 vi.mock('@/logic/tasks/toggleFavorite');

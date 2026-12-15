@@ -1,7 +1,9 @@
 import type { FC } from 'react';
-import { PageButton } from './PageButton';
-import styles from './Pagination.module.scss';
+
 import { usePagination } from './logic/usePagination';
+import { PageButton } from './PageButton';
+
+import styles from './Pagination.module.scss';
 
 export interface PaginationProps {
   page: number;

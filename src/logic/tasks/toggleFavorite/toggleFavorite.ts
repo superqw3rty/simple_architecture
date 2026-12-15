@@ -1,4 +1,3 @@
-import type { FavoriteStatus } from '#shared';
 import {
   addFavorite,
   authQueries,
@@ -9,8 +8,11 @@ import {
   removeFavorite,
   showQueries,
 } from '@/api';
+
 import { TOGGLE_FAVORITE_ERROR } from './constants';
 import type { ToggleFavoriteResult } from './types';
+
+import type { FavoriteStatus } from '#shared';
 
 // The user taps the star: adds the show to the favorites, or removes it if it already is one.
 // Then refreshes everything that shows the favorites: search results, the list and the counter.

@@ -1,5 +1,6 @@
-import type { User } from '#shared';
 import { authQueries, favoriteQueries, queryClient, showQueries } from '@/api';
+
+import type { User } from '#shared';
 
 export async function applySession(user: User | null): Promise<void> {
   const { queryKey } = authQueries.session();

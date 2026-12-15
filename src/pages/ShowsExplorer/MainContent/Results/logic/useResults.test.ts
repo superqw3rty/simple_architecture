@@ -1,10 +1,12 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ShowListItem, ShowsPage } from '@/types/show';
-import { formatPageRange } from './utils/formatPageRange';
+
 import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
 import { renderHookWithRouter } from '@/router/testing';
+import type { ShowListItem, ShowsPage } from '@/types/show';
+
 import { useResults } from './useResults';
+import { formatPageRange } from './utils/formatPageRange';
 
 const show = (id: number): ShowListItem => ({
   id,

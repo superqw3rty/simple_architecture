@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { formatEmptyTitle } from './formatEmptyTitle';
 
 describe('formatEmptyTitle', () => {

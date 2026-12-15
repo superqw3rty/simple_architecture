@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+
 import { ApiError } from '../ApiError';
 import { clearAuthTokens } from '../authTokens';
 import { request } from './http';

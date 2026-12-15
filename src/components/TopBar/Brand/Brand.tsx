@@ -1,5 +1,6 @@
-import type { FC } from 'react';
 import { Link } from '@tanstack/react-router';
+import type { FC } from 'react';
+
 import styles from './Brand.module.scss';
 
 // A link to the start of the search, not a heading: every page has its own h1.

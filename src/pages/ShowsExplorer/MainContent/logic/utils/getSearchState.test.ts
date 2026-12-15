@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { getSearchState } from './getSearchState';
+
 import { SEARCH_STATE } from '../../constants';
+import { getSearchState } from './getSearchState';
 
 describe('getSearchState', () => {
   it('is idle without a term, whatever the query says', () => {

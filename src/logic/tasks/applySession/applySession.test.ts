@@ -1,7 +1,10 @@
-import type { Session } from '#shared';
-import { authQueries, favoriteQueries, queryClient, showQueries } from '@/api';
 import { beforeEach, describe, expect, it } from 'vitest';
+
+import { authQueries, favoriteQueries, queryClient, showQueries } from '@/api';
+
 import { applySession } from './applySession';
+
+import type { Session } from '#shared';
 
 const USER = { email: 'alice@mail.com' };
 const SESSION_KEY = authQueries.session().queryKey;

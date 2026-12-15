@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
 import type { Show } from '@/types/show';
+
 import { formatShowMeta } from './formatShowMeta';
 
 const show = (fields: Partial<Show>): Show => ({

@@ -1,7 +1,9 @@
 import { act, cleanup } from '@testing-library/react';
 import type { ChangeEvent } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { renderHookWithRouter } from '@/router/testing';
+
 import { SEARCH_DEBOUNCE_MS } from '../constants';
 import { useSearchInput } from './useSearchInput';
 

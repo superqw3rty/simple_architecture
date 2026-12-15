@@ -1,5 +1,7 @@
-import { authQueries, logout as sendLogout, queryClient } from '@/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { authQueries, logout as sendLogout, queryClient } from '@/api';
+
 import { logout } from './logout';
 
 vi.mock('@/api', async (importOriginal) => ({

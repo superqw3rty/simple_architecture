@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { parseSearch } from './parseSearch';
 import { searchSerialization } from './searchSerialization';
 

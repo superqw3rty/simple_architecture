@@ -1,6 +1,8 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+
 import { renderHookWithRouter } from '@/router/testing';
+
 import { useShowsExplorer } from './useShowsExplorer';
 
 afterEach(cleanup);

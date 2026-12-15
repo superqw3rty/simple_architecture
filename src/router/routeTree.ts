@@ -1,7 +1,9 @@
 import { createRootRoute, createRoute, redirect } from '@tanstack/react-router';
+
 import { AppLayout } from '@/AppLayout';
 import { Favorites } from '@/pages/Favorites';
 import { ShowsExplorer } from '@/pages/ShowsExplorer';
+
 import { parseSearch } from './utils/parseSearch';
 
 // The frame shared by every page: AppLayout renders the current page in its <Outlet />.

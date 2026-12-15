@@ -1,8 +1,8 @@
 import { ERROR_DESCRIPTION, ERROR_TITLE } from '@/pages/ShowsExplorer/MainContent/constants';
-import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
-import { formatEmptyTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatEmptyTitle';
-import type { SearchState } from '@/pages/ShowsExplorer/MainContent/types';
 import { SEARCH_STATE } from '@/pages/ShowsExplorer/MainContent/constants';
+import { formatEmptyTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatEmptyTitle';
+import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
+import type { SearchState } from '@/pages/ShowsExplorer/MainContent/types';
 
 interface AnnouncedSearch {
   term: string;

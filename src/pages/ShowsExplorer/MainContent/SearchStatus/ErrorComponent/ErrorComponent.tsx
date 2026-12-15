@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+
 import { StatusMessage } from '@/components/StatusMessage';
 import { ERROR_DESCRIPTION, ERROR_TITLE } from '@/pages/ShowsExplorer/MainContent/constants';
 

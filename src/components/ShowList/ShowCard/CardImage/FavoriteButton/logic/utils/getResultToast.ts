@@ -1,4 +1,5 @@
 import type { ToggleFavoriteError, ToggleFavoriteResult } from '@/logic/tasks/toggleFavorite';
+
 import { FAILURE_TEXT, LIMIT_TEXT, SIGNED_OUT_TEXT, UNTITLED } from '../../constants';
 import type { ToastContent } from '../../types';
 

@@ -1,9 +1,11 @@
-import type { TokenPair } from '#shared';
-import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
+import { beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
+
 import { ApiError } from '../ApiError';
 import { clearAuthTokens, setAuthTokens } from '../authTokens';
 import { queryClient, SESSION_KEY } from '../queryClient';
 import { refreshTokens } from './refresh';
+
+import type { TokenPair } from '#shared';
 
 const PAIR: TokenPair = { accessToken: 'access-1', refreshToken: 'refresh-1' };
 const NEXT: TokenPair = { accessToken: 'access-2', refreshToken: 'refresh-2' };

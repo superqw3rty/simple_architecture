@@ -1,10 +1,12 @@
 import type { FC } from 'react';
-import styles from './MainContent.module.scss';
+
+import { SEARCH_STATE } from './constants';
 import { useMainContent } from './logic/useMainContent';
+import { Results, ResultsSkeleton } from './Results';
 import { SearchAnnouncer } from './SearchAnnouncer';
 import { SearchStatus } from './SearchStatus';
-import { Results, ResultsSkeleton } from './Results';
-import { SEARCH_STATE } from './constants';
+
+import styles from './MainContent.module.scss';
 
 export const MainContent: FC = () => {
   const { mainRef, state, results, isBusy, onRetry } = useMainContent();

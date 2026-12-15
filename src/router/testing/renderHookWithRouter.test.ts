@@ -1,8 +1,9 @@
-import { useNavigate, useSearch, type UseNavigateResult } from '@tanstack/react-router';
+import { useNavigate, type UseNavigateResult, useSearch } from '@tanstack/react-router';
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ShowsSearch } from '../utils/parseSearch';
+
 import { router as appRouter } from '../router';
+import type { ShowsSearch } from '../utils/parseSearch';
 import { createTestRouter, renderHookWithRouter } from './renderHookWithRouter';
 
 afterEach(cleanup);

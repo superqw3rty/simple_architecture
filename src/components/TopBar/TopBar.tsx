@@ -1,8 +1,10 @@
 import type { FC, ReactNode } from 'react';
-import styles from './TopBar.module.scss';
-import { useTopBar } from './logic/useTopBar';
+
 import { Brand } from './Brand';
 import { FavoritesLink } from './FavoritesLink';
+import { useTopBar } from './logic/useTopBar';
+
+import styles from './TopBar.module.scss';
 
 export interface TopBarProps {
   // The page's own part of the bar: the search field on the search page.

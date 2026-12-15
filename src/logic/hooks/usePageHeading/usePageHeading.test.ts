@@ -2,7 +2,9 @@ import { useLocation } from '@tanstack/react-router';
 import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import { createElement, type FC } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
+
 import { renderWithRouter } from '@/router/testing';
+
 import { usePageHeading } from './usePageHeading';
 
 afterEach(cleanup);

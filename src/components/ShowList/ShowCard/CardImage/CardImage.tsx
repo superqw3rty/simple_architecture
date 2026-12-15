@@ -1,9 +1,12 @@
 import type { FC } from 'react';
-import type { ShowListItem } from '@/types/show';
+
 import { StarIcon } from '@/components/ui/StarIcon';
-import styles from './CardImage.module.scss';
-import { useCardImage } from './logic/useCardImage';
+import type { ShowListItem } from '@/types/show';
+
 import { FavoriteButton } from './FavoriteButton';
+import { useCardImage } from './logic/useCardImage';
+
+import styles from './CardImage.module.scss';
 
 export interface CardImageProps {
   show: ShowListItem;

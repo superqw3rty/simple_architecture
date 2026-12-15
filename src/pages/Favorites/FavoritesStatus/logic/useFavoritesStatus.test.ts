@@ -1,9 +1,11 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { LIST_STATE } from '@/constants/listState';
 import { renderHookWithRouter } from '@/router/testing';
 import type { ListState } from '@/types/listState';
+
 import { useFavoritesStatus } from './useFavoritesStatus';
-import { LIST_STATE } from '@/constants/listState';
 
 afterEach(cleanup);
 

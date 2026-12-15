@@ -1,6 +1,8 @@
 import type { FC } from 'react';
-import styles from './SearchAnnouncer.module.scss';
+
 import { useSearchAnnouncer } from './logic/useSearchAnnouncer';
+
+import styles from './SearchAnnouncer.module.scss';
 
 export const SearchAnnouncer: FC = () => {
   const { announcement } = useSearchAnnouncer();

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { parseSearch } from './parseSearch';
 
 // toEqual treats a key set to undefined as missing: { q: 'a', page: undefined } equals { q: 'a' }.

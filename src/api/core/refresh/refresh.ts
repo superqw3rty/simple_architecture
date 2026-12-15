@@ -1,7 +1,8 @@
-import type { RefreshResponse, TokenPair } from '#shared';
 import { ApiError } from '../ApiError';
 import { clearAuthTokens, getAuthTokens, setAuthTokens } from '../authTokens';
 import { queryClient, SESSION_KEY } from '../queryClient';
+
+import type { RefreshResponse, TokenPair } from '#shared';
 
 /** Passed in by the caller (`request`): importing `http` here would create a cycle. */
 type Send = <T>(url: string, config: { method: 'POST'; body: unknown }) => Promise<T>;

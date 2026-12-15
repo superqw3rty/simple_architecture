@@ -1,7 +1,10 @@
 import type { FC, RefObject } from 'react';
+
 import { Chip } from '@/components/ui/Chip';
-import styles from './ExampleChips.module.scss';
+
 import { useExampleChips } from './logic/useExampleChips';
+
+import styles from './ExampleChips.module.scss';
 
 export interface ExampleChipsProps {
   inputRef: RefObject<HTMLInputElement | null>;

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+
 import { dropQueryBeforeHash } from './dropQueryBeforeHash';
 
 const open = (url: string, state: unknown = null): void => {

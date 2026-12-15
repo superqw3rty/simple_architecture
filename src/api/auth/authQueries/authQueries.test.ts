@@ -1,7 +1,9 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { Session } from '#shared';
 import { describe, expect, it, vi } from 'vitest';
+
 import { authQueries } from './authQueries';
+
+import type { Session } from '#shared';
 
 const SESSION: Session = { user: { email: 'ann@example.com' } };
 

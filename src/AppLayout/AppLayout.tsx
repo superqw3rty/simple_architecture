@@ -1,7 +1,9 @@
-import type { FC } from 'react';
 import { Outlet } from '@tanstack/react-router';
-import styles from './AppLayout.module.scss';
+import type { FC } from 'react';
+
 import { Toaster } from './Toaster';
+
+import styles from './AppLayout.module.scss';
 
 export const AppLayout: FC = () => (
   <>

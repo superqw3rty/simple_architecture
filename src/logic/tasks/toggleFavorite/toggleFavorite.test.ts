@@ -1,4 +1,5 @@
-import type { FavoriteStatus } from '#shared';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import {
   addFavorite,
   authQueries,
@@ -9,9 +10,11 @@ import {
   removeFavorite,
   showQueries,
 } from '@/api';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { TOGGLE_FAVORITE_ERROR } from './constants';
 import { toggleFavorite } from './toggleFavorite';
+
+import type { FavoriteStatus } from '#shared';
 
 vi.mock('@/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/api')>()),

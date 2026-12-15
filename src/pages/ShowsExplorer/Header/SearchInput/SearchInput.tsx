@@ -1,8 +1,11 @@
 import type { FC, RefObject } from 'react';
+
 import { SearchIcon } from '@/components/ui/SearchIcon';
 import { TextInput } from '@/components/ui/TextInput';
-import styles from './SearchInput.module.scss';
+
 import { useSearchInput } from './logic/useSearchInput';
+
+import styles from './SearchInput.module.scss';
 
 interface SearchInputProps {
   inputRef: RefObject<HTMLInputElement | null>;

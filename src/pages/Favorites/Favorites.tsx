@@ -1,11 +1,14 @@
 import type { FC } from 'react';
+
 import { ShowList, ShowListSkeleton } from '@/components/ShowList';
 import { TopBar } from '@/components/TopBar';
-import styles from './Favorites.module.scss';
+import { LIST_STATE } from '@/constants/listState';
+
 import { BackLink } from './BackLink';
 import { FavoritesStatus } from './FavoritesStatus';
 import { useFavorites } from './logic/useFavorites';
-import { LIST_STATE } from '@/constants/listState';
+
+import styles from './Favorites.module.scss';
 
 export const Favorites: FC = () => {
   const { mainRef, headingRef, state, shows, statusText, isStatusHidden, onRetry } = useFavorites();

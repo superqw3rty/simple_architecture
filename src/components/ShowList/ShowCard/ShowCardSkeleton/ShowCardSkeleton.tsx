@@ -1,5 +1,7 @@
 import type { FC } from 'react';
+
 import { Skeleton } from '@/components/ui/Skeleton';
+
 import styles from './ShowCardSkeleton.module.scss';
 
 export const ShowCardSkeleton: FC = () => (

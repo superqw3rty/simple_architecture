@@ -1,4 +1,5 @@
 import type { FC } from 'react';
+
 import { StatusMessage } from '@/components/StatusMessage';
 import {
   EMPTY_DESCRIPTION,
@@ -7,8 +8,10 @@ import {
   ERROR_TITLE,
 } from '@/pages/Favorites/constants';
 import type { ListState } from '@/types/listState';
-import styles from './FavoritesStatus.module.scss';
+
 import { useFavoritesStatus } from './logic/useFavoritesStatus';
+
+import styles from './FavoritesStatus.module.scss';
 
 export interface FavoritesStatusProps {
   state: ListState;

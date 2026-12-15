@@ -1,14 +1,15 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
+  type AnyRouter,
   createMemoryHistory,
   createRootRoute,
   createRoute,
   createRouter,
   RouterProvider,
-  type AnyRouter,
 } from '@tanstack/react-router';
 import { render, waitFor } from '@testing-library/react';
 import { createElement, type FC } from 'react';
+
 import { parseSearch } from '../utils/parseSearch';
 import { searchSerialization } from '../utils/searchSerialization';
 

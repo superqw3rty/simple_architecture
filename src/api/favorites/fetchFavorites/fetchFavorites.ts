@@ -1,5 +1,6 @@
-import type { FavoritesList } from '#shared';
 import { request } from '../../core/http';
+
+import type { FavoritesList } from '#shared';
 
 /**
  * The favorites of the signed-in user (the server knows who it is by the access token).

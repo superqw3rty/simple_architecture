@@ -1,6 +1,8 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { renderHookWithRouter } from '@/router/testing';
+
 import { useSearchUrl } from './useSearchUrl';
 
 // How picking a genre or a page changes the URL. What is fetched for it: useShowsSearch.test.ts.

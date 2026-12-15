@@ -1,4 +1,5 @@
 import { logout as apiLogout } from '@/api';
+
 import { applySession } from '../applySession';
 
 // The user taps "Log out". Never rejects (D-86).

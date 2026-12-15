@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { type RefObject, useLayoutEffect, useRef } from 'react';
 
 // The star the user pressed leaves the DOM with its card, and the browser drops focus to <body>
 // (docs/ai/accessibility.md). When the list got shorter and nothing holds focus, it goes to `target`.

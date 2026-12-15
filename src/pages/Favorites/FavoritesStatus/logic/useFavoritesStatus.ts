@@ -1,7 +1,9 @@
-import { useCallback } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import type { FavoritesStatusProps } from '../FavoritesStatus';
+import { useCallback } from 'react';
+
 import { LIST_STATE } from '@/constants/listState';
+
+import type { FavoritesStatusProps } from '../FavoritesStatus';
 
 interface UseFavoritesStatusResult {
   hasError: boolean;

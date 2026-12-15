@@ -1,7 +1,10 @@
 import type { FC } from 'react';
+
 import { Skeleton } from '@/components/ui/Skeleton';
-import styles from './GenreChipsSkeleton.module.scss';
+
 import { CHIP_HEIGHT, SKELETON_CHIPS } from './constants';
+
+import styles from './GenreChipsSkeleton.module.scss';
 
 export const GenreChipsSkeleton: FC = () => (
   <div className={styles.genreChips} aria-hidden="true">

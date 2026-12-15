@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+
 import { clearAuthTokens, getAuthTokens, setAuthTokens } from '../../core/authTokens';
 import { logout } from './logout';
 

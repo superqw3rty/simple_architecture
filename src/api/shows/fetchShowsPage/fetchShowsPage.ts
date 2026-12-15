@@ -1,5 +1,6 @@
-import type { ShowsPage } from '#shared';
 import { request } from '../../core/http';
+
+import type { ShowsPage } from '#shared';
 
 /** What a results page depends on. All of it goes into the query key (showQueries.page). */
 export interface ShowsPageParams {

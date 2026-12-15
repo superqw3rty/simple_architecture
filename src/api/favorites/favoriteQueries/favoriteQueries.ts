@@ -1,6 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { FavoritesList } from '#shared';
+
 import { fetchFavorites } from '../fetchFavorites';
+
+import type { FavoritesList } from '#shared';
 
 /** The list changes only through our own toggles, which invalidate it: 30 seconds is enough. */
 const LIST_STALE_TIME = 30_000;

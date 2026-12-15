@@ -1,4 +1,5 @@
 import type { FC, InputHTMLAttributes, ReactNode, RefObject } from 'react';
+
 import styles from './TextInput.module.scss';
 
 type NativeInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'className' | 'size'>;

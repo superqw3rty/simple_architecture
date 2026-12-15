@@ -1,9 +1,11 @@
+import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { RouterProvider } from '@tanstack/react-router';
-import './styles/global.scss';
+
 import { QueryProvider } from './QueryProvider';
 import { router } from './router';
+
+import './styles/global.scss';
 
 const root = document.getElementById('root');
 if (!root) {

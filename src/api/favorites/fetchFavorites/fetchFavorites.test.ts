@@ -1,6 +1,8 @@
-import type { FavoritesList } from '#shared';
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { describe, expect, it, type Mock, vi } from 'vitest';
+
 import { fetchFavorites } from './fetchFavorites';
+
+import type { FavoritesList } from '#shared';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));

@@ -1,8 +1,10 @@
 import type { FC } from 'react';
-import styles from './ShowsExplorer.module.scss';
-import { useShowsExplorer } from './logic/useShowsExplorer';
+
 import { Header } from './Header';
+import { useShowsExplorer } from './logic/useShowsExplorer';
 import { MainContent } from './MainContent';
+
+import styles from './ShowsExplorer.module.scss';
 
 export const ShowsExplorer: FC = () => {
   const { isCompact, headingRef, inputRef } = useShowsExplorer();

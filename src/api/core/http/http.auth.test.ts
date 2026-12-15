@@ -1,7 +1,9 @@
-import type { TokenPair } from '#shared';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+
 import { clearAuthTokens, getAuthTokens, setAuthTokens } from '../authTokens';
 import { request } from './http';
+
+import type { TokenPair } from '#shared';
 
 vi.mock('../config', () => ({ API_URL: '' }));
 

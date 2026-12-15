@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -190,6 +191,19 @@ export default defineConfig([
   // 3. Code style for every file: a block always gets braces, even a one-liner.
   {
     rules: { curly: ['error', 'all'], 'prefer-const': 'error' },
+  },
+
+  // 3a. D-102: imports in fixed groups: side effects, packages, '@/', relative, styles. `eslint --fix` sorts them.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'simple-import-sort': simpleImportSort },
+    rules: {
+      'simple-import-sort/imports': [
+        'error',
+        { groups: [['^\\u0000'], ['^@?\\w'], ['^@/'], ['^\\.'], ['^.+\\.s?css$']] },
+      ],
+      'simple-import-sort/exports': 'error',
+    },
   },
 
   // 4. Simple Architecture rules for application code.

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getAnnouncement } from './getAnnouncement';
+
 import { SEARCH_STATE } from '@/pages/ShowsExplorer/MainContent/constants';
+
+import { getAnnouncement } from './getAnnouncement';
 
 const base = { term: 'murder', count: 0 };
 

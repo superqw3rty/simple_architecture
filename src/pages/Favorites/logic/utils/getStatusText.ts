@@ -1,7 +1,8 @@
+import { LIST_STATE } from '@/constants/listState';
 import type { ListState } from '@/types/listState';
+
 import { EMPTY_TITLE, ERROR_DESCRIPTION, ERROR_TITLE } from '../../constants';
 import { formatFavoritesCount } from './formatFavoritesCount';
-import { LIST_STATE } from '@/constants/listState';
 
 // The text of the page's live region: every state but loading is said out loud when it comes.
 export function getStatusText(state: ListState, count: number): string {

@@ -1,9 +1,11 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { renderHookWithRouter } from '@/router/testing';
 import type { ShowsPage } from '@/types/show';
-import { useMainContent } from './useMainContent';
+
 import { SEARCH_STATE } from '../constants';
+import { useMainContent } from './useMainContent';
 
 afterEach(cleanup);
 

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
 import { TOGGLE_FAVORITE_ERROR } from '@/logic/tasks/toggleFavorite';
+
 import { FAILURE_TEXT, LIMIT_TEXT, SIGNED_OUT_TEXT } from '../../constants';
 import { getResultToast } from './getResultToast';
 

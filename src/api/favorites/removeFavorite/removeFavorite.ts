@@ -1,5 +1,6 @@
-import type { FavoriteStatus } from '#shared';
 import { request } from '../../core/http';
+
+import type { FavoriteStatus } from '#shared';
 
 /**
  * Removes a show from the favorites of the signed-in user. Idempotent: removing a show

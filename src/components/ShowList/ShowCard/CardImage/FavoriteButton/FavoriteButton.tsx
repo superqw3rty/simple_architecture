@@ -1,8 +1,11 @@
 import type { FC } from 'react';
-import type { ShowListItem } from '@/types/show';
+
 import { StarIcon } from '@/components/ui/StarIcon';
-import styles from './FavoriteButton.module.scss';
+import type { ShowListItem } from '@/types/show';
+
 import { useFavoriteButton } from './logic/useFavoriteButton';
+
+import styles from './FavoriteButton.module.scss';
 
 interface FavoriteButtonProps {
   show: ShowListItem;

@@ -1,7 +1,9 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { FavoritesList } from '#shared';
 import { describe, expect, it, vi } from 'vitest';
+
 import { favoriteQueries } from './favoriteQueries';
+
+import type { FavoritesList } from '#shared';
 
 const LIST: FavoritesList = { items: [], count: 0 };
 

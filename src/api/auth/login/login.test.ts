@@ -1,8 +1,10 @@
-import type { LoginResponse } from '#shared';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+
 import { ApiError } from '../../core/ApiError';
 import { clearAuthTokens, getAuthTokens, setAuthTokens } from '../../core/authTokens';
-import { login, isInvalidEmailError } from './login';
+import { isInvalidEmailError, login } from './login';
+
+import type { LoginResponse } from '#shared';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));

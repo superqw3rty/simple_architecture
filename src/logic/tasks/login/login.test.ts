@@ -1,5 +1,7 @@
-import { authQueries, isInvalidEmailError, login as sendLogin, queryClient } from '@/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { authQueries, isInvalidEmailError, login as sendLogin, queryClient } from '@/api';
+
 import { login } from '.';
 import { LOGIN_ERROR } from './constants';
 

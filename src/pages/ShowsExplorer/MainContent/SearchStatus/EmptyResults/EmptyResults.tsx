@@ -1,5 +1,7 @@
 import type { FC } from 'react';
+
 import { StatusMessage } from '@/components/StatusMessage';
+
 import { useEmptyResults } from './logic/useEmptyResults';
 
 export const EmptyResults: FC = () => {

@@ -1,6 +1,7 @@
-import type { LogoutRequest, LogoutResponse } from '#shared';
 import { clearAuthTokens, getAuthTokens } from '../../core/authTokens';
 import { request } from '../../core/http';
+
+import type { LogoutRequest, LogoutResponse } from '#shared';
 
 /**
  * Signs out: revokes the refresh token on the server and forgets the pair.

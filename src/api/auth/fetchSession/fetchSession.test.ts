@@ -1,7 +1,9 @@
-import type { Session } from '#shared';
-import { beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
+import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
+
 import { clearAuthTokens } from '../../core/authTokens';
 import { fetchSession } from './fetchSession';
+
+import type { Session } from '#shared';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));

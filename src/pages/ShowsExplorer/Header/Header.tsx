@@ -1,9 +1,12 @@
 import type { FC, RefObject } from 'react';
+
 import { TopBar } from '@/components/TopBar';
-import styles from './Header.module.scss';
+
+import { ExampleChips } from './ExampleChips';
 import { Hero } from './Hero';
 import { SearchInput } from './SearchInput';
-import { ExampleChips } from './ExampleChips';
+
+import styles from './Header.module.scss';
 
 interface HeaderProps {
   isCompact: boolean;

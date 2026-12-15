@@ -1,6 +1,7 @@
-import type { FavoriteStatus } from '#shared';
 import { ApiError } from '../../core/ApiError';
 import { request } from '../../core/http';
+
+import type { FavoriteStatus } from '#shared';
 
 const LIMIT_STATUS = 409;
 
