@@ -24,7 +24,12 @@ describe('useSession', () => {
 
     const { result } = await renderHookWithRouter(useSession);
 
-    expect(result.current).toEqual({ user: null, isSignedIn: false, isLoading: true });
+    expect(result.current).toMatchObject({
+      user: null,
+      isSignedIn: false,
+      isGuest: false,
+      isLoading: true,
+    });
   });
 
   it('reports a guest', async () => {
@@ -33,7 +38,21 @@ describe('useSession', () => {
     const { result } = await renderHookWithRouter(useSession);
 
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    expect(result.current).toEqual({ user: null, isSignedIn: false, isLoading: false });
+    expect(result.current).toMatchObject({ user: null, isSignedIn: false, isGuest: true });
+  });
+
+  it('knows nothing after a failure, and retry asks again', async () => {
+    const answers = [Response.json({ error: 'boom' }, { status: 400 })];
+    stubSession(() => Promise.resolve(answers.shift() ?? Response.json({ user: null })));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+    const { result } = await renderHookWithRouter(useSession, { queryClient });
+    await waitFor(() => expect(result.current.isFailed).toBe(true));
+    expect(result.current.isGuest).toBe(false);
+
+    result.current.retry();
+
+    await waitFor(() => expect(result.current.isGuest).toBe(true));
   });
 
   it('reports the signed-in user', async () => {

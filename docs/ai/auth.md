@@ -83,7 +83,7 @@ app.use('/shows/*', readUser);
 
 - **Токены знает только `@/api`** (`core/authTokens/`, D-88). Наружу — `login`, `logout`, `authQueries`, вопросы `isInvalidEmailError`, `isUnauthorizedError`. `localStorage` вне `src/api/core/` запрещён ESLint.
 - **Refresh — внутри `http`.** 401 у запроса с access → один общий `refreshTokens()` на все упавшие запросы → один повтор. Сервер отклонил refresh (400, 401) → токены стёрты, `queryClient` инвалидирует сессию, повтор уходит без токена: гостю поиск ответит 200, избранное — 401. Сеть или 5xx → токены остаются, повтора нет, наружу уходит исходная 401. Таска и презентер про refresh не знают.
-- **Кто вошёл — кеш Query, а не стор** (D-91): `useQuery(authQueries.session())` в общем хуке `@/logic/hooks/useSession` → `{ user, isSignedIn, isLoading }`. Это серверные данные: сервер решает, валиден ли токен.
+- **Кто вошёл — кеш Query, а не стор** (D-91): `useQuery(authQueries.session())` в общем хуке `@/logic/hooks/useSession` → `{ user, isSignedIn, isGuest, isFailed, isLoading, retry }`. Это серверные данные: сервер решает, валиден ли токен. «Гость» (`isGuest`: сервер ответил `user: null`) и «ещё не знаем» (`isLoading`, `isFailed`) — разные вещи: по `!isSignedIn` никого никуда не уводим (D-103).
 - **Вход и выход — таски** `login`, `logout`: записать сессию в кеш (`{ user }` из ответа входа или `{ user: null }`), удалить `favoriteQueries.all()`, инвалидировать `showQueries.all()` — флаги `isFavorite` у каждого пользователя свои. Таска не бросает (D-86): `login` → `{ error: 'invalidEmail' | 'failed' | null }`.
 - **Запрос, которому нужен вход, выключен у гостя** параметром фабрики: `favoriteQueries.list({ enabled: isSignedIn })` (`data-fetching.md`).
 
