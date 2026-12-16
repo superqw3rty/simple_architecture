@@ -1,8 +1,11 @@
 import type { FC } from 'react';
+
 import { StarIcon } from '@/components/ui/StarIcon';
-import type { ToastData } from './types';
-import styles from './Toast.module.scss';
+
 import { useToast } from './logic/useToast';
+import type { ToastData } from './types';
+
+import styles from './Toast.module.scss';
 
 export interface ToastProps {
   toast: ToastData;

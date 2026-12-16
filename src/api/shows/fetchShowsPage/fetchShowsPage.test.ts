@@ -1,6 +1,8 @@
-import type { ShowsPage } from '#shared';
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { describe, expect, it, type Mock, vi } from 'vitest';
+
 import { fetchShowsPage } from './fetchShowsPage';
+
+import type { ShowsPage } from '#shared';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));

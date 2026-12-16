@@ -1,4 +1,3 @@
-export { addFavorite } from './addFavorite';
+export { addFavorite, isFavoritesLimitError } from './addFavorite';
 export { favoriteQueries } from './favoriteQueries';
-export { isFavoritesLimitError } from './isFavoritesLimitError';
 export { removeFavorite } from './removeFavorite';

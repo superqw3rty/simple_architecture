@@ -1,5 +1,7 @@
 import type { FC } from 'react';
+
 import { Chip, type ChipProps } from '@/components/ui/Chip';
+
 import styles from './GenreChips.module.scss';
 
 export interface GenreChipsProps {

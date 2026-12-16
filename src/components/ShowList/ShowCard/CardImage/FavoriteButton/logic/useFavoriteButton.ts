@@ -1,8 +1,10 @@
 import { useCallback, useState } from 'react';
+
 import type { StarIconProps } from '@/components/ui/StarIcon';
 import { toggleFavorite } from '@/logic/tasks/toggleFavorite';
 import { showToast } from '@/stores/toasts';
 import type { ShowListItem } from '@/types/show';
+
 import { UNTITLED } from '../constants';
 import { getResultToast } from './utils/getResultToast';
 
@@ -28,6 +30,7 @@ export function useFavoriteButton({ show }: UseFavoriteButtonProps): UseFavorite
     if (isPending) {
       return;
     }
+
     setIsPending(true);
     // The task never rejects (D-86): a failure comes back in the result.
     toggleFavorite(id, isFavorite)

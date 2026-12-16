@@ -1,11 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { renderHookWithRouter } from '@/router/testing';
-import type { FavoritesList } from '#shared';
-import type { Show } from '@/types/show';
-import { useFavorites } from './useFavorites';
+
 import { LIST_STATE } from '@/constants/listState';
+import { renderHookWithRouter } from '@/router/testing';
+import type { Show } from '@/types/show';
+
+import { useFavorites } from './useFavorites';
+
+import type { FavoritesList } from '#shared';
 
 afterEach(cleanup);
 

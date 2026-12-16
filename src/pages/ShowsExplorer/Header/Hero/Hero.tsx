@@ -1,5 +1,7 @@
 import type { FC } from 'react';
+
 import { Eyebrow } from '@/components/ui/Eyebrow';
+
 import styles from './Hero.module.scss';
 
 export const Hero: FC = () => {

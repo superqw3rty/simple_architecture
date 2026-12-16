@@ -1,13 +1,15 @@
-import { useCallback, useMemo, useRef, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { type RefObject, useCallback, useMemo, useRef } from 'react';
+
 import { favoriteQueries } from '@/api';
+import { LIST_STATE } from '@/constants/listState';
 import { usePageHeading } from '@/logic/hooks/usePageHeading';
 import type { ListState } from '@/types/listState';
 import type { ShowListItem } from '@/types/show';
+
 import { useFocusAfterRemoval } from './hooks/useFocusAfterRemoval';
 import { getStatusText } from './utils/getStatusText';
 import { toListItems } from './utils/toListItems';
-import { LIST_STATE } from '@/constants/listState';
 
 interface UseFavoritesResult {
   mainRef: RefObject<HTMLElement | null>;

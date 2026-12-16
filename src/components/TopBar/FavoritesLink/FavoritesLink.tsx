@@ -1,8 +1,11 @@
-import type { FC } from 'react';
 import { Link } from '@tanstack/react-router';
+import type { FC } from 'react';
+
 import { StarIcon } from '@/components/ui/StarIcon';
-import styles from './FavoritesLink.module.scss';
+
 import { useFavoritesLink } from './logic/useFavoritesLink';
+
+import styles from './FavoritesLink.module.scss';
 
 interface FavoritesLinkProps {
   labelFrom: 'tablet' | 'desktop';

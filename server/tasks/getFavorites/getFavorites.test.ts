@@ -10,7 +10,7 @@ describe('getFavorites', () => {
     resetFavorites();
   });
 
-  it('gives an empty list to a browser that has starred nothing', () => {
+  it('gives an empty list to a user that has starred nothing', () => {
     expect(getFavorites('alice')).toEqual({ items: [], count: 0 });
   });
 

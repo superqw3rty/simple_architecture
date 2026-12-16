@@ -1,6 +1,8 @@
-import type { FavoriteStatus } from '#shared';
-import { describe, expect, it, vi, type Mock } from 'vitest';
+import { describe, expect, it, type Mock, vi } from 'vitest';
+
 import { removeFavorite } from './removeFavorite';
+
+import type { FavoriteStatus } from '#shared';
 
 const stubFetch = (response: () => Response): Mock<typeof fetch> => {
   const mock = vi.fn<typeof fetch>(() => Promise.resolve(response()));
@@ -11,7 +13,7 @@ const stubFetch = (response: () => Response): Mock<typeof fetch> => {
 const STATUS: FavoriteStatus = { isFavorite: true, count: 1 };
 
 describe('removeFavorite', () => {
-  it('sends DELETE for the show id with the browser id and the signal', async () => {
+  it('sends DELETE for the show id with the signal', async () => {
     const mock = stubFetch(() => Response.json(STATUS));
     const { signal } = new AbortController();
 
@@ -22,7 +24,6 @@ describe('removeFavorite', () => {
       expect.objectContaining({
         method: 'DELETE',
         signal,
-        headers: expect.objectContaining({ 'X-Client-Id': expect.any(String) }),
       }),
     );
   });

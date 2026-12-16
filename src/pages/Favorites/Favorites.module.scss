@@ -1,51 +1,8 @@
-.page {
-  min-height: 100dvh;
-}
-
-// The same edges as the search results (MainContent).
-.content {
-  flex: 1;
-  padding-inline: var(--page-gutter);
-
-  &:focus {
-    outline: none;
-    box-shadow: none;
-  }
-
-  @include screen-below(tablet) {
-    padding-bottom: var(--space-8);
-  }
-
-  @include screen-from(tablet) {
-    padding-bottom: var(--space-16);
-  }
-}
-
 .heading {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-}
-
-.title {
-  font-family: var(--font-display);
-  font-weight: var(--weight-semibold);
-
-  &:focus {
-    outline: none;
-    box-shadow: none;
-  }
-
-  @include screen-below(tablet) {
-    font-size: var(--text-8);
-    line-height: var(--leading-10);
-  }
-
-  @include screen-from(tablet) {
-    font-size: var(--text-11);
-    line-height: var(--leading-13);
-  }
 }
 
 // The live region is always in the page (accessibility.md); outside the list it is heard, not seen.

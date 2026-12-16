@@ -4,7 +4,7 @@ import { LimitError, NotFoundError } from '#server/error.ts';
 import type { TvMazeShow } from '#server/tvmaze/types.ts';
 import type { Show } from '#shared';
 import { fetchWithCache } from '../fetchWithCache/index.ts';
-import { addToFavorites, MAX_FAVORITES_PER_CLIENT } from './addToFavorites.ts';
+import { addToFavorites, MAX_FAVORITES_PER_USER } from './addToFavorites.ts';
 
 vi.mock('../fetchWithCache/index.ts', () => ({ fetchWithCache: vi.fn() }));
 
@@ -50,7 +50,7 @@ describe('addToFavorites', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the lists of two browsers apart', async () => {
+  it('keeps the lists of two users apart', async () => {
     await addToFavorites(ALICE, 1, NOW);
     await addToFavorites(BOB, 2, NOW);
 
@@ -59,12 +59,12 @@ describe('addToFavorites', () => {
   });
 
   it('refuses one show over the limit, but still accepts one already there', async () => {
-    fill(MAX_FAVORITES_PER_CLIENT);
+    fill(MAX_FAVORITES_PER_USER);
 
     await expect(addToFavorites(ALICE, 9999, NOW)).rejects.toBeInstanceOf(LimitError);
     await expect(addToFavorites(ALICE, 1, NOW)).resolves.toEqual({
       isFavorite: true,
-      count: MAX_FAVORITES_PER_CLIENT,
+      count: MAX_FAVORITES_PER_USER,
     });
   });
 

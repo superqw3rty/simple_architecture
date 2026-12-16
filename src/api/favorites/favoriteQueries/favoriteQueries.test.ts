@@ -1,7 +1,9 @@
 import { QueryClient } from '@tanstack/react-query';
-import type { FavoritesList } from '#shared';
 import { describe, expect, it, vi } from 'vitest';
+
 import { favoriteQueries } from './favoriteQueries';
+
+import type { FavoritesList } from '#shared';
 
 const LIST: FavoritesList = { items: [], count: 0 };
 
@@ -22,6 +24,17 @@ describe('favoriteQueries', () => {
 
     expect(data).toEqual(LIST);
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/favorites');
+  });
+
+  it('is enabled unless asked otherwise', () => {
+    expect(favoriteQueries.list().enabled).toBe(true);
+    expect(favoriteQueries.count().enabled).toBe(true);
+    expect(favoriteQueries.list({}).enabled).toBe(true);
+  });
+
+  it('can be switched off for a guest', () => {
+    expect(favoriteQueries.list({ enabled: false }).enabled).toBe(false);
+    expect(favoriteQueries.count({ enabled: false }).enabled).toBe(false);
   });
 
   it('counts from the same cache entry as the list', () => {

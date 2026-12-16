@@ -367,13 +367,21 @@ function checkUnitFolder(dir, kind, rule) {
   const name = basename(dir);
   const entries = readdirSync(dir, { withFileTypes: true });
   const files = entries.filter((entry) => entry.isFile()).map((entry) => entry.name);
+  if (kind === 'module' && /^is[A-Z]\w*Error$/.test(name)) {
+    report(dir, 'an error check lives in the module of its request or in core/ApiError (D-100)');
+  }
   const expected = [`${name}.ts`, `${name}.test.ts`, 'index.ts'];
   const helperHint = kind === 'task' || kind === 'util' ? '; a helper goes to utils/<name>/' : '';
 
   for (const file of expected.filter((item) => !files.includes(item))) {
     report(dir, `${kind} folder needs ${file} (${rule})`);
   }
-  for (const file of files.filter((item) => !expected.includes(item))) {
+  // A src/api module may split its tests by scenario: http.auth.test.ts (D-99).
+  const scenarioTest = new RegExp(String.raw`^${name}\.[a-z]\w*\.test\.ts$`);
+  const isAllowed = (file) =>
+    expected.includes(file) || (kind === 'module' && scenarioTest.test(file));
+
+  for (const file of files.filter((item) => !isAllowed(item))) {
     report(
       join(dir, file),
       `${kind} folder holds only ${expected.join(', ')}${helperHint} (${rule})`,

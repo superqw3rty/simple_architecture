@@ -1,6 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
-import type { ShowsPage } from '#shared';
+
 import { fetchShowsPage, type ShowsPageParams } from '../fetchShowsPage';
+
+import type { ShowsPage } from '#shared';
 
 /** A page of one search barely changes: serve it from the cache for 5 minutes. */
 const PAGE_STALE_TIME = 5 * 60_000;

@@ -1,6 +1,8 @@
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { renderHookWithRouter } from '@/router/testing';
+
 import { useExampleChips } from './useExampleChips';
 
 afterEach(cleanup);

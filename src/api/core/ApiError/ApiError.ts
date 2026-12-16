@@ -11,3 +11,7 @@ export class ApiError extends Error {
 
 export const isAbortError = (error: unknown): boolean =>
   error instanceof DOMException && error.name === 'AbortError';
+
+/** A 401 from any request means the user has to sign in. */
+export const isUnauthorizedError = (error: unknown): boolean =>
+  error instanceof ApiError && error.status === 401;

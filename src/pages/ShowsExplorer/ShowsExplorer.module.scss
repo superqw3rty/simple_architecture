@@ -1,7 +1,3 @@
-.explorer {
-  min-height: 100dvh;
-}
-
 // The page shows no title of its own (the brand and the hero are not its heading): the h1 is for screen readers.
 .title {
   @include visually-hidden;

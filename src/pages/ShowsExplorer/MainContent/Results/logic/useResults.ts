@@ -1,10 +1,12 @@
-import { useCallback, useRef, type RefObject } from 'react';
+import { type RefObject, useCallback, useRef } from 'react';
+
 import type { ChipProps } from '@/components/ui/Chip';
+import { useSearchUrl } from '@/pages/ShowsExplorer/MainContent/logic/hooks/useSearchUrl';
+import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
 import type { ShowListItem } from '@/types/show';
+
 import type { ResultsProps } from '../Results';
 import { formatPageRange } from './utils/formatPageRange';
-import { formatResultsTitle } from '@/pages/ShowsExplorer/MainContent/logic/utils/formatResultsTitle';
-import { useSearchUrl } from '@/pages/ShowsExplorer/MainContent/logic/hooks/useSearchUrl';
 import { getGenreChips } from './utils/getGenreChips';
 
 interface UseResultsResult {

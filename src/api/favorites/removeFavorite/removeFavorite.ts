@@ -1,8 +1,9 @@
-import type { FavoriteStatus } from '#shared';
 import { request } from '../../core/http';
 
+import type { FavoriteStatus } from '#shared';
+
 /**
- * Removes a show from the favorites of this browser. Idempotent: removing a show
+ * Removes a show from the favorites of the signed-in user. Idempotent: removing a show
  * that is not there is not an error.
  *
  * @throws ApiError on a network or server failure.

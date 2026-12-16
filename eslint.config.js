@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -192,6 +193,19 @@ export default defineConfig([
     rules: { curly: ['error', 'all'], 'prefer-const': 'error' },
   },
 
+  // 3a. D-102: imports in fixed groups: side effects, packages, '@/', relative, styles. `eslint --fix` sorts them.
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { 'simple-import-sort': simpleImportSort },
+    rules: {
+      'simple-import-sort/imports': [
+        'error',
+        { groups: [['^\\u0000'], ['^@?\\w'], ['^@/'], ['^\\.'], ['^.+\\.s?css$']] },
+      ],
+      'simple-import-sort/exports': 'error',
+    },
+  },
+
   // 4. Simple Architecture rules for application code.
   {
     files: ['src/**/*.{ts,tsx}'],
@@ -231,7 +245,7 @@ export default defineConfig([
   },
 
   // 5a. The API layer knows nothing about React. From TanStack Query it takes only
-  // the framework-free parts: the client and the queryOptions() helper.
+  // the framework-free parts: the client, its cache, queryOptions() and hashKey() (D-101).
   {
     files: ['src/api/**/*.ts'],
     rules: {
@@ -242,8 +256,9 @@ export default defineConfig([
             { name: 'react', message: 'src/api does not depend on React (docs/ai/api-layer.md).' },
             {
               name: '@tanstack/react-query',
-              allowImportNames: ['QueryClient', 'queryOptions'],
-              message: 'src/api uses only QueryClient and queryOptions (docs/ai/api-layer.md).',
+              allowImportNames: ['QueryClient', 'QueryCache', 'queryOptions', 'hashKey'],
+              message:
+                'src/api uses only QueryClient, QueryCache, queryOptions, hashKey (docs/ai/api-layer.md).',
             },
             {
               name: '@tanstack/react-router',

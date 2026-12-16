@@ -1,1 +1,1 @@
-export { addFavorite } from './addFavorite';
+export { addFavorite, isFavoritesLimitError } from './addFavorite';

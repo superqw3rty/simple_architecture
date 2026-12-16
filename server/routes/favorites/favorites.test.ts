@@ -2,10 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { app } from '#server/app.ts';
 import { resetCache } from '#server/entities/cache/index.ts';
 import { resetFavorites } from '#server/entities/favorites/index.ts';
+import { signAccessToken } from '#server/token/index.ts';
 import type { FavoritesList, FavoriteStatus, ShowsPage } from '#shared';
 
-const ALICE = '0b6a7c1e-3f2d-4a5b-9c8d-1e2f3a4b5c6d';
-const BOB = '9f8e7d6c-5b4a-4c3d-8e2f-1a0b9c8d7e6f';
+const ALICE = 'alice@mail.com';
+const BOB = 'bob@mail.com';
 
 // TVmaze: /shows/:id answers with that show, 404 for id 404; search finds shows 1 and 2.
 const fetchMock = vi.fn<typeof fetch>((input) => {
@@ -19,10 +20,14 @@ const fetchMock = vi.fn<typeof fetch>((input) => {
   );
 });
 
-const send = async (method: string, path: string, clientId?: string): Promise<Response> =>
+const bearer = async (email: string): Promise<Record<string, string>> => ({
+  Authorization: `Bearer ${await signAccessToken(email)}`,
+});
+
+const send = async (method: string, path: string, email?: string): Promise<Response> =>
   app.request(`/api${path}`, {
     method,
-    headers: clientId === undefined ? {} : { 'X-Client-Id': clientId },
+    headers: email === undefined ? {} : await bearer(email),
   });
 
 const json = async <T>(response: Promise<Response>): Promise<T> => (await response).json() as T;
@@ -43,9 +48,11 @@ describe('/api/favorites', () => {
     ['GET', '/favorites'],
     ['PUT', '/favorites/1'],
     ['DELETE', '/favorites/1'],
-  ])('%s %s answers 400 without a valid X-Client-Id', async (method, path) => {
-    expect((await send(method, path)).status).toBe(400);
-    expect((await send(method, path, 'alice')).status).toBe(400);
+  ])('%s %s answers 401 to a guest', async (method, path) => {
+    const forged = { method, headers: { Authorization: 'Bearer garbage' } };
+
+    expect((await send(method, path)).status).toBe(401);
+    expect((await app.request(`/api${path}`, forged)).status).toBe(401);
   });
 
   it('adds idempotently, lists in the order added and removes', async () => {
@@ -67,7 +74,7 @@ describe('/api/favorites', () => {
     expect((await send('DELETE', '/favorites/1', ALICE)).status).toBe(200);
   });
 
-  it('keeps the favorites of two browsers apart', async () => {
+  it('keeps the favorites of two users apart', async () => {
     await send('PUT', '/favorites/1', ALICE);
 
     expect(await json<FavoritesList>(send('GET', '/favorites', BOB))).toEqual({
@@ -85,7 +92,7 @@ describe('/api/favorites', () => {
     expect((await send('PUT', '/favorites/404', ALICE)).status).toBe(404);
   });
 
-  it('marks favorites in the search of that browser only', async () => {
+  it('marks favorites in the search of that user only', async () => {
     await send('PUT', '/favorites/2', ALICE);
 
     const alice = await json<ShowsPage>(send('GET', '/shows?q=murder', ALICE));

@@ -1,5 +1,6 @@
-import { useRef, type RefObject } from 'react';
 import { useSearch } from '@tanstack/react-router';
+import { type RefObject, useRef } from 'react';
+
 import { usePageHeading } from '@/logic/hooks/usePageHeading';
 
 interface UseShowsExplorerResult {

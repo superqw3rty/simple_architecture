@@ -1,8 +1,9 @@
-import { useNavigate, useSearch, type UseNavigateResult } from '@tanstack/react-router';
+import { useNavigate, type UseNavigateResult, useSearch } from '@tanstack/react-router';
 import { act, cleanup } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ShowsSearch } from '../utils/parseSearch';
+
 import { router as appRouter } from '../router';
+import type { ShowsSearch } from '../utils/parseSearch';
 import { createTestRouter, renderHookWithRouter } from './renderHookWithRouter';
 
 afterEach(cleanup);
@@ -31,6 +32,14 @@ describe('renderHookWithRouter', () => {
     });
 
     expect(result.current.search).toEqual({ q: 'murder' });
+  });
+
+  it('drops a foreign redirect of the login page like the app does', async () => {
+    const { result } = await renderHookWithRouter(() => useSearch({ from: '/login' }), {
+      url: '/login?redirect=//evil.example',
+    });
+
+    expect(result.current.redirect).toBeUndefined();
   });
 
   it('re-reads the hook when it navigates', async () => {

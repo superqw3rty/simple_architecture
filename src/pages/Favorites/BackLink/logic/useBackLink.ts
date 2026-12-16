@@ -1,5 +1,5 @@
-import { useCallback, type MouseEvent } from 'react';
 import { useCanGoBack, useRouter } from '@tanstack/react-router';
+import { type MouseEvent, useCallback } from 'react';
 
 interface UseBackLinkResult {
   onClick: (event: MouseEvent<HTMLAnchorElement>) => void;

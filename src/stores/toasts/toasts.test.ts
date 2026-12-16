@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { dismissToast, getSnapshot, MAX_TOASTS, resetToasts, showToast, subscribe } from './toasts';
 
 beforeEach(resetToasts);

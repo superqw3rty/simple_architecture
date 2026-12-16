@@ -1,10 +1,13 @@
 import type { FC } from 'react';
-import type { ShowsPage } from '@/types/show';
-import { Pagination } from './Pagination';
-import styles from './Results.module.scss';
-import { useResults } from './logic/useResults';
-import { GenreChips } from './GenreChips';
+
 import { ShowList } from '@/components/ShowList';
+import type { ShowsPage } from '@/types/show';
+
+import { GenreChips } from './GenreChips';
+import { useResults } from './logic/useResults';
+import { Pagination } from './Pagination';
+
+import styles from './Results.module.scss';
 
 export interface ResultsProps {
   results: ShowsPage;
@@ -26,7 +29,7 @@ export const Results: FC<ResultsProps> = ({ results }) => {
   return (
     <>
       <div className={styles.heading}>
-        <h2 ref={headingRef} tabIndex={-1} className={styles.title} aria-live="polite">
+        <h2 ref={headingRef} tabIndex={-1} className="pageTitle" aria-live="polite">
           {title}
         </h2>
         {hasGenres && <p className={styles.hint}>Pick a genre to narrow it down</p>}

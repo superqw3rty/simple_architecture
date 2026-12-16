@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+
 import { dismissToast } from '@/stores/toasts';
+
 import { AUTO_HIDE_MS } from '../constants';
 import type { ToastProps } from '../Toast';
 

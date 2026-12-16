@@ -1,4 +1,5 @@
 import { useShowsSearch } from '@/pages/ShowsExplorer/MainContent/logic/hooks/useShowsSearch';
+
 import { getAnnouncement } from './utils/getAnnouncement';
 
 interface UseSearchAnnouncerResult {

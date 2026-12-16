@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { getPageItems } from './utils/getPageItems';
-import { toViewItem, type PageViewItem } from './utils/toViewItem';
+
 import type { PaginationProps } from '../Pagination';
+import { getPageItems } from './utils/getPageItems';
+import { type PageViewItem, toViewItem } from './utils/toViewItem';
 
 interface PageStepButton {
   isDisabled: boolean;

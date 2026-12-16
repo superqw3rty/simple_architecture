@@ -24,14 +24,14 @@ const show = (id: number): Show => ({
   summary: '',
 });
 
-const ids = (clientId: string): number[] => listFavorites(clientId).map((item) => item.id);
+const ids = (userId: string): number[] => listFavorites(userId).map((item) => item.id);
 
 describe('favorites', () => {
   beforeEach(() => {
     resetFavorites();
   });
 
-  it('is empty for a browser it has never seen', () => {
+  it('is empty for a user it has never seen', () => {
     expect(listFavorites(ALICE)).toEqual([]);
     expect(countFavorites(ALICE)).toBe(0);
     expect(isFavorite(ALICE, 1)).toBe(false);
@@ -66,7 +66,7 @@ describe('favorites', () => {
     expect(isFavorite(ALICE, 1)).toBe(false);
   });
 
-  it('keeps the lists of two browsers apart', () => {
+  it('keeps the lists of two users apart', () => {
     putFavorite(ALICE, show(1));
     putFavorite(BOB, show(2));
 

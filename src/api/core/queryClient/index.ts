@@ -1,1 +1,1 @@
-export { queryClient } from './queryClient';
+export { queryClient, SESSION_KEY } from './queryClient';

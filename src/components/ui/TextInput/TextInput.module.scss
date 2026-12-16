@@ -1,3 +1,10 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
 .field {
   display: flex;
   align-items: center;
@@ -21,6 +28,10 @@
   &:focus-within {
     border-color: var(--color-accent);
     box-shadow: var(--focus-ring);
+  }
+
+  &:has([aria-invalid='true']) {
+    border-color: var(--color-danger);
   }
 }
 
@@ -59,4 +70,11 @@
 
 .label {
   @include visually-hidden;
+}
+
+.labelVisible {
+  color: var(--color-text);
+  font-size: var(--text-4);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-6);
 }

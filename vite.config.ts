@@ -41,7 +41,13 @@ export default defineConfig(({ command }) => {
         },
         {
           extends: true,
-          test: { name: 'server', environment: 'node', include: ['server/**/*.test.ts'] },
+          test: {
+            name: 'server',
+            environment: 'node',
+            include: ['server/**/*.test.ts'],
+            // Not a real secret: keeps server/token from warning in every test run.
+            env: { JWT_SECRET: 'test-secret' },
+          },
         },
       ],
     },

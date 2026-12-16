@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
 import type { Show } from '@/types/show';
+
 import { toListItems } from './toListItems';
 
 const show: Show = {

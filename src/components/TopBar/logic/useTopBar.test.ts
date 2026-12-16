@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
+
 import { useTopBar } from './useTopBar';
 
 const slot = createElement('input');

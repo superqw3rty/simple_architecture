@@ -1,9 +1,12 @@
 import type { FC } from 'react';
-import type { ShowListItem } from '@/types/show';
+
 import { Eyebrow } from '@/components/ui/Eyebrow';
-import styles from './ShowCard.module.scss';
-import { useShowCard } from './logic/useShowCard';
+import type { ShowListItem } from '@/types/show';
+
 import { CardImage } from './CardImage';
+import { useShowCard } from './logic/useShowCard';
+
+import styles from './ShowCard.module.scss';
 
 export interface ShowCardProps {
   show: ShowListItem;

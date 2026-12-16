@@ -1,7 +1,10 @@
 import type { FC } from 'react';
+
 import type { ShowListItem } from '@/types/show';
-import styles from './ShowList.module.scss';
+
 import { ShowCard } from './ShowCard';
+
+import styles from './ShowList.module.scss';
 
 interface ShowListProps {
   shows: ShowListItem[];

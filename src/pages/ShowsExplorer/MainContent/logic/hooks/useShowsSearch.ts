@@ -1,6 +1,8 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+
 import { showQueries } from '@/api';
 import type { ShowsPage } from '@/types/show';
+
 import type { SearchState } from '../../types';
 import { getSearchState } from '../utils/getSearchState';
 import { useSearchUrl } from './useSearchUrl';

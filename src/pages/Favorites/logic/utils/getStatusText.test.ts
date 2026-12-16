@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { getStatusText } from './getStatusText';
+
 import { LIST_STATE } from '@/constants/listState';
+
+import { getStatusText } from './getStatusText';
 
 describe('getStatusText', () => {
   it('says nothing while the list loads', () => {
