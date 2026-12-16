@@ -11,10 +11,14 @@ export interface TopBarProps {
   children?: ReactNode;
   // The slot fills the screen under the bar: the start screen of the search.
   isExpanded?: boolean;
+  isLinksVisible?: boolean;
 }
 
-export const TopBar: FC<TopBarProps> = ({ children, isExpanded }) => {
-  const { layout, hasSlot, linkLabelFrom } = useTopBar({ children, isExpanded });
+export const TopBar: FC<TopBarProps> = ({ children, isExpanded, isLinksVisible = true }) => {
+  const { layout, hasSlot, linkLabelFrom } = useTopBar({
+    children,
+    isExpanded,
+  });
 
   return (
     <header className={styles.topBar} data-layout={layout}>
@@ -24,9 +28,11 @@ export const TopBar: FC<TopBarProps> = ({ children, isExpanded }) => {
 
       {hasSlot && <div className={styles.slot}>{children}</div>}
 
-      <div className={styles.link}>
-        <FavoritesLink labelFrom={linkLabelFrom} />
-      </div>
+      {isLinksVisible && (
+        <div className={styles.link}>
+          <FavoritesLink labelFrom={linkLabelFrom} />
+        </div>
+      )}
     </header>
   );
 };
