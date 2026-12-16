@@ -62,14 +62,16 @@
 
 ## 6. UI: `/login` (skill `new-component`)
 
-- `src/router/routeTree.ts`: маршрут `/login`, `validateSearch` → `redirect` через `src/router/utils/parseLoginSearch.ts` (только `/…`, не `//…`) + тест.
+Подробный разбор — **`hw3-step6.md`** (6.1–6.6). Сверх списка ниже: `TopBar` без «Favorites» (6.2) и `useSession` переехал сюда из шага 7 (6.3).
+
+- `src/router/routeTree.ts`: маршрут `/login`, `validateSearch` → `redirect` через `src/router/utils/parseLoginSearch/parseLoginSearch.ts` (только `/…`, не `//…`) + тест.
 - `src/pages/Login/`: `TopBar`, `h1` через `usePageHeading`, форма из `ui/TextInput` и `ui/Button`.
 - Презентер `useLogin`: черновик email в `useState`, `onSubmit` → таска `login`, `isPending`, текст ошибки; успех → `redirect` или `/` с `replace`; вошедшего — на `/`.
 - a11y: `type="email"`, `autocomplete="email"`, `aria-invalid`, `aria-describedby`.
 
 ## 7. UI: шапка, звезда, избранное
 
-- `src/logic/hooks/useSession/` → `{ user, isSignedIn, isLoading }`; `src/logic/hooks/useRequireSignIn/` (гость → `/login?redirect=…`, `replace`).
+- `src/logic/hooks/useSession/` — уже есть с шага 6; `src/logic/hooks/useRequireSignIn/` (гость → `/login?redirect=…`, `replace`).
 - `TopBar/Account/`: гость — «Sign in» с `redirect` на текущий адрес; вошедший — email и «Log out» (таска `logout`, toast, фокус на «Sign in», с `/favorites` — на `/`). Пока сессия грузится — блок не показывается.
 - `FavoritesLink` — только у вошедшего (`useTopBar`).
 - `FavoriteButton`: гость — переход на вход с `redirect`, без таски; имя «Sign in to favorite X».
