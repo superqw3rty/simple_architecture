@@ -37,8 +37,66 @@
   }
 }
 
+// Signed in: the account is in the bar from desktop up, below it takes its own line (Figma).
+// Only here: an empty area would still get its gap.
+.topBar[data-account='true'] {
+  @include screen-below(desktop) {
+    grid-template-areas:
+      'brand link'
+      'account account';
+    row-gap: var(--space-4);
+  }
+
+  @include screen-from(desktop) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'brand account link';
+  }
+
+  &[data-layout='expanded'] {
+    @include screen-below(desktop) {
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        'brand link'
+        'account account'
+        'slot slot';
+    }
+
+    @include screen-from(desktop) {
+      grid-template-areas:
+        'brand account link'
+        'slot slot slot';
+    }
+  }
+
+  &[data-layout='inline'] {
+    @include screen-below(tablet) {
+      grid-template-areas:
+        'brand link'
+        'account account'
+        'slot slot';
+    }
+
+    @include screen-from(tablet) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'brand slot link'
+        'account account account';
+    }
+
+    @include screen-from(desktop) {
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      grid-template-areas: 'brand slot account link';
+    }
+  }
+}
+
 .brand {
   grid-area: brand;
+}
+
+.account {
+  grid-area: account;
+  min-width: 0;
 }
 
 .slot {
