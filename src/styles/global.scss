@@ -82,6 +82,28 @@ img {
   margin: 0 auto;
 }
 
+// Page heading (Results, Favorites, Login): the same type in every layout.
+.pageTitle {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+
+  // Focused from code (after a page change), not by Tab: no ring around a heading.
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  @include screen-below(tablet) {
+    font-size: var(--text-8);
+    line-height: var(--leading-10);
+  }
+
+  @include screen-from(tablet) {
+    font-size: var(--text-11);
+    line-height: var(--leading-13);
+  }
+}
+
 .container {
   display: flex;
   flex-direction: column;
@@ -92,5 +114,25 @@ img {
 
   @include screen-from(tablet) {
     gap: var(--space-8);
+  }
+}
+
+// <main> of a page (search results, Favorites, Login): the same edges and bottom space.
+// Used together with `.container`; focused from code after a page change, so no ring.
+.pageContent {
+  flex: 1;
+  padding-inline: var(--page-gutter);
+
+  &:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  @include screen-below(tablet) {
+    padding-bottom: var(--space-8);
+  }
+
+  @include screen-from(tablet) {
+    padding-bottom: var(--space-16);
   }
 }

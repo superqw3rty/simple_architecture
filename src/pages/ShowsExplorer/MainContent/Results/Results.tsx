@@ -29,7 +29,7 @@ export const Results: FC<ResultsProps> = ({ results }) => {
   return (
     <>
       <div className={styles.heading}>
-        <h2 ref={headingRef} tabIndex={-1} className={styles.title} aria-live="polite">
+        <h2 ref={headingRef} tabIndex={-1} className="pageTitle" aria-live="polite">
           {title}
         </h2>
         {hasGenres && <p className={styles.hint}>Pick a genre to narrow it down</p>}

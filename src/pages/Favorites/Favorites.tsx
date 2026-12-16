@@ -20,12 +20,12 @@ export const Favorites: FC = () => {
       <main
         ref={mainRef}
         tabIndex={-1}
-        className={`container ${styles.content}`}
+        className="container pageContent"
         aria-busy={state === LIST_STATE.loading}
       >
         <div className={styles.heading}>
           <BackLink />
-          <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
+          <h1 ref={headingRef} tabIndex={-1} className="pageTitle">
             Your favorites
           </h1>
           <p className={styles.status} data-hidden={isStatusHidden} aria-live="polite">
