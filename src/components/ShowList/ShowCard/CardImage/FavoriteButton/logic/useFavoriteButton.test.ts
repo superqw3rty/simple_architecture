@@ -1,7 +1,10 @@
-import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
+import { act, cleanup } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { authQueries } from '@/api';
 import { TOGGLE_FAVORITE_ERROR, toggleFavorite } from '@/logic/tasks/toggleFavorite';
+import { renderHookWithRouter } from '@/router/testing';
 import { getSnapshot } from '@/stores/toasts';
 import { resetToasts } from '@/stores/toasts/toasts';
 import type { ShowListItem } from '@/types/show';
@@ -23,6 +26,18 @@ const show: ShowListItem = {
   isFavorite: false,
 };
 
+const user = { email: 'alice@mail.com' };
+
+const render = (
+  props: ShowListItem = show,
+  session: { user: typeof user | null } = { user },
+  url = '/',
+): ReturnType<typeof renderHookWithRouter<ReturnType<typeof useFavoriteButton>>> => {
+  const queryClient = new QueryClient();
+  queryClient.setQueryData(authQueries.session().queryKey, session);
+  return renderHookWithRouter(() => useFavoriteButton({ show: props }), { url, queryClient });
+};
+
 // Lets the test decide when the task finishes.
 function holdTask(): { finish: () => void; fail: () => void } {
   let finish = (): void => {};
@@ -42,8 +57,10 @@ describe('useFavoriteButton', () => {
     resetToasts();
   });
 
-  it('names the button after the show and reports the star state', () => {
-    const { result } = renderHook(() => useFavoriteButton({ show: { ...show, isFavorite: true } }));
+  afterEach(cleanup);
+
+  it('names the button after the show and reports the star state', async () => {
+    const { result } = await render({ ...show, isFavorite: true });
 
     expect(result.current).toMatchObject({
       label: 'Favorite Murder',
@@ -52,15 +69,15 @@ describe('useFavoriteButton', () => {
     });
   });
 
-  it('shows an outlined star for a show that is not a favorite', () => {
-    const { result } = renderHook(() => useFavoriteButton({ show }));
+  it('shows an outlined star for a show that is not a favorite', async () => {
+    const { result } = await render();
 
     expect(result.current).toMatchObject({ isPressed: false, iconVariant: 'outline' });
   });
 
   it('passes the id and the current state to the task', async () => {
     const task = holdTask();
-    const { result } = renderHook(() => useFavoriteButton({ show }));
+    const { result } = await render();
 
     act(() => result.current.onClick());
     task.finish();
@@ -71,7 +88,7 @@ describe('useFavoriteButton', () => {
 
   it('is pending while the task runs and ignores a second press', async () => {
     const task = holdTask();
-    const { result } = renderHook(() => useFavoriteButton({ show }));
+    const { result } = await render();
 
     act(() => result.current.onClick());
     expect(result.current.isPending).toBe(true);
@@ -84,7 +101,7 @@ describe('useFavoriteButton', () => {
 
   it('stops waiting when the task fails', async () => {
     const task = holdTask();
-    const { result } = renderHook(() => useFavoriteButton({ show }));
+    const { result } = await render();
 
     act(() => result.current.onClick());
     task.fail();
@@ -94,7 +111,7 @@ describe('useFavoriteButton', () => {
 
   it('confirms with a toast once the task is done', async () => {
     vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: true, error: null });
-    const { result } = renderHook(() => useFavoriteButton({ show }));
+    const { result } = await render();
 
     act(() => result.current.onClick());
 
@@ -105,7 +122,7 @@ describe('useFavoriteButton', () => {
 
   it('says a show was removed when the server says it is no longer a favorite', async () => {
     vi.mocked(toggleFavorite).mockResolvedValue({ isFavorite: false, error: null });
-    const { result } = renderHook(() => useFavoriteButton({ show: { ...show, isFavorite: true } }));
+    const { result } = await render({ ...show, isFavorite: true });
 
     act(() => result.current.onClick());
 
@@ -117,7 +134,7 @@ describe('useFavoriteButton', () => {
       isFavorite: false,
       error: TOGGLE_FAVORITE_ERROR.failed,
     });
-    const { result } = renderHook(() => useFavoriteButton({ show }));
+    const { result } = await render();
 
     act(() => result.current.onClick());
 
