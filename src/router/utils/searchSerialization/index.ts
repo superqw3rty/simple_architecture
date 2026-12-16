@@ -1,0 +1,1 @@
+export { searchSerialization } from './searchSerialization';
