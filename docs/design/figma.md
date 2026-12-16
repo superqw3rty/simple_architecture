@@ -11,7 +11,7 @@
 - ДЗ-2, секция `HW2 · Favorites`: Favorites / Empty / Loading / Error на 1440, 1200, 768, 375 и `Results / Toast` на 1440 и 375. Согласовано пользователем 2026-11-25 — вёрстка ДЗ-2 идёт по этим макетам.
 - ДЗ-3, секция `HW3 · Auth`. Согласовано пользователем 2026-12-11 — вёрстка входа и шапки идёт по этим макетам:
   - доска `Components / Auth`: `SignInLink` (Default / Hover / Focus), `Account` (`Layout=Inline` / `Row`, email обрезается, `Button` Ghost «Log out»), `EmailField` (Default / Focus / Error / Disabled);
-  - `Login` / Error / Pending / Failed на 1440 и 375: колонка 440 по центру (на 375 — во всю ширину), в шапке только логотип;
+  - `Login` / Error / Pending / Failed на 1440 и 375: колонка 440 по центру (на 375 — во всю ширину), в шапке только логотип. Над заголовком в коде есть `BackLink` («Back to search») — в макете его нет, добавлен по решению пользователя 2026-12-16, чтобы гость мог вернуться без входа;
   - шапка гостя: «Sign in» на месте `FavoritesLink`, все звёзды выключены (Start и Results на 1440, Results на 375);
   - шапка вошедшего: от desktop (1200) email и «Log out» стоят перед «Favorites»; уже — отдельной строкой (на 768 под всей шапкой, на 375 между логотипом и поиском).
 

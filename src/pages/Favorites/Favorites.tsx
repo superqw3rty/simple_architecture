@@ -1,10 +1,10 @@
 import type { FC } from 'react';
 
+import { BackLink } from '@/components/BackLink';
 import { ShowList, ShowListSkeleton } from '@/components/ShowList';
 import { TopBar } from '@/components/TopBar';
 import { LIST_STATE } from '@/constants/listState';
 
-import { BackLink } from './BackLink';
 import { FavoritesStatus } from './FavoritesStatus';
 import { useFavorites } from './logic/useFavorites';
 

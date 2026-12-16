@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 
+import { BackLink } from '@/components/BackLink';
 import { TopBar } from '@/components/TopBar';
 import { Button } from '@/components/ui/Button';
 
@@ -28,6 +29,7 @@ export const Login: FC = () => {
       <main className="container pageContent">
         <form className={styles.form} onSubmit={onSubmit}>
           <div>
+            <BackLink />
             <h1 ref={headingRef} tabIndex={-1} className="pageTitle">
               Sign in
             </h1>
