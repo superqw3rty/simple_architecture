@@ -71,6 +71,8 @@
 
 ## 7. UI: шапка, звезда, избранное
 
+Подробный разбор — **`hw3-step7.md`** (7.1–7.6); там, где он расходится со списком ниже, верен он.
+
 - `src/logic/hooks/useSession/` — уже есть с шага 6; `src/logic/hooks/useRequireSignIn/` (гость → `/login?redirect=…`, `replace`).
 - `TopBar/Account/`: гость — «Sign in» с `redirect` на текущий адрес; вошедший — email и «Log out» (таска `logout`, toast, фокус на «Sign in», с `/favorites` — на `/`). Пока сессия грузится — блок не показывается.
 - `FavoritesLink` — только у вошедшего (`useTopBar`).
