@@ -34,6 +34,14 @@ describe('renderHookWithRouter', () => {
     expect(result.current.search).toEqual({ q: 'murder' });
   });
 
+  it('drops a foreign redirect of the login page like the app does', async () => {
+    const { result } = await renderHookWithRouter(() => useSearch({ from: '/login' }), {
+      url: '/login?redirect=//evil.example',
+    });
+
+    expect(result.current.redirect).toBeUndefined();
+  });
+
   it('re-reads the hook when it navigates', async () => {
     const { result, router } = await renderHookWithRouter(useSearchPage, { url: '/?q=murder' });
 

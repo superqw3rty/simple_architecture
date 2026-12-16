@@ -10,6 +10,7 @@ import {
 import { render, waitFor } from '@testing-library/react';
 import { createElement, type FC } from 'react';
 
+import { parseLoginSearch } from '../utils/parseLoginSearch';
 import { parseSearch } from '../utils/parseSearch';
 import { searchSerialization } from '../utils/searchSerialization';
 
@@ -28,7 +29,7 @@ interface RenderHookWithRouterResult<T> {
   unmount: () => void;
 }
 
-// The app's routes with the same ids ('/', '/favorites', '$'), the same search validation and
+// The app's routes with the same ids ('/', '/favorites', '/login', '$'), the same search validation and
 // serialization, but on memory history: tests do not share window.location (D-72). Every route renders
 // `Page`, so the hook runs inside whichever route `url` opens and useSearch({ from: '/' })
 // works as in the app. renderHookWithRouter.test.ts checks the ids against the app's tree.
@@ -42,6 +43,12 @@ export function createTestRouter(Page: FC, url = '/'): AnyRouter {
       component: Page,
     }),
     createRoute({ getParentRoute: () => rootRoute, path: '/favorites', component: Page }),
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: '/login',
+      validateSearch: parseLoginSearch,
+      component: Page,
+    }),
     createRoute({ getParentRoute: () => rootRoute, path: '$', component: Page }),
   ]);
   return createRouter({

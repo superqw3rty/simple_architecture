@@ -1,0 +1,11 @@
+.error {
+  margin-top: var(--space-4);
+  font-size: var(--text-4);
+  line-height: var(--leading-6);
+  color: var(--color-danger);
+
+  // The live region is always in the page; without a text it takes no room.
+  &:empty {
+    margin-top: 0;
+  }
+}

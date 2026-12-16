@@ -2,8 +2,10 @@ import { createRootRoute, createRoute, redirect } from '@tanstack/react-router';
 
 import { AppLayout } from '@/AppLayout';
 import { Favorites } from '@/pages/Favorites';
+import { Login } from '@/pages/Login';
 import { ShowsExplorer } from '@/pages/ShowsExplorer';
 
+import { parseLoginSearch } from './utils/parseLoginSearch';
 import { parseSearch } from './utils/parseSearch';
 
 // The frame shared by every page: AppLayout renders the current page in its <Outlet />.
@@ -23,6 +25,13 @@ const favoritesRoute = createRoute({
   component: Favorites,
 });
 
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  validateSearch: parseLoginSearch,
+  component: Login,
+});
+
 // Any other address (a typo, an old link) opens the search instead of an empty frame.
 const fallbackRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -32,4 +41,9 @@ const fallbackRoute = createRoute({
   },
 });
 
-export const routeTree = rootRoute.addChildren([searchRoute, favoritesRoute, fallbackRoute]);
+export const routeTree = rootRoute.addChildren([
+  searchRoute,
+  favoritesRoute,
+  loginRoute,
+  fallbackRoute,
+]);
