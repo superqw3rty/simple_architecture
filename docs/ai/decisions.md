@@ -124,7 +124,7 @@
 | 100 | `is…Error` живёт в модуле запроса или в `core/ApiError`, без своей папки | действует | api-layer |
 | 101 | В `src/api` из TanStack можно ещё `QueryCache` и `hashKey` | действует | api-layer, eslint |
 | 102 | Порядок импортов: пакеты, `@/`, относительные, стили | действует | code-style, eslint |
-| 103 | `useSession`: гость отличается от неизвестной сессии | | auth, routing |
+| 103 | `useSession`: гость отличается от неизвестной сессии | действует | auth, routing |
 
 «Где»: файл в `docs/ai/` (`figma` — `docs/design/figma.md`, `eslint` — `eslint.config.js`).
 

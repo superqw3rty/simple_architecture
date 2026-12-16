@@ -79,11 +79,27 @@ CORS_ORIGIN=https://<user>.github.io
 ENV
 sudo cp /opt/tv-shows/deploy/tv-shows-api.service /etc/systemd/system/
 sudo systemctl daemon-reload
+```
+
+Секрет подписи токенов (D-93) добавляется в тот же файл: он создаётся на самой VM и нигде больше не хранится. Повторный запуск второй строки ничего не меняет.
+
+```sh
+sudo chmod 600 /etc/tv-shows-api.env
+sudo grep -q '^JWT_SECRET=' /etc/tv-shows-api.env || echo "JWT_SECRET=$(openssl rand -base64 48)" | sudo tee -a /etc/tv-shows-api.env > /dev/null
+```
+
+```sh
+sudo cp /opt/tv-shows/deploy/tv-shows-api.service /etc/systemd/system/
+sudo systemctl daemon-reload
 sudo systemctl enable --now tv-shows-api
 curl http://localhost:3001/api/health      # {"ok":true}
 ```
 
 `CORS_ORIGIN` — только origin (схема и хост, **без пути и без слэша на конце**): превью PR и сайт лежат на одном `https://<user>.github.io`. Вторая страница с другого origin получит ошибку CORS.
+
+Без `JWT_SECRET` сервер тоже запустится, но со случайным секретом: каждый перезапуск (и каждый деплой) разлогинит всех. Смена секрета делает то же самое.
+
+**VM уже настроена** (файл и сервис есть): выполните только блок с секретом, затем `sudo systemctl restart tv-shows-api`. В `sudo journalctl -u tv-shows-api -n 30 --no-pager` после перезапуска не должно быть строки `JWT_SECRET is not set`. Сделайте это **до** мержа в `main`, тогда деплой сразу поднимется с постоянным секретом.
 
 ## 6. Caddy
 
@@ -127,7 +143,7 @@ Push в `main` → `check` → два job параллельно: `deploy` (Page
 curl -i https://<API_HOST>/api/shows?q=murder
 ```
 
-Ответ — JSON и валидный сертификат. Затем откройте сайт на Pages: в консоли браузера нет ошибок CORS и mixed content, звезда ставится, счётчик растёт.
+Ответ — JSON и валидный сертификат. Затем откройте сайт на Pages: в консоли браузера нет ошибок CORS и mixed content. Гостя звезда ведёт на вход; после входа по email она ставится, счётчик растёт, «Log out» возвращает гостя.
 
 ## Если что-то не так
 
@@ -139,5 +155,6 @@ curl -i https://<API_HOST>/api/shows?q=murder
 | запросы со страницы уходят на `github.io/api…` | не задана переменная `VITE_API_URL` (п. 8), пересоберите |
 | `deploy-api` падает на `sudo` | нет правила из п. 7 |
 | избранное пропало | сервис перезапускался: хранилище в памяти |
+| после деплоя все разлогинены | в `/etc/tv-shows-api.env` нет `JWT_SECRET` (п. 5) |
 
 Oracle может остановить Always Free-машину, если она неделю простаивает (мало нагрузки по CPU, сети и памяти).
