@@ -38,11 +38,15 @@ describe('handleError', () => {
     expect(await response.json()).toEqual({ error: 'TVmaze: /shows/1 not found' });
   });
 
-  it('turns UpstreamError into 502', async () => {
-    const response = await requestThrowing(new UpstreamError('TVmaze is unreachable'));
+  it('turns UpstreamError into 502 and logs it with the cause', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const error = new UpstreamError('TVmaze is unreachable', { cause: new Error('timeout') });
+
+    const response = await requestThrowing(error);
 
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: 'TVmaze is unreachable' });
+    expect(log).toHaveBeenCalledWith(error);
   });
 
   it('turns LimitError into 409', async () => {
