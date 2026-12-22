@@ -5,19 +5,18 @@ interface SearchQuery {
   term: string;
   // TanStack Query's status of the search request.
   status: 'pending' | 'error' | 'success';
-  count: number;
+  // How many shows the last answer has; null while there is no answer to show.
+  count: number | null;
 }
 
-// A retry after an error is pending again, so it shows the skeleton, not the old error.
+// The last answer stays on screen when a background refetch fails: the error is only for a search
+// with nothing to show. A retry after it is pending again, so it shows the skeleton.
 export function getSearchState({ term, status, count }: SearchQuery): SearchState {
   if (term.length === 0) {
     return SEARCH_STATE.idle;
   }
-  if (status === 'pending') {
-    return SEARCH_STATE.loading;
-  }
-  if (status === 'error') {
-    return SEARCH_STATE.error;
+  if (count === null) {
+    return status === 'error' ? SEARCH_STATE.error : SEARCH_STATE.loading;
   }
   return count > 0 ? SEARCH_STATE.list : SEARCH_STATE.empty;
 }

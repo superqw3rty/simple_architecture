@@ -1,5 +1,5 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { renderHookWithRouter } from '@/router/testing';
 import type { ShowsPage } from '@/types/show';
@@ -19,12 +19,13 @@ const page = (totalAll: number): ShowsPage => ({
   totalAll,
 });
 
-const stubFetch = (...answers: Array<() => Response>): void => {
+const stubFetch = (...answers: Array<() => Response>): Mock<typeof fetch> => {
   const queue = [...answers];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn<typeof fetch>(() => Promise.resolve((queue.shift() ?? answers.at(-1) ?? failure)())),
+  const fetchMock = vi.fn<typeof fetch>(() =>
+    Promise.resolve((queue.shift() ?? answers.at(-1) ?? failure)()),
   );
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
 };
 
 const found = (totalAll: number): (() => Response) => {
@@ -61,6 +62,19 @@ describe('useMainContent', () => {
 
     await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.empty));
     expect(result.current.results).toBeNull();
+  });
+
+  it('keeps the results on screen when a background refetch fails', async () => {
+    const fetchMock = stubFetch(found(10), failure);
+    const { result } = await renderHookWithRouter(useMainContent, { url: '/?q=murder' });
+    await waitFor(() => expect(result.current.state).toBe(SEARCH_STATE.list));
+
+    act(() => result.current.onRetry());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.isBusy).toBe(false));
+
+    expect(result.current.state).toBe(SEARCH_STATE.list);
+    expect(result.current.results).toMatchObject({ totalAll: 10 });
   });
 
   it('moves focus to <main> on retry and loads the search again', async () => {
