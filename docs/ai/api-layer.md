@@ -15,7 +15,7 @@ src/api/
     config/                 # API_URL из VITE_API_URL
     queryClient/            # createQueryClient() + синглтон queryClient (D-56)
     authTokens/             # access и refresh в localStorage (D-88, auth.md)
-    refresh/                # refreshTokens(): один общий запрос обновления на все упавшие с 401
+    refresh/                # refreshTokens(): один общий запрос обновления на все упавшие с 401, вкладки — по очереди (D-104)
   shows/                    # один ресурс нашего API = одна папка
     fetchShowsPage/         # fetchShowsPage.ts, fetchShowsPage.test.ts, index.ts
     showQueries/            # фабрика запросов ресурса
