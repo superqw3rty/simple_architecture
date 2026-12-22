@@ -23,7 +23,7 @@ export function useShowsSearch(): UseShowsSearchResult {
 
   return {
     ...url,
-    state: getSearchState({ term, status: search.status, count: results?.totalAll ?? 0 }),
+    state: getSearchState({ term, status: search.status, count: results?.totalAll ?? null }),
     results, // …
   };
 }
@@ -54,11 +54,11 @@ export function useShowsSearch(): UseShowsSearchResult {
 |---|---|
 | начальное (запрос выключен) | `status === 'pending' && fetchStatus === 'idle'` (или `!enabled`) |
 | первая загрузка → скелетоны | `isLoading` (= `isPending && isFetching`) |
-| ошибка с повтором | `isError`, кнопка → `refetch()`; текст — константы экрана, не `error.message` (D-53) |
+| ошибка с повтором | `isError && data === undefined` (сбой фонового обновления не стирает показанные данные), кнопка → `refetch()`; текст — константы экрана, не `error.message` (D-53) |
 | данные / «ничего не найдено» | `isSuccess`, `data.length` |
 | фоновое обновление | `isFetching && isSuccess` — старые данные остаются на экране |
 
-`isPending` ≠ «идёт загрузка»: выключенный запрос тоже `pending`. Для скелетонов — `isLoading`, либо `status === 'pending'` после того, как выключенный запрос уже отсечён своим состоянием: `getSearchState` сначала возвращает `'idle'` для пустого `term` (запрос выключен), и только потом `pending` → `'loading'`.
+`isPending` ≠ «идёт загрузка»: выключенный запрос тоже `pending`. Для скелетонов — `isLoading`, либо «данных и ошибки нет» после того, как выключенный запрос уже отсечён своим состоянием: `getSearchState` сначала возвращает `'idle'` для пустого `term` (запрос выключен), и только потом, если ответа нет, `'error'` или `'loading'`.
 
 **Повтор после ошибки, когда данных нет:** `refetch()` возвращает запрос в `pending`. Пока он идёт, `isLoading === true`, а `isError === false`, поэтому на экране скелетон, а не ошибка. Флаг вида «ошибка + идёт повтор» (`isError && isFetching`) в этом случае никогда не станет `true`. Если повтор должен показываться иначе, это отдельное решение, и оно проверяется тестом (`useShowsSearch.test.ts`).
 

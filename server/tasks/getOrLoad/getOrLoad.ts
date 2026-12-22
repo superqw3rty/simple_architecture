@@ -9,7 +9,10 @@ export interface GetOrLoadOptions<T> {
   now?: number;
 }
 
-// A failed load is not stored: the error goes to the caller and the next call tries again.
+// Loads in flight, so that parallel calls for one key share a single load.
+const pendingLoads = new Map<string, Promise<unknown>>();
+
+// A failed load is not stored: the error goes to every waiting caller and the next call tries again.
 export async function getOrLoad<T>({
   key,
   ttlMs,
@@ -21,7 +24,17 @@ export async function getOrLoad<T>({
     return entry.data as T;
   }
 
-  const data = await load();
-  setCacheEntry(key, { data, expiresAt: now + ttlMs });
-  return data;
+  const pending = pendingLoads.get(key);
+  if (pending) {
+    return pending as Promise<T>;
+  }
+
+  const loadAndStore = async (): Promise<T> => {
+    const data = await load();
+    setCacheEntry(key, { data, expiresAt: now + ttlMs });
+    return data;
+  };
+  const loading = loadAndStore().finally(() => pendingLoads.delete(key));
+  pendingLoads.set(key, loading);
+  return loading;
 }

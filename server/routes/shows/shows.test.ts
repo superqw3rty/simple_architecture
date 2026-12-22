@@ -93,6 +93,7 @@ describe('GET /api/shows', () => {
   });
 
   it('answers 502 when TVmaze fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fetchMock.mockImplementation(() => Promise.resolve(new Response('oops', { status: 500 })));
 
     const response = await get('?q=murder');

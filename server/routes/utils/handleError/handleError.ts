@@ -22,6 +22,8 @@ export function handleError(error: Error, c: Context): Response {
     return c.json<ApiErrorBody>({ error: error.message }, 404);
   }
   if (error instanceof UpstreamError) {
+    // The response hides why TVmaze failed (timeout, DNS, its status); the log keeps the cause.
+    console.error(error);
     return c.json<ApiErrorBody>({ error: error.message }, 502);
   }
   if (error instanceof LimitError) {

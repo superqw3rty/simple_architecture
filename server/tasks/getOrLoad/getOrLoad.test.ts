@@ -46,6 +46,29 @@ describe('getOrLoad', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it('shares one load between parallel calls', async () => {
+    const load = vi.fn().mockResolvedValue('shared');
+    const call = (): Promise<string> => getOrLoad({ key: 'k', ttlMs: TTL, load, now: NOW });
+
+    await expect(Promise.all([call(), call(), call()])).resolves.toEqual([
+      'shared',
+      'shared',
+      'shared',
+    ]);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails every parallel call with the shared load, then loads again', async () => {
+    const load = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue('back');
+    const call = (): Promise<string> => getOrLoad({ key: 'k', ttlMs: TTL, load, now: NOW });
+
+    const results = await Promise.allSettled([call(), call()]);
+
+    expect(results.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
+    await expect(call()).resolves.toBe('back');
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps different keys apart', async () => {
     await getOrLoad({ key: 'a', ttlMs: TTL, load: async () => 'A', now: NOW });
 

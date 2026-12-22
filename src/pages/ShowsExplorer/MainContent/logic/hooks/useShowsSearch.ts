@@ -22,7 +22,7 @@ export function useShowsSearch(): UseShowsSearchResult {
 
   return {
     ...url,
-    state: getSearchState({ term, status: search.status, count: results?.totalAll ?? 0 }),
+    state: getSearchState({ term, status: search.status, count: results?.totalAll ?? null }),
     results,
     isFetching: search.isFetching,
     refetch: search.refetch,
